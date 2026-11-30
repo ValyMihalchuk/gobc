@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "73483b6ce3bc6903f5f3b18f23ee391affa7e55329406e2add614b0f81b24858",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 97,\n      \"op\": \"receive\"\n    }\n  ],\n  \"waits_for\": \"send on beOpened at line 74 (newBackend never returns)\",\n  \"scenario\": \"If newBackend blocks indefinitely (e.g., the backend file remains locked), the goroutine never sends, the select times out after 10\u202fseconds, and openBackend then blocks forever on the receive at line\u202f97.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 624,
+ "completion_tokens": 462,
+ "latency": 4.721,
+ "finish_reason": "stop"
+}

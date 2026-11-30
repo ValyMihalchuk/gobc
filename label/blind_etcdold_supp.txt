@@ -1,0 +1,137 @@
+# Blind labelling (supplement): possible blocking operations in etcdold (source root `subjects/etcd-old`)
+Same instructions as label/blind_etcdold.txt. Labels: `bug`, `by-design`, `safe`, `unsure`; one-line reason (<= 30 words).
+
+## etcdold-s01
+`pkg/proxy/server.go:638` — `s.listenerMu.Lock()`
+
+```go
+  623  				zap.String("from", s.To()),
+  624  				zap.String("to", s.From()),
+  625  			)
+  626  		default:
+  627  			panic("unknown proxy type")
+  628  		}
+  629  	}
+  630  }
+  631  
+  632  func (s *server) Ready() <-chan struct{} { return s.readyc }
+  633  func (s *server) Done() <-chan struct{}  { return s.donec }
+  634  func (s *server) Error() <-chan error    { return s.errc }
+  635  func (s *server) Close() (err error) {
+  636  	s.closeOnce.Do(func() {
+  637  		close(s.donec)
+  638> 		s.listenerMu.Lock()
+  639  		if s.listener != nil {
+  640  			err = s.listener.Close()
+  641  			s.lg.Info(
+  642  				"closed proxy listener",
+  643  				zap.String("from", s.From()),
+```
+
+## etcdold-s02
+`mvcc/backend/backend.go:365` — `b.mu.Lock()`
+
+```go
+  350  
+  351  func (b *backend) Defrag() error {
+  352  	return b.defrag()
+  353  }
+  354  
+  355  func (b *backend) defrag() error {
+  356  	now := time.Now()
+  357  
+  358  	// TODO: make this non-blocking?
+  359  	// lock batchTx to ensure nobody is using previous tx, and then
+  360  	// close previous ongoing tx.
+  361  	b.batchTx.Lock()
+  362  	defer b.batchTx.Unlock()
+  363  
+  364  	// lock database after lock tx to avoid deadlock.
+  365> 	b.mu.Lock()
+  366  	defer b.mu.Unlock()
+  367  
+  368  	// block concurrent read requests while resetting tx
+  369  	b.readTx.Lock()
+  370  	defer b.readTx.Unlock()
+```
+
+## etcdold-s03
+`mvcc/backend/backend.go:539` — `b.mu.RLock()`
+
+```go
+  524  					return err
+  525  				}
+  526  				tmpb = tmptx.Bucket(next)
+  527  				tmpb.FillPercent = 0.9 // for seq write in for each
+  528  
+  529  				count = 0
+  530  			}
+  531  			return tmpb.Put(k, v)
+  532  		})
+  533  	}
+  534  
+  535  	return tmptx.Commit()
+  536  }
+  537  
+  538  func (b *backend) begin(write bool) *bolt.Tx {
+  539> 	b.mu.RLock()
+  540  	tx := b.unsafeBegin(write)
+  541  	b.mu.RUnlock()
+  542  
+  543  	size := tx.Size()
+  544  	db := tx.DB()
+```
+
+## etcdold-s04
+`pkg/report/weighted.go:48` — `go func() { basec <- (<-wr.baseReport.Run()) }()`
+
+```go
+   33  func NewWeightedReport(r Report, precision string) Report {
+   34  	return &weightedReport{
+   35  		baseReport: r,
+   36  		report:     newReport(precision),
+   37  		results:    make(chan Result, 16),
+   38  	}
+   39  }
+   40  
+   41  func (wr *weightedReport) Results() chan<- Result { return wr.results }
+   42  
+   43  func (wr *weightedReport) Run() <-chan string {
+   44  	donec := make(chan string, 2)
+   45  	go func() {
+   46  		defer close(donec)
+   47  		basec, rc := make(chan string, 1), make(chan Stats, 1)
+   48> 		go func() { basec <- (<-wr.baseReport.Run()) }()
+   49  		go func() { rc <- (<-wr.report.Stats()) }()
+   50  		go wr.processResults()
+   51  		wr.report.stats = wr.reweighStat(<-rc)
+   52  		donec <- wr.report.String()
+   53  		donec <- (<-basec)
+```
+
+## etcdold-s05
+`pkg/proxy/server.go:970` — `s.listenerMu.Lock()`
+
+```go
+  955  		s.pauseRxMu.Unlock()
+  956  		return
+  957  	default:
+  958  		close(s.pauseRxc)
+  959  	}
+  960  	s.pauseRxMu.Unlock()
+  961  
+  962  	s.lg.Info(
+  963  		"unpaused rx",
+  964  		zap.String("from", s.To()),
+  965  		zap.String("to", s.From()),
+  966  	)
+  967  }
+  968  
+  969  func (s *server) ResetListener() error {
+  970> 	s.listenerMu.Lock()
+  971  	defer s.listenerMu.Unlock()
+  972  
+  973  	if err := s.listener.Close(); err != nil {
+  974  		// already closed
+  975  		if !strings.HasSuffix(err.Error(), "use of closed network connection") {
+```

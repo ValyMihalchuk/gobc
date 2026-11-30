@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "316de9dcd6f67fee5f53271e8560b8acb19e612a9a4e548e2b1b4caa233f748e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 480,\n      \"op\": \"receive from rkvc channel\"\n    }\n  ],\n  \"waits_for\": \"the caller to close the rkvc channel\",\n  \"scenario\": \"A user calls restoreIntoIndex, obtains the send\u2011only rkvc channel, and never closes it; the restore goroutine blocks forever on the `for rkv := range rkvc` receive.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3002,
+ "completion_tokens": 891,
+ "latency": 10.588,
+ "finish_reason": "stop"
+}

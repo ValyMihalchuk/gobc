@@ -1,0 +1,14 @@
+{"file":"cluster.go","func":"clusterNodes.GC","start":328,"end":353,"gos":1,"ops":1}
+{"file":"cluster.go","func":"ClusterClient.ForEachMaster","start":856,"end":890,"gos":1,"ops":7}
+{"file":"cluster.go","func":"ClusterClient.ForEachSlave","start":894,"end":928,"gos":1,"ops":7}
+{"file":"cluster.go","func":"ClusterClient.ForEachShard","start":932,"end":972,"gos":2,"ops":8}
+{"file":"cluster.go","func":"ClusterClient._processPipeline","start":1096,"end":1142,"gos":1,"ops":3}
+{"file":"cluster.go","func":"ClusterClient._processTxPipeline","start":1278,"end":1337,"gos":1,"ops":3}
+{"file":"internal/pool/pool.go","func":"NewConnPool","start":96,"end":115,"gos":1,"ops":1}
+{"file":"internal/pool/pool.go","func":"ConnPool.checkMinIdleConns","start":117,"end":135,"gos":1,"ops":1}
+{"file":"pubsub.go","func":"channel.initHealthCheck","start":532,"end":558,"gos":1,"ops":6}
+{"file":"pubsub.go","func":"channel.initMsgChan","start":561,"end":614,"gos":1,"ops":7}
+{"file":"pubsub.go","func":"channel.initAllChan","start":617,"end":668,"gos":1,"ops":7}
+{"file":"redis.go","func":"baseClient.withConn","start":271,"end":304,"gos":1,"ops":6}
+{"file":"ring.go","func":"Ring.ForEachShard","start":520,"end":552,"gos":1,"ops":7}
+{"file":"ring.go","func":"Ring.generalProcessPipeline","start":654,"end":679,"gos":1,"ops":3}

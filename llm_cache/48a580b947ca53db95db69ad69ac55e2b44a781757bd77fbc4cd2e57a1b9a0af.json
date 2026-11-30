@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "48a580b947ca53db95db69ad69ac55e2b44a781757bd77fbc4cd2e57a1b9a0af",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1790,\n      \"op\": \"select receive\"\n    }\n  ],\n  \"waits_for\": \"ctx.Done() or cn.CloseNotify() to be closed\",\n  \"scenario\": \"A client opens an HTTP connection and never closes it, and the request handler never cancels its context, causing the goroutine started at line 1790 to wait forever on the select.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 6450,
+ "completion_tokens": 691,
+ "latency": 8.493,
+ "finish_reason": "stop"
+}

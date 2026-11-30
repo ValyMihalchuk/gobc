@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "52264306de534edd5c4275e322308dfaea051c65709cfcd845be0cd3ef7c6dbb",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 198,\n      \"op\": \"receive from stopc channel\"\n    }\n  ],\n  \"waits_for\": \"a value on stopc, which is only sent when one of the three internal goroutines exits\",\n  \"scenario\": \"A client opens a LeaseKeepAlive stream but never sends any keep\u2011alive requests, and the request metadata does not require a leader, so lostLeaderC is nil. The recvLoop blocks on stream.Recv(), the sendLoop blocks on waiting for responses on lps.respc, and the leader\u2011monitor goroutine blocks on its select. None of them exit, so stopc never receives a value and the select at line 197 blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2811,
+ "completion_tokens": 1914,
+ "latency": 20.513,
+ "finish_reason": "stop"
+}

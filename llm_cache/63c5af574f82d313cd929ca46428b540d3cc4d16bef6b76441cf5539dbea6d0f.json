@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "63c5af574f82d313cd929ca46428b540d3cc4d16bef6b76441cf5539dbea6d0f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 94,\n      \"op\": \"select\"\n    }\n  ],\n  \"waits_for\": \"receive from errc channel or stream.Context().Done()\",\n  \"scenario\": \"A client opens a LeaseKeepAlive stream and never closes it or sends keepalive messages, causing ls.leaseKeepAlive to block indefinitely; the stream's context is never cancelled, so the select never proceeds.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 484,
+ "completion_tokens": 752,
+ "latency": 7.733,
+ "finish_reason": "stop"
+}

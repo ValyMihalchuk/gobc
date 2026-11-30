@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "29d61682098fbbc8894ab6cf1d863ba66975fa2475c24a5ad1bb58793fe1b6e7",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 69,\n      \"op\": \"<-lp.ctx.Done()>\"\n    }\n  ],\n  \"waits_for\": \"lp.ctx.Done() to be closed (context cancellation)\",\n  \"scenario\": \"If lp.leader.stopNotify() fires while the client is still connected and lp.leader.disconnectNotify() never fires, the goroutine in NewLeaseProxy locks lp.mu and then blocks forever on <-lp.ctx.Done() because cancel() is never called and the context is never cancelled.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2808,
+ "completion_tokens": 1634,
+ "latency": 18.196,
+ "finish_reason": "stop"
+}

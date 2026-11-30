@@ -1,0 +1,3834 @@
+# Blind labelling: possible blocking operations in etcdold (source root `subjects/etcd-old`)
+For each item, decide whether the operation at the given line can block forever (a goroutine leak or deadlock)
+on a feasible execution. Read the surrounding code and whatever else in the repository you need. Labels: `bug`,
+`by-design` (waits only because the caller never cancels/closes/stops something it must, or a remote peer never
+answers), `safe`, `unsure`. Give one line of reason (<= 30 words).
+
+## etcdold-001
+`clientv3/watch.go:515` — `w.closeSubstream(<-w.closingc)`
+
+```go
+  500  		// shutdown substreams and resuming substreams
+  501  		for _, ws := range w.substreams {
+  502  			if _, ok := closing[ws]; !ok {
+  503  				close(ws.recvc)
+  504  				closing[ws] = struct{}{}
+  505  			}
+  506  		}
+  507  		for _, ws := range w.resuming {
+  508  			if _, ok := closing[ws]; ws != nil && !ok {
+  509  				close(ws.recvc)
+  510  				closing[ws] = struct{}{}
+  511  			}
+  512  		}
+  513  		w.joinSubstreams()
+  514  		for range closing {
+  515> 			w.closeSubstream(<-w.closingc)
+  516  		}
+  517  		w.wg.Wait()
+  518  		w.owner.closeStream(w)
+  519  	}()
+  520  
+```
+
+## etcdold-002
+`proxy/grpcproxy/watch.go:234` — `wps.watchCh <- &pb.WatchResponse{`
+
+```go
+  219  	_, err := wps.kv.Do(wps.ctx, RangeRequestToOp(req))
+  220  	return err
+  221  }
+  222  
+  223  func (wps *watchProxyStream) recvLoop() error {
+  224  	for {
+  225  		req, err := wps.stream.Recv()
+  226  		if err != nil {
+  227  			return err
+  228  		}
+  229  		switch uv := req.RequestUnion.(type) {
+  230  		case *pb.WatchRequest_CreateRequest:
+  231  			cr := uv.CreateRequest
+  232  
+  233  			if err := wps.checkPermissionForWatch(cr.Key, cr.RangeEnd); err != nil {
+  234> 				wps.watchCh <- &pb.WatchResponse{
+  235  					Header:       &pb.ResponseHeader{},
+  236  					WatchId:      -1,
+  237  					Created:      true,
+  238  					Canceled:     true,
+  239  					CancelReason: err.Error(),
+```
+
+## etcdold-003
+`mvcc/backend/backend.go:342` — `<-b.donec`
+
+```go
+  327  		select {
+  328  		case <-t.C:
+  329  		case <-b.stopc:
+  330  			b.batchTx.CommitAndStop()
+  331  			return
+  332  		}
+  333  		if b.batchTx.safePending() != 0 {
+  334  			b.batchTx.Commit()
+  335  		}
+  336  		t.Reset(b.batchInterval)
+  337  	}
+  338  }
+  339  
+  340  func (b *backend) Close() error {
+  341  	close(b.stopc)
+  342> 	<-b.donec
+  343  	return b.db.Close()
+  344  }
+  345  
+  346  // Commits returns total number of commits since start
+  347  func (b *backend) Commits() int64 {
+```
+
+## etcdold-004
+`clientv3/mirror/syncer.go:89` — `errchan <- err`
+
+```go
+   74  			// If len(s.prefix) == 0, we will sync the entire key-value space.
+   75  			// We then range from the smallest key (0x00) to the end.
+   76  			opts = append(opts, clientv3.WithFromKey())
+   77  			key = "\x00"
+   78  		} else {
+   79  			// If len(s.prefix) != 0, we will sync key-value space with given prefix.
+   80  			// We then range from the prefix to the next prefix if exists. Or we will
+   81  			// range from the prefix to the end if the next prefix does not exists.
+   82  			opts = append(opts, clientv3.WithRange(clientv3.GetPrefixRangeEnd(s.prefix)))
+   83  			key = s.prefix
+   84  		}
+   85  
+   86  		for {
+   87  			resp, err := s.c.Get(ctx, key, opts...)
+   88  			if err != nil {
+   89> 				errchan <- err
+   90  				return
+   91  			}
+   92  
+   93  			respchan <- *resp
+   94  
+```
+
+## etcdold-005
+`mvcc/kvstore.go:480` — `for rkv := range rkvc {`
+
+```go
+  465  }
+  466  
+  467  type revKeyValue struct {
+  468  	key  []byte
+  469  	kv   mvccpb.KeyValue
+  470  	kstr string
+  471  }
+  472  
+  473  func restoreIntoIndex(lg *zap.Logger, idx index) (chan<- revKeyValue, <-chan int64) {
+  474  	rkvc, revc := make(chan revKeyValue, restoreChunkKeys), make(chan int64, 1)
+  475  	go func() {
+  476  		currentRev := int64(1)
+  477  		defer func() { revc <- currentRev }()
+  478  		// restore the tree index from streaming the unordered index.
+  479  		kiCache := make(map[string]*keyIndex, restoreChunkKeys)
+  480> 		for rkv := range rkvc {
+  481  			ki, ok := kiCache[rkv.kstr]
+  482  			// purge kiCache if many keys but still missing in the cache
+  483  			if !ok && len(kiCache) >= restoreChunkKeys {
+  484  				i := 10
+  485  				for k := range kiCache {
+```
+
+## etcdold-006
+`clientv3/watch.go:754` — `case ws.recvc <- wr:`
+
+```go
+  739  		select {
+  740  		case ws.recvc <- wr:
+  741  		case <-ws.donec:
+  742  		}
+  743  	}
+  744  	return true
+  745  }
+  746  
+  747  // unicastResponse sends a watch response to a specific watch substream.
+  748  func (w *watchGrpcStream) unicastResponse(wr *WatchResponse, watchId int64) bool {
+  749  	ws, ok := w.substreams[watchId]
+  750  	if !ok {
+  751  		return false
+  752  	}
+  753  	select {
+  754> 	case ws.recvc <- wr:
+  755  	case <-ws.donec:
+  756  		return false
+  757  	}
+  758  	return true
+  759  }
+```
+
+## etcdold-007
+`mvcc/index.go:201` — `ti.Lock()`
+
+```go
+  186  func (ti *treeIndex) Compact(rev int64) map[revision]struct{} {
+  187  	available := make(map[revision]struct{})
+  188  	if ti.lg != nil {
+  189  		ti.lg.Info("compact tree index", zap.Int64("revision", rev))
+  190  	} else {
+  191  		plog.Printf("store.index: compact %d", rev)
+  192  	}
+  193  	ti.Lock()
+  194  	clone := ti.tree.Clone()
+  195  	ti.Unlock()
+  196  
+  197  	clone.Ascend(func(item btree.Item) bool {
+  198  		keyi := item.(*keyIndex)
+  199  		//Lock is needed here to prevent modification to the keyIndex while
+  200  		//compaction is going on or revision added to empty before deletion
+  201> 		ti.Lock()
+  202  		keyi.compact(ti.lg, rev, available)
+  203  		if keyi.isEmpty() {
+  204  			item := ti.tree.Delete(keyi)
+  205  			if item == nil {
+  206  				if ti.lg != nil {
+```
+
+## etcdold-008
+`etcdserver/raft.go:221` — `case r.applyc <- ap:`
+
+```go
+  206  					case <-r.stopped:
+  207  						return
+  208  					}
+  209  				}
+  210  
+  211  				notifyc := make(chan struct{}, 1)
+  212  				ap := apply{
+  213  					entries:  rd.CommittedEntries,
+  214  					snapshot: rd.Snapshot,
+  215  					notifyc:  notifyc,
+  216  				}
+  217  
+  218  				updateCommittedIndex(&ap, rh)
+  219  
+  220  				select {
+  221> 				case r.applyc <- ap:
+  222  				case <-r.stopped:
+  223  					return
+  224  				}
+  225  
+  226  				// the leader can write to its disk in parallel with replicating to the followers and them
+```
+
+## etcdold-009
+`pkg/proxy/server.go:269` — `s.errc <- err`
+
+```go
+  254  		s.to.Scheme = "tcp"
+  255  	}
+  256  
+  257  	addr := fmt.Sprintf(":%d", s.fromPort)
+  258  	if s.fromPort == 0 { // unix
+  259  		addr = s.from.Host
+  260  	}
+  261  
+  262  	var ln net.Listener
+  263  	if !s.tlsInfo.Empty() {
+  264  		ln, err = transport.NewListener(addr, s.from.Scheme, &s.tlsInfo)
+  265  	} else {
+  266  		ln, err = net.Listen(s.from.Scheme, addr)
+  267  	}
+  268  	if err != nil {
+  269> 		s.errc <- err
+  270  		s.Close()
+  271  		return s
+  272  	}
+  273  	s.listener = ln
+  274  
+```
+
+## etcdold-010
+`etcdserver/api/membership/cluster.go:380` — `c.Lock()`
+
+```go
+  365  
+  366  	default:
+  367  		if c.lg != nil {
+  368  			c.lg.Panic("unknown ConfChange type", zap.String("type", cc.Type.String()))
+  369  		} else {
+  370  			plog.Panicf("ConfChange type should be either AddNode, RemoveNode or UpdateNode")
+  371  		}
+  372  	}
+  373  	return nil
+  374  }
+  375  
+  376  // AddMember adds a new Member into the cluster, and saves the given member's
+  377  // raftAttributes into the store. The given member should have empty attributes.
+  378  // A Member with a matching id must not exist.
+  379  func (c *RaftCluster) AddMember(m *Member) {
+  380> 	c.Lock()
+  381  	defer c.Unlock()
+  382  	if c.v2store != nil {
+  383  		mustSaveMemberToStore(c.v2store, m)
+  384  	}
+  385  	if c.be != nil {
+```
+
+## etcdold-011
+`etcdserver/api/v2v3/watcher.go:138` — `}`
+
+```go
+  123  	return revs
+  124  }
+  125  
+  126  type v2v3Watcher struct {
+  127  	startRev int64
+  128  	evc      chan *v2store.Event
+  129  	donec    chan struct{}
+  130  	cancel   context.CancelFunc
+  131  }
+  132  
+  133  func (w *v2v3Watcher) StartIndex() uint64 { return mkV2Rev(w.startRev) }
+  134  
+  135  func (w *v2v3Watcher) Remove() {
+  136  	w.cancel()
+  137  	<-w.donec
+  138> }
+  139  
+  140  func (w *v2v3Watcher) EventChan() chan *v2store.Event { return w.evc }
+  141  
+```
+
+## etcdold-012
+`etcdserver/server.go:1183` — `<-apply.notifyc`
+
+```go
+ 1168  		if lg != nil {
+ 1169  			lg.Panic(
+ 1170  				"unexpected leader snapshot from outdated index",
+ 1171  				zap.Uint64("current-snapshot-index", ep.snapi),
+ 1172  				zap.Uint64("current-applied-index", ep.appliedi),
+ 1173  				zap.Uint64("incoming-leader-snapshot-index", apply.snapshot.Metadata.Index),
+ 1174  				zap.Uint64("incoming-leader-snapshot-term", apply.snapshot.Metadata.Term),
+ 1175  			)
+ 1176  		} else {
+ 1177  			plog.Panicf("snapshot index [%d] should > appliedi[%d] + 1",
+ 1178  				apply.snapshot.Metadata.Index, ep.appliedi)
+ 1179  		}
+ 1180  	}
+ 1181  
+ 1182  	// wait for raftNode to persist snapshot onto the disk
+ 1183> 	<-apply.notifyc
+ 1184  
+ 1185  	newbe, err := openSnapshotBackend(s.Cfg, s.snapshotter, apply.snapshot)
+ 1186  	if err != nil {
+ 1187  		if lg != nil {
+ 1188  			lg.Panic("failed to open snapshot backend", zap.Error(err))
+```
+
+## etcdold-013
+`etcdctl/ctlv2/command/exec_watch_command.go:90` — `<-sigch`
+
+```go
+   75  		key = args[argslen-1]
+   76  		cmdArgs = args[:argslen-1]
+   77  	}
+   78  
+   79  	index := 0
+   80  	if c.Int("after-index") != 0 {
+   81  		index = c.Int("after-index")
+   82  	}
+   83  
+   84  	recursive := c.Bool("recursive")
+   85  
+   86  	sigch := make(chan os.Signal, 1)
+   87  	signal.Notify(sigch, os.Interrupt)
+   88  
+   89  	go func() {
+   90> 		<-sigch
+   91  		os.Exit(0)
+   92  	}()
+   93  
+   94  	w := ki.Watcher(key, &client.WatcherOptions{AfterIndex: uint64(index), Recursive: recursive})
+   95  
+```
+
+## etcdold-014
+`etcdserver/v3_server.go:220` — `<-result.physc`
+
+```go
+  205  
+  206  func (s *EtcdServer) Compact(ctx context.Context, r *pb.CompactionRequest) (*pb.CompactionResponse, error) {
+  207  	startTime := time.Now()
+  208  	result, err := s.processInternalRaftRequestOnce(ctx, pb.InternalRaftRequest{Compaction: r})
+  209  	trace := traceutil.TODO()
+  210  	if result != nil && result.trace != nil {
+  211  		trace = result.trace
+  212  		defer func() {
+  213  			trace.LogIfLong(traceThreshold)
+  214  		}()
+  215  		applyStart := result.trace.GetStartTime()
+  216  		result.trace.SetStartTime(startTime)
+  217  		trace.InsertStep(0, applyStart, "process raft request")
+  218  	}
+  219  	if r.Physical && result != nil && result.physc != nil {
+  220> 		<-result.physc
+  221  		// The compaction is done deleting keys; the hash is now settled
+  222  		// but the data is not necessarily committed. If there's a crash,
+  223  		// the hash may revert to a hash prior to compaction completing
+  224  		// if the compaction resumes. Force the finished compaction to
+  225  		// commit so it won't resume following a crash.
+```
+
+## etcdold-015
+`etcdserver/server.go:1251` — `if err := oldbe.Close(); err != nil {`
+
+```go
+ 1236  	s.bemu.Lock()
+ 1237  	oldbe := s.be
+ 1238  	go func() {
+ 1239  		if lg != nil {
+ 1240  			lg.Info("closing old backend file")
+ 1241  		} else {
+ 1242  			plog.Info("closing old backend...")
+ 1243  		}
+ 1244  		defer func() {
+ 1245  			if lg != nil {
+ 1246  				lg.Info("closed old backend file")
+ 1247  			} else {
+ 1248  				plog.Info("finished closing old backend")
+ 1249  			}
+ 1250  		}()
+ 1251> 		if err := oldbe.Close(); err != nil {
+ 1252  			if lg != nil {
+ 1253  				lg.Panic("failed to close old backend", zap.Error(err))
+ 1254  			} else {
+ 1255  				plog.Panicf("close backend error: %v", err)
+ 1256  			}
+```
+
+## etcdold-016
+`etcdserver/api/membership/cluster.go:144` — `c.Lock()`
+
+```go
+  129  	c.Lock()
+  130  	defer c.Unlock()
+  131  	var ms MembersByID
+  132  	for _, m := range c.members {
+  133  		if !m.IsLearner {
+  134  			ms = append(ms, m.Clone())
+  135  		}
+  136  	}
+  137  	sort.Sort(ms)
+  138  	return []*Member(ms)
+  139  }
+  140  
+  141  // MemberByName returns a Member with the given name if exists.
+  142  // If more than one member has the given name, it will panic.
+  143  func (c *RaftCluster) MemberByName(name string) *Member {
+  144> 	c.Lock()
+  145  	defer c.Unlock()
+  146  	var memb *Member
+  147  	for _, m := range c.members {
+  148  		if m.Name == name {
+  149  			if memb != nil {
+```
+
+## etcdold-017
+`etcdserver/api/membership/cluster.go:508` — `c.Lock()`
+
+```go
+  493  		mustSaveMemberToBackend(c.be, c.members[id])
+  494  	}
+  495  
+  496  	if c.lg != nil {
+  497  		c.lg.Info(
+  498  			"promote member",
+  499  			zap.String("cluster-id", c.cid.String()),
+  500  			zap.String("local-member-id", c.localID.String()),
+  501  		)
+  502  	} else {
+  503  		plog.Noticef("promote member %s in cluster %s", id, c.cid)
+  504  	}
+  505  }
+  506  
+  507  func (c *RaftCluster) UpdateRaftAttributes(id types.ID, raftAttr RaftAttributes) {
+  508> 	c.Lock()
+  509  	defer c.Unlock()
+  510  
+  511  	c.members[id].RaftAttributes = raftAttr
+  512  	if c.v2store != nil {
+  513  		mustUpdateMemberInStore(c.v2store, c.members[id])
+```
+
+## etcdold-018
+`pkg/report/weighted.go:51` — `wr.report.stats = wr.reweighStat(<-rc)`
+
+```go
+   36  		report:     newReport(precision),
+   37  		results:    make(chan Result, 16),
+   38  	}
+   39  }
+   40  
+   41  func (wr *weightedReport) Results() chan<- Result { return wr.results }
+   42  
+   43  func (wr *weightedReport) Run() <-chan string {
+   44  	donec := make(chan string, 2)
+   45  	go func() {
+   46  		defer close(donec)
+   47  		basec, rc := make(chan string, 1), make(chan Stats, 1)
+   48  		go func() { basec <- (<-wr.baseReport.Run()) }()
+   49  		go func() { rc <- (<-wr.report.Stats()) }()
+   50  		go wr.processResults()
+   51> 		wr.report.stats = wr.reweighStat(<-rc)
+   52  		donec <- wr.report.String()
+   53  		donec <- (<-basec)
+   54  	}()
+   55  	return donec
+   56  }
+```
+
+## etcdold-019
+`client/client.go:564` — `select {`
+
+```go
+  549  	}
+  550  	defer hcancel()
+  551  
+  552  	reqcancel := requestCanceler(c.transport, req)
+  553  
+  554  	rtchan := make(chan roundTripResponse, 1)
+  555  	go func() {
+  556  		resp, err := c.transport.RoundTrip(req)
+  557  		rtchan <- roundTripResponse{resp: resp, err: err}
+  558  		close(rtchan)
+  559  	}()
+  560  
+  561  	var resp *http.Response
+  562  	var err error
+  563  
+  564> 	select {
+  565  	case rtresp := <-rtchan:
+  566  		resp, err = rtresp.resp, rtresp.err
+  567  	case <-hctx.Done():
+  568  		// cancel and wait for request to actually exit before continuing
+  569  		reqcancel()
+```
+
+## etcdold-020
+`proxy/httpproxy/reverse.go:119` — `case <-closeCh:`
+
+```go
+  104  			plog.Debugf("error writing HTTPError (%v) to %s", we, clientreq.RemoteAddr)
+  105  		}
+  106  		return
+  107  	}
+  108  
+  109  	var requestClosed int32
+  110  	completeCh := make(chan bool, 1)
+  111  	closeNotifier, ok := rw.(http.CloseNotifier)
+  112  	ctx, cancel := context.WithCancel(context.Background())
+  113  	proxyreq = proxyreq.WithContext(ctx)
+  114  	defer cancel()
+  115  	if ok {
+  116  		closeCh := closeNotifier.CloseNotify()
+  117  		go func() {
+  118  			select {
+  119> 			case <-closeCh:
+  120  				atomic.StoreInt32(&requestClosed, 1)
+  121  				plog.Printf("client %v closed request prematurely", clientreq.RemoteAddr)
+  122  				cancel()
+  123  			case <-completeCh:
+  124  			}
+```
+
+## etcdold-021
+`embed/etcd.go:804` — `case e.errc <- err:`
+
+```go
+  789  				e.errHandler(http.Serve(ln, metricsMux))
+  790  			}(murl, ml)
+  791  		}
+  792  	}
+  793  	return nil
+  794  }
+  795  
+  796  func (e *Etcd) errHandler(err error) {
+  797  	select {
+  798  	case <-e.stopc:
+  799  		return
+  800  	default:
+  801  	}
+  802  	select {
+  803  	case <-e.stopc:
+  804> 	case e.errc <- err:
+  805  	}
+  806  }
+  807  
+  808  // GetLogger returns the logger.
+  809  func (e *Etcd) GetLogger() *zap.Logger {
+```
+
+## etcdold-022
+`embed/etcd.go:450` — `<-ch`
+
+```go
+  435  		defer close(ch)
+  436  		// close listeners to stop accepting new connections,
+  437  		// will block on any existing transports
+  438  		ss.grpc.GracefulStop()
+  439  	}()
+  440  
+  441  	// wait until all pending RPCs are finished
+  442  	select {
+  443  	case <-ch:
+  444  	case <-ctx.Done():
+  445  		// took too long, manually close open transports
+  446  		// e.g. watch streams
+  447  		shutdownNow()
+  448  
+  449  		// concurrent GracefulStop should be interrupted
+  450> 		<-ch
+  451  	}
+  452  }
+  453  
+  454  func (e *Etcd) Err() <-chan error { return e.errc }
+  455  
+```
+
+## etcdold-023
+`etcdserver/api/v3election/v3electionpb/gw/v3election.pb.gw.go:120` — `<-ctx.Done()`
+
+```go
+  105  // RegisterElectionHandlerFromEndpoint is same as RegisterElectionHandler but
+  106  // automatically dials to "endpoint" and closes the connection when "ctx" gets done.
+  107  func RegisterElectionHandlerFromEndpoint(ctx context.Context, mux *runtime.ServeMux, endpoint string, opts []grpc.DialOption) (err error) {
+  108  	conn, err := grpc.Dial(endpoint, opts...)
+  109  	if err != nil {
+  110  		return err
+  111  	}
+  112  	defer func() {
+  113  		if err != nil {
+  114  			if cerr := conn.Close(); cerr != nil {
+  115  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+  116  			}
+  117  			return
+  118  		}
+  119  		go func() {
+  120> 			<-ctx.Done()
+  121  			if cerr := conn.Close(); cerr != nil {
+  122  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+  123  			}
+  124  		}()
+  125  	}()
+```
+
+## etcdold-024
+`pkg/report/weighted.go:67` — `donec <- (<-basec)`
+
+```go
+   52  		donec <- wr.report.String()
+   53  		donec <- (<-basec)
+   54  	}()
+   55  	return donec
+   56  }
+   57  
+   58  func (wr *weightedReport) Stats() <-chan Stats {
+   59  	donec := make(chan Stats, 2)
+   60  	go func() {
+   61  		defer close(donec)
+   62  		basec, rc := make(chan Stats, 1), make(chan Stats, 1)
+   63  		go func() { basec <- (<-wr.baseReport.Stats()) }()
+   64  		go func() { rc <- (<-wr.report.Stats()) }()
+   65  		go wr.processResults()
+   66  		donec <- wr.reweighStat(<-rc)
+   67> 		donec <- (<-basec)
+   68  	}()
+   69  	return donec
+   70  }
+   71  
+   72  func (wr *weightedReport) processResults() {
+```
+
+## etcdold-025
+`proxy/grpcproxy/watch.go:274` — `if !ok {`
+
+```go
+  259  			w.nextrev = cr.StartRevision
+  260  			wps.watchers[w.id] = w
+  261  			wps.ranges.add(w)
+  262  		case *pb.WatchRequest_CancelRequest:
+  263  			wps.delete(uv.CancelRequest.WatchId)
+  264  		default:
+  265  			panic("not implemented")
+  266  		}
+  267  	}
+  268  }
+  269  
+  270  func (wps *watchProxyStream) sendLoop() {
+  271  	for {
+  272  		select {
+  273  		case wresp, ok := <-wps.watchCh:
+  274> 			if !ok {
+  275  				return
+  276  			}
+  277  			if err := wps.stream.Send(wresp); err != nil {
+  278  				return
+  279  			}
+```
+
+## etcdold-026
+`client/client.go:557` — `rtchan <- roundTripResponse{resp: resp, err: err}`
+
+```go
+  542  
+  543  	var hctx context.Context
+  544  	var hcancel context.CancelFunc
+  545  	if !isWait && c.headerTimeout > 0 {
+  546  		hctx, hcancel = context.WithTimeout(ctx, c.headerTimeout)
+  547  	} else {
+  548  		hctx, hcancel = context.WithCancel(ctx)
+  549  	}
+  550  	defer hcancel()
+  551  
+  552  	reqcancel := requestCanceler(c.transport, req)
+  553  
+  554  	rtchan := make(chan roundTripResponse, 1)
+  555  	go func() {
+  556  		resp, err := c.transport.RoundTrip(req)
+  557> 		rtchan <- roundTripResponse{resp: resp, err: err}
+  558  		close(rtchan)
+  559  	}()
+  560  
+  561  	var resp *http.Response
+  562  	var err error
+```
+
+## etcdold-027
+`proxy/grpcproxy/lease.go:175` — `errc <- err`
+
+```go
+  160  			lostLeaderC = lp.leader.lostNotify()
+  161  			// if leader is known to be lost at creation time, avoid
+  162  			// letting events through at all
+  163  			select {
+  164  			case <-lostLeaderC:
+  165  				lp.wg.Done()
+  166  				return rpctypes.ErrNoLeader
+  167  			default:
+  168  			}
+  169  		}
+  170  	}
+  171  	stopc := make(chan struct{}, 3)
+  172  	go func() {
+  173  		defer func() { stopc <- struct{}{} }()
+  174  		if err := lps.recvLoop(); err != nil {
+  175> 			errc <- err
+  176  		}
+  177  	}()
+  178  
+  179  	go func() {
+  180  		defer func() { stopc <- struct{}{} }()
+```
+
+## etcdold-028
+`etcdserver/etcdserverpb/gw/rpc.pb.gw.go:995` — `select {`
+
+```go
+  980  	return RegisterLeaseHandlerClient(ctx, mux, etcdserverpb.NewLeaseClient(conn))
+  981  }
+  982  
+  983  // RegisterLeaseHandler registers the http handlers for service Lease to "mux".
+  984  // The handlers forward requests to the grpc endpoint over the given implementation of "LeaseClient".
+  985  // Note: the gRPC framework executes interceptors within the gRPC handler. If the passed in "LeaseClient"
+  986  // doesn't go through the normal gRPC flow (creating a gRPC client etc.) then it will be up to the passed in
+  987  // "LeaseClient" to call the correct interceptors.
+  988  func RegisterLeaseHandlerClient(ctx context.Context, mux *runtime.ServeMux, client etcdserverpb.LeaseClient) error {
+  989  
+  990  	mux.Handle("POST", pattern_Lease_LeaseGrant_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+  991  		ctx, cancel := context.WithCancel(req.Context())
+  992  		defer cancel()
+  993  		if cn, ok := w.(http.CloseNotifier); ok {
+  994  			go func(done <-chan struct{}, closed <-chan bool) {
+  995> 				select {
+  996  				case <-done:
+  997  				case <-closed:
+  998  					cancel()
+  999  				}
+ 1000  			}(ctx.Done(), cn.CloseNotify())
+```
+
+## etcdold-029
+`etcdserver/api/v2v3/watcher.go:66` — `case evc <- ev:`
+
+```go
+   51  				if recursive {
+   52  					if !strings.HasPrefix(k, prefix) {
+   53  						continue
+   54  					}
+   55  					// accept events on hidden keys given in prefix
+   56  					k = strings.Replace(k, prefix, "/", 1)
+   57  					// ignore hidden keys deeper than prefix
+   58  					if strings.Contains(k, "/_") {
+   59  						continue
+   60  					}
+   61  				}
+   62  				if !recursive && k != prefix {
+   63  					continue
+   64  				}
+   65  				select {
+   66> 				case evc <- ev:
+   67  				case <-ctx.Done():
+   68  					return
+   69  				}
+   70  				if !stream {
+   71  					return
+```
+
+## etcdold-030
+`etcdserver/server.go:2659` — `f()`
+
+```go
+ 2644  	select {
+ 2645  	case <-s.stopping:
+ 2646  		if lg := s.getLogger(); lg != nil {
+ 2647  			lg.Warn("server has stopped; skipping goAttach")
+ 2648  		} else {
+ 2649  			plog.Warning("server has stopped (skipping goAttach)")
+ 2650  		}
+ 2651  		return
+ 2652  	default:
+ 2653  	}
+ 2654  
+ 2655  	// now safe to add since waitgroup wait has not started yet
+ 2656  	s.wg.Add(1)
+ 2657  	go func() {
+ 2658  		defer s.wg.Done()
+ 2659> 		f()
+ 2660  	}()
+ 2661  }
+ 2662  
+ 2663  func (s *EtcdServer) Alarms() []*pb.AlarmMember {
+ 2664  	return s.alarmStore.Get(pb.AlarmType_NONE)
+```
+
+## etcdold-031
+`etcdctl/ctlv3/command/lock_command.go:69` — `<-sigc`
+
+```go
+   54  
+   55  func lockUntilSignal(c *clientv3.Client, lockname string, cmdArgs []string) error {
+   56  	s, err := concurrency.NewSession(c, concurrency.WithTTL(lockTTL))
+   57  	if err != nil {
+   58  		return err
+   59  	}
+   60  
+   61  	m := concurrency.NewMutex(s, lockname)
+   62  	ctx, cancel := context.WithCancel(context.TODO())
+   63  
+   64  	// unlock in case of ordinary shutdown
+   65  	donec := make(chan struct{})
+   66  	sigc := make(chan os.Signal, 1)
+   67  	signal.Notify(sigc, syscall.SIGINT, syscall.SIGTERM)
+   68  	go func() {
+   69> 		<-sigc
+   70  		cancel()
+   71  		close(donec)
+   72  	}()
+   73  
+   74  	if err := m.Lock(ctx); err != nil {
+```
+
+## etcdold-032
+`pkg/osutil/interrupt_unix.go:53` — `sig := <-notifier`
+
+```go
+   38  
+   39  // RegisterInterruptHandler registers a new InterruptHandler. Handlers registered
+   40  // after interrupt handing was initiated will not be executed.
+   41  func RegisterInterruptHandler(h InterruptHandler) {
+   42  	interruptRegisterMu.Lock()
+   43  	defer interruptRegisterMu.Unlock()
+   44  	interruptHandlers = append(interruptHandlers, h)
+   45  }
+   46  
+   47  // HandleInterrupts calls the handler functions on receiving a SIGINT or SIGTERM.
+   48  func HandleInterrupts(lg *zap.Logger) {
+   49  	notifier := make(chan os.Signal, 1)
+   50  	signal.Notify(notifier, syscall.SIGINT, syscall.SIGTERM)
+   51  
+   52  	go func() {
+   53> 		sig := <-notifier
+   54  
+   55  		interruptRegisterMu.Lock()
+   56  		ihs := make([]InterruptHandler, len(interruptHandlers))
+   57  		copy(ihs, interruptHandlers)
+   58  		interruptRegisterMu.Unlock()
+```
+
+## etcdold-033
+`pkg/report/report.go:106` — `donec <- r.String()`
+
+```go
+   91  }
+   92  
+   93  func NewReportSample(precision string) Report {
+   94  	r := NewReport(precision).(*report)
+   95  	r.sps = newSecondPoints()
+   96  	return r
+   97  }
+   98  
+   99  func (r *report) Results() chan<- Result { return r.results }
+  100  
+  101  func (r *report) Run() <-chan string {
+  102  	donec := make(chan string, 1)
+  103  	go func() {
+  104  		defer close(donec)
+  105  		r.processResults()
+  106> 		donec <- r.String()
+  107  	}()
+  108  	return donec
+  109  }
+  110  
+  111  func (r *report) Stats() <-chan Stats {
+```
+
+## etcdold-034
+`clientv3/naming/grpc.go:81` — `wr, ok := <-gw.wch`
+
+```go
+   66  }
+   67  
+   68  // Next gets the next set of updates from the etcd resolver.
+   69  // Calls to Next should be serialized; concurrent calls are not safe since
+   70  // there is no way to reconcile the update ordering.
+   71  func (gw *gRPCWatcher) Next() ([]*naming.Update, error) {
+   72  	if gw.wch == nil {
+   73  		// first Next() returns all addresses
+   74  		return gw.firstNext()
+   75  	}
+   76  	if gw.err != nil {
+   77  		return nil, gw.err
+   78  	}
+   79  
+   80  	// process new events on target/*
+   81> 	wr, ok := <-gw.wch
+   82  	if !ok {
+   83  		gw.err = status.Error(codes.Unavailable, ErrWatcherClosed.Error())
+   84  		return nil, gw.err
+   85  	}
+   86  	if gw.err = wr.Err(); gw.err != nil {
+```
+
+## etcdold-035
+`client/client.go:602` — `case <-ctx.Done():`
+
+```go
+  587  		}
+  588  	}()
+  589  
+  590  	if err != nil {
+  591  		return nil, nil, err
+  592  	}
+  593  
+  594  	var body []byte
+  595  	done := make(chan struct{})
+  596  	go func() {
+  597  		body, err = ioutil.ReadAll(resp.Body)
+  598  		done <- struct{}{}
+  599  	}()
+  600  
+  601  	select {
+  602> 	case <-ctx.Done():
+  603  		resp.Body.Close()
+  604  		<-done
+  605  		return nil, nil, ctx.Err()
+  606  	case <-done:
+  607  	}
+```
+
+## etcdold-036
+`pkg/expect/expect.go:101` — `ep.cond.Wait()`
+
+```go
+   86  			ep.count++
+   87  			if len(ep.lines) == 1 {
+   88  				ep.cond.Signal()
+   89  			}
+   90  		}
+   91  		ep.mu.Unlock()
+   92  	}
+   93  	ep.cond.Signal()
+   94  }
+   95  
+   96  // ExpectFunc returns the first line satisfying the function f.
+   97  func (ep *ExpectProcess) ExpectFunc(f func(string) bool) (string, error) {
+   98  	ep.mu.Lock()
+   99  	for {
+  100  		for len(ep.lines) == 0 && ep.err == nil {
+  101> 			ep.cond.Wait()
+  102  		}
+  103  		if len(ep.lines) == 0 {
+  104  			break
+  105  		}
+  106  		l := ep.lines[0]
+```
+
+## etcdold-037
+`proxy/grpcproxy/lease.go:182` — `errc <- err`
+
+```go
+  167  			default:
+  168  			}
+  169  		}
+  170  	}
+  171  	stopc := make(chan struct{}, 3)
+  172  	go func() {
+  173  		defer func() { stopc <- struct{}{} }()
+  174  		if err := lps.recvLoop(); err != nil {
+  175  			errc <- err
+  176  		}
+  177  	}()
+  178  
+  179  	go func() {
+  180  		defer func() { stopc <- struct{}{} }()
+  181  		if err := lps.sendLoop(); err != nil {
+  182> 			errc <- err
+  183  		}
+  184  	}()
+  185  
+  186  	// tears down LeaseKeepAlive stream if leader goes down or entire leaseProxy is terminated.
+  187  	go func() {
+```
+
+## etcdold-038
+`pkg/proxy/server.go:329` — `case s.errc <- err:`
+
+```go
+  314  		if lat > 0 {
+  315  			select {
+  316  			case <-time.After(lat):
+  317  			case <-s.donec:
+  318  				return
+  319  			}
+  320  		}
+  321  
+  322  		s.listenerMu.RLock()
+  323  		ln := s.listener
+  324  		s.listenerMu.RUnlock()
+  325  
+  326  		in, err := ln.Accept()
+  327  		if err != nil {
+  328  			select {
+  329> 			case s.errc <- err:
+  330  				select {
+  331  				case <-s.donec:
+  332  					return
+  333  				default:
+  334  				}
+```
+
+## etcdold-039
+`pkg/report/report.go:105` — `r.processResults()`
+
+```go
+   90  	return r
+   91  }
+   92  
+   93  func NewReportSample(precision string) Report {
+   94  	r := NewReport(precision).(*report)
+   95  	r.sps = newSecondPoints()
+   96  	return r
+   97  }
+   98  
+   99  func (r *report) Results() chan<- Result { return r.results }
+  100  
+  101  func (r *report) Run() <-chan string {
+  102  	donec := make(chan string, 1)
+  103  	go func() {
+  104  		defer close(donec)
+  105> 		r.processResults()
+  106  		donec <- r.String()
+  107  	}()
+  108  	return donec
+  109  }
+  110  
+```
+
+## etcdold-040
+`etcdserver/api/membership/cluster.go:246` — `c.Lock()`
+
+```go
+  231  }
+  232  
+  233  func (c *RaftCluster) SetID(localID, cid types.ID) {
+  234  	c.localID = localID
+  235  	c.cid = cid
+  236  }
+  237  
+  238  func (c *RaftCluster) SetStore(st v2store.Store) { c.v2store = st }
+  239  
+  240  func (c *RaftCluster) SetBackend(be backend.Backend) {
+  241  	c.be = be
+  242  	mustCreateBackendBuckets(c.be)
+  243  }
+  244  
+  245  func (c *RaftCluster) Recover(onSet func(*zap.Logger, *semver.Version)) {
+  246> 	c.Lock()
+  247  	defer c.Unlock()
+  248  
+  249  	c.members, c.removed = membersFromStore(c.lg, c.v2store)
+  250  	c.version = clusterVersionFromStore(c.lg, c.v2store)
+  251  	mustDetectDowngrade(c.lg, c.version)
+```
+
+## etcdold-041
+`clientv3/watch.go:832` — `ws.outc <- *wr`
+
+```go
+  817  		case wr, ok := <-ws.recvc:
+  818  			if !ok {
+  819  				// shutdown from closeSubstream
+  820  				return
+  821  			}
+  822  
+  823  			if wr.Created {
+  824  				if ws.initReq.retc != nil {
+  825  					ws.initReq.retc <- ws.outc
+  826  					// to prevent next write from taking the slot in buffered channel
+  827  					// and posting duplicate create events
+  828  					ws.initReq.retc = nil
+  829  
+  830  					// send first creation event only if requested
+  831  					if ws.initReq.createdNotify {
+  832> 						ws.outc <- *wr
+  833  					}
+  834  					// once the watch channel is returned, a current revision
+  835  					// watch must resume at the store revision. This is necessary
+  836  					// for the following case to work as expected:
+  837  					//	wch := m1.Watch("a")
+```
+
+## etcdold-042
+`pkg/wait/wait.go:65` — `ch <- x`
+
+```go
+   50  	if ch == nil {
+   51  		ch = make(chan interface{}, 1)
+   52  		w.m[id] = ch
+   53  	} else {
+   54  		log.Panicf("dup id %x", id)
+   55  	}
+   56  	return ch
+   57  }
+   58  
+   59  func (w *list) Trigger(id uint64, x interface{}) {
+   60  	w.l.Lock()
+   61  	ch := w.m[id]
+   62  	delete(w.m, id)
+   63  	w.l.Unlock()
+   64  	if ch != nil {
+   65> 		ch <- x
+   66  		close(ch)
+   67  	}
+   68  }
+   69  
+   70  func (w *list) IsRegistered(id uint64) bool {
+```
+
+## etcdold-043
+`etcdserver/api/membership/cluster.go:485` — `c.Lock()`
+
+```go
+  470  
+  471  	if c.lg != nil {
+  472  		c.lg.Warn(
+  473  			"skipped attributes update of removed member",
+  474  			zap.String("cluster-id", c.cid.String()),
+  475  			zap.String("local-member-id", c.localID.String()),
+  476  			zap.String("updated-peer-id", id.String()),
+  477  		)
+  478  	} else {
+  479  		plog.Warningf("skipped updating attributes of removed member %s", id)
+  480  	}
+  481  }
+  482  
+  483  // PromoteMember marks the member's IsLearner RaftAttributes to false.
+  484  func (c *RaftCluster) PromoteMember(id types.ID) {
+  485> 	c.Lock()
+  486  	defer c.Unlock()
+  487  
+  488  	c.members[id].RaftAttributes.IsLearner = false
+  489  	if c.v2store != nil {
+  490  		mustUpdateMemberInStore(c.v2store, c.members[id])
+```
+
+## etcdold-044
+`pkg/mock/mockserver/mockserver.go:165` — `ms.wg.Wait()`
+
+```go
+  150  	if ms.Servers[idx].ln == nil {
+  151  		return
+  152  	}
+  153  
+  154  	ms.Servers[idx].GrpcServer.Stop()
+  155  	ms.Servers[idx].GrpcServer = nil
+  156  	ms.Servers[idx].ln = nil
+  157  	ms.wg.Done()
+  158  }
+  159  
+  160  // Stop stops the mock server, immediately closing all open connections and listeners.
+  161  func (ms *MockServers) Stop() {
+  162  	for idx := range ms.Servers {
+  163  		ms.StopAt(idx)
+  164  	}
+  165> 	ms.wg.Wait()
+  166  }
+  167  
+  168  type mockKVServer struct{}
+  169  
+  170  func (m *mockKVServer) Range(context.Context, *pb.RangeRequest) (*pb.RangeResponse, error) {
+```
+
+## etcdold-045
+`proxy/grpcproxy/watch.go:64` — `select {`
+
+```go
+   49  func NewWatchProxy(c *clientv3.Client) (pb.WatchServer, <-chan struct{}) {
+   50  	cctx, cancel := context.WithCancel(c.Ctx())
+   51  	wp := &watchProxy{
+   52  		cw:     c.Watcher,
+   53  		ctx:    cctx,
+   54  		leader: newLeader(c.Ctx(), c.Watcher),
+   55  
+   56  		kv: c.KV, // for permission checking
+   57  	}
+   58  	wp.ranges = newWatchRanges(wp)
+   59  	ch := make(chan struct{})
+   60  	go func() {
+   61  		defer close(ch)
+   62  		<-wp.leader.stopNotify()
+   63  		wp.mu.Lock()
+   64> 		select {
+   65  		case <-wp.ctx.Done():
+   66  		case <-wp.leader.disconnectNotify():
+   67  			cancel()
+   68  		}
+   69  		<-wp.ctx.Done()
+```
+
+## etcdold-046
+`etcdctl/ctlv3/command/elect_command.go:114` — `<-sigc`
+
+```go
+   99  	return nil
+  100  }
+  101  
+  102  func campaign(c *clientv3.Client, election string, prop string) error {
+  103  	s, err := concurrency.NewSession(c)
+  104  	if err != nil {
+  105  		return err
+  106  	}
+  107  	e := concurrency.NewElection(s, election)
+  108  	ctx, cancel := context.WithCancel(context.TODO())
+  109  
+  110  	donec := make(chan struct{})
+  111  	sigc := make(chan os.Signal, 1)
+  112  	signal.Notify(sigc, syscall.SIGINT, syscall.SIGTERM)
+  113  	go func() {
+  114> 		<-sigc
+  115  		cancel()
+  116  		close(donec)
+  117  	}()
+  118  
+  119  	if err = e.Campaign(ctx, prop); err != nil {
+```
+
+## etcdold-047
+`etcdserver/api/v3compactor/revision.go:71` — `case <-rc.clock.After(revInterval):`
+
+```go
+   56  	}
+   57  	rc.ctx, rc.cancel = context.WithCancel(context.Background())
+   58  	return rc
+   59  }
+   60  
+   61  const revInterval = 5 * time.Minute
+   62  
+   63  // Run runs revision-based compactor.
+   64  func (rc *Revision) Run() {
+   65  	prev := int64(0)
+   66  	go func() {
+   67  		for {
+   68  			select {
+   69  			case <-rc.ctx.Done():
+   70  				return
+   71> 			case <-rc.clock.After(revInterval):
+   72  				rc.mu.Lock()
+   73  				p := rc.paused
+   74  				rc.mu.Unlock()
+   75  				if p {
+   76  					continue
+```
+
+## etcdold-048
+`clientv3/ordering/kv.go:104` — `txn.mu.Lock()`
+
+```go
+   89  
+   90  // txnOrdering ensures that serialized requests do not return
+   91  // txn responses with revisions less than the previous
+   92  // returned revision.
+   93  type txnOrdering struct {
+   94  	clientv3.Txn
+   95  	*kvOrdering
+   96  	ctx     context.Context
+   97  	mu      sync.Mutex
+   98  	cmps    []clientv3.Cmp
+   99  	thenOps []clientv3.Op
+  100  	elseOps []clientv3.Op
+  101  }
+  102  
+  103  func (txn *txnOrdering) If(cs ...clientv3.Cmp) clientv3.Txn {
+  104> 	txn.mu.Lock()
+  105  	defer txn.mu.Unlock()
+  106  	txn.cmps = cs
+  107  	txn.Txn.If(cs...)
+  108  	return txn
+  109  }
+```
+
+## etcdold-049
+`etcdserver/api/v3compactor/periodic.go:143` — `_, err := pc.c.Compact(pc.ctx, &pb.CompactionRequest{Revision: rev})`
+
+```go
+  128  			// wait up to initial given period
+  129  			if baseInterval == pc.period {
+  130  				baseInterval = compactInterval
+  131  			}
+  132  			rev := pc.revs[0]
+  133  
+  134  			if pc.lg != nil {
+  135  				pc.lg.Info(
+  136  					"starting auto periodic compaction",
+  137  					zap.Int64("revision", rev),
+  138  					zap.Duration("compact-period", pc.period),
+  139  				)
+  140  			} else {
+  141  				plog.Noticef("Starting auto-compaction at revision %d (retention: %v)", rev, pc.period)
+  142  			}
+  143> 			_, err := pc.c.Compact(pc.ctx, &pb.CompactionRequest{Revision: rev})
+  144  			if err == nil || err == mvcc.ErrCompacted {
+  145  				if pc.lg != nil {
+  146  					pc.lg.Info(
+  147  						"completed auto periodic compaction",
+  148  						zap.Int64("revision", rev),
+```
+
+## etcdold-050
+`embed/serve.go:92` — `<-s.ReadyNotify()`
+
+```go
+   77  		userHandlers: make(map[string]http.Handler),
+   78  		serversC:     make(chan *servers, 2), // in case sctx.insecure,sctx.secure true
+   79  	}
+   80  }
+   81  
+   82  // serve accepts incoming connections on the listener l,
+   83  // creating a new service goroutine for each. The service goroutines
+   84  // read requests and then call handler to reply to them.
+   85  func (sctx *serveCtx) serve(
+   86  	s *etcdserver.EtcdServer,
+   87  	tlsinfo *transport.TLSInfo,
+   88  	handler http.Handler,
+   89  	errHandler func(error),
+   90  	gopts ...grpc.ServerOption) (err error) {
+   91  	logger := defaultLog.New(ioutil.Discard, "etcdhttp", 0)
+   92> 	<-s.ReadyNotify()
+   93  
+   94  	if sctx.lg == nil {
+   95  		plog.Info("ready to serve client requests")
+   96  	}
+   97  
+```
+
+## etcdold-051
+`etcdserver/etcdserverpb/gw/rpc.pb.gw.go:1486` — `<-ctx.Done()`
+
+```go
+ 1471  // RegisterMaintenanceHandlerFromEndpoint is same as RegisterMaintenanceHandler but
+ 1472  // automatically dials to "endpoint" and closes the connection when "ctx" gets done.
+ 1473  func RegisterMaintenanceHandlerFromEndpoint(ctx context.Context, mux *runtime.ServeMux, endpoint string, opts []grpc.DialOption) (err error) {
+ 1474  	conn, err := grpc.Dial(endpoint, opts...)
+ 1475  	if err != nil {
+ 1476  		return err
+ 1477  	}
+ 1478  	defer func() {
+ 1479  		if err != nil {
+ 1480  			if cerr := conn.Close(); cerr != nil {
+ 1481  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+ 1482  			}
+ 1483  			return
+ 1484  		}
+ 1485  		go func() {
+ 1486> 			<-ctx.Done()
+ 1487  			if cerr := conn.Close(); cerr != nil {
+ 1488  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+ 1489  			}
+ 1490  		}()
+ 1491  	}()
+```
+
+## etcdold-052
+`clientv3/client.go:535` — `errc <- rerr`
+
+```go
+  520  	eps := c.Endpoints()
+  521  	errc := make(chan error, len(eps))
+  522  	ctx, cancel := context.WithCancel(c.ctx)
+  523  	if c.cfg.DialTimeout > 0 {
+  524  		cancel()
+  525  		ctx, cancel = context.WithTimeout(c.ctx, c.cfg.DialTimeout)
+  526  	}
+  527  
+  528  	wg.Add(len(eps))
+  529  	for _, ep := range eps {
+  530  		// if cluster is current, any endpoint gives a recent version
+  531  		go func(e string) {
+  532  			defer wg.Done()
+  533  			resp, rerr := c.Status(ctx, e)
+  534  			if rerr != nil {
+  535> 				errc <- rerr
+  536  				return
+  537  			}
+  538  			vs := strings.Split(resp.Version, ".")
+  539  			maj, min := 0, 0
+  540  			if len(vs) >= 2 {
+```
+
+## etcdold-053
+`etcdctl/ctlv2/command/watch_command.go:64` — `<-sigch`
+
+```go
+   49  	if len(c.Args()) == 0 {
+   50  		handleError(c, ExitBadArgs, errors.New("key required"))
+   51  	}
+   52  	key := c.Args()[0]
+   53  	recursive := c.Bool("recursive")
+   54  	forever := c.Bool("forever")
+   55  	index := c.Int("after-index")
+   56  
+   57  	stop := false
+   58  	w := ki.Watcher(key, &client.WatcherOptions{AfterIndex: uint64(index), Recursive: recursive})
+   59  
+   60  	sigch := make(chan os.Signal, 1)
+   61  	signal.Notify(sigch, os.Interrupt)
+   62  
+   63  	go func() {
+   64> 		<-sigch
+   65  		os.Exit(0)
+   66  	}()
+   67  
+   68  	for !stop {
+   69  		resp, err := w.Next(context.TODO())
+```
+
+## etcdold-054
+`client/client.go:598` — `done <- struct{}{}`
+
+```go
+  583  	// race conditions between channels above
+  584  	defer func() {
+  585  		if resp != nil {
+  586  			resp.Body.Close()
+  587  		}
+  588  	}()
+  589  
+  590  	if err != nil {
+  591  		return nil, nil, err
+  592  	}
+  593  
+  594  	var body []byte
+  595  	done := make(chan struct{})
+  596  	go func() {
+  597  		body, err = ioutil.ReadAll(resp.Body)
+  598> 		done <- struct{}{}
+  599  	}()
+  600  
+  601  	select {
+  602  	case <-ctx.Done():
+  603  		resp.Body.Close()
+```
+
+## etcdold-055
+`etcdserver/api/v2store/watcher_hub.go:83` — `w.eventChan <- ne`
+
+```go
+   68  	w := &watcher{
+   69  		eventChan:  make(chan *Event, 100), // use a buffered channel
+   70  		recursive:  recursive,
+   71  		stream:     stream,
+   72  		sinceIndex: index,
+   73  		startIndex: storeIndex,
+   74  		hub:        wh,
+   75  	}
+   76  
+   77  	wh.mutex.Lock()
+   78  	defer wh.mutex.Unlock()
+   79  	// If the event exists in the known history, append the EtcdIndex and return immediately
+   80  	if event != nil {
+   81  		ne := event.Clone()
+   82  		ne.EtcdIndex = storeIndex
+   83> 		w.eventChan <- ne
+   84  		return w, nil
+   85  	}
+   86  
+   87  	l, ok := wh.watchers[key]
+   88  
+```
+
+## etcdold-056
+`mvcc/kvstore_txn.go:107` — `tw.s.revMu.Lock()`
+
+```go
+   92  		return n, tw.beginRev + 1
+   93  	}
+   94  	return 0, tw.beginRev
+   95  }
+   96  
+   97  func (tw *storeTxnWrite) Put(key, value []byte, lease lease.LeaseID) int64 {
+   98  	tw.put(key, value, lease)
+   99  	return tw.beginRev + 1
+  100  }
+  101  
+  102  func (tw *storeTxnWrite) End() {
+  103  	// only update index if the txn modifies the mvcc state.
+  104  	if len(tw.changes) != 0 {
+  105  		tw.s.saveIndex(tw.tx)
+  106  		// hold revMu lock to prevent new read txns from opening until writeback.
+  107> 		tw.s.revMu.Lock()
+  108  		tw.s.currentRev++
+  109  	}
+  110  	tw.tx.Unlock()
+  111  	if len(tw.changes) != 0 {
+  112  		tw.s.revMu.Unlock()
+```
+
+## etcdold-057
+`mvcc/backend/batch_tx.go:312` — `wg.Wait()`
+
+```go
+  297  	t.Unlock()
+  298  }
+  299  
+  300  func (t *batchTxBuffered) commit(stop bool) {
+  301  	// all read txs must be closed to acquire boltdb commit rwlock
+  302  	t.backend.readTx.Lock()
+  303  	t.unsafeCommit(stop)
+  304  	t.backend.readTx.Unlock()
+  305  }
+  306  
+  307  func (t *batchTxBuffered) unsafeCommit(stop bool) {
+  308  	if t.backend.readTx.tx != nil {
+  309  		// wait all store read transactions using the current boltdb tx to finish,
+  310  		// then close the boltdb tx
+  311  		go func(tx *bolt.Tx, wg *sync.WaitGroup) {
+  312> 			wg.Wait()
+  313  			if err := tx.Rollback(); err != nil {
+  314  				if t.backend.lg != nil {
+  315  					t.backend.lg.Fatal("failed to rollback tx", zap.Error(err))
+  316  				} else {
+  317  					plog.Fatalf("cannot rollback tx (%s)", err)
+```
+
+## etcdold-058
+`clientv3/ordering/kv.go:112` — `txn.mu.Lock()`
+
+```go
+   97  	mu      sync.Mutex
+   98  	cmps    []clientv3.Cmp
+   99  	thenOps []clientv3.Op
+  100  	elseOps []clientv3.Op
+  101  }
+  102  
+  103  func (txn *txnOrdering) If(cs ...clientv3.Cmp) clientv3.Txn {
+  104  	txn.mu.Lock()
+  105  	defer txn.mu.Unlock()
+  106  	txn.cmps = cs
+  107  	txn.Txn.If(cs...)
+  108  	return txn
+  109  }
+  110  
+  111  func (txn *txnOrdering) Then(ops ...clientv3.Op) clientv3.Txn {
+  112> 	txn.mu.Lock()
+  113  	defer txn.mu.Unlock()
+  114  	txn.thenOps = ops
+  115  	txn.Txn.Then(ops...)
+  116  	return txn
+  117  }
+```
+
+## etcdold-059
+`etcdctl/ctlv3/command/txn_command.go:141` — `opc <- clientv3.OpDelete(key, opts...)`
+
+```go
+  126  	opc := make(chan clientv3.Op, 1)
+  127  
+  128  	put := NewPutCommand()
+  129  	put.Run = func(cmd *cobra.Command, args []string) {
+  130  		key, value, opts := getPutOp(args)
+  131  		opc <- clientv3.OpPut(key, value, opts...)
+  132  	}
+  133  	get := NewGetCommand()
+  134  	get.Run = func(cmd *cobra.Command, args []string) {
+  135  		key, opts := getGetOp(args)
+  136  		opc <- clientv3.OpGet(key, opts...)
+  137  	}
+  138  	del := NewDelCommand()
+  139  	del.Run = func(cmd *cobra.Command, args []string) {
+  140  		key, opts := getDelOp(args)
+  141> 		opc <- clientv3.OpDelete(key, opts...)
+  142  	}
+  143  	cmds := &cobra.Command{SilenceErrors: true}
+  144  	cmds.AddCommand(put, get, del)
+  145  
+  146  	cmds.SetArgs(args)
+```
+
+## etcdold-060
+`etcdserver/server.go:2658` — `defer s.wg.Done()`
+
+```go
+ 2643  	defer s.wgMu.RUnlock()
+ 2644  	select {
+ 2645  	case <-s.stopping:
+ 2646  		if lg := s.getLogger(); lg != nil {
+ 2647  			lg.Warn("server has stopped; skipping goAttach")
+ 2648  		} else {
+ 2649  			plog.Warning("server has stopped (skipping goAttach)")
+ 2650  		}
+ 2651  		return
+ 2652  	default:
+ 2653  	}
+ 2654  
+ 2655  	// now safe to add since waitgroup wait has not started yet
+ 2656  	s.wg.Add(1)
+ 2657  	go func() {
+ 2658> 		defer s.wg.Done()
+ 2659  		f()
+ 2660  	}()
+ 2661  }
+ 2662  
+ 2663  func (s *EtcdServer) Alarms() []*pb.AlarmMember {
+```
+
+## etcdold-061
+`etcdserver/server.go:1122` — `<-apply.notifyc`
+
+```go
+ 1107  			return
+ 1108  		}
+ 1109  	}
+ 1110  }
+ 1111  
+ 1112  func (s *EtcdServer) applyAll(ep *etcdProgress, apply *apply) {
+ 1113  	s.applySnapshot(ep, apply)
+ 1114  	s.applyEntries(ep, apply)
+ 1115  
+ 1116  	proposalsApplied.Set(float64(ep.appliedi))
+ 1117  	s.applyWait.Trigger(ep.appliedi)
+ 1118  
+ 1119  	// wait for the raft routine to finish the disk writes before triggering a
+ 1120  	// snapshot. or applied index might be greater than the last index in raft
+ 1121  	// storage, since the raft routine might be slower than apply routine.
+ 1122> 	<-apply.notifyc
+ 1123  
+ 1124  	s.triggerSnapshot(ep)
+ 1125  	select {
+ 1126  	// snapshot requested via send()
+ 1127  	case m := <-s.r.msgSnapC:
+```
+
+## etcdold-062
+`embed/etcd.go:443` — `case <-ch:`
+
+```go
+  428  	if ss.secure {
+  429  		shutdownNow()
+  430  		return
+  431  	}
+  432  
+  433  	ch := make(chan struct{})
+  434  	go func() {
+  435  		defer close(ch)
+  436  		// close listeners to stop accepting new connections,
+  437  		// will block on any existing transports
+  438  		ss.grpc.GracefulStop()
+  439  	}()
+  440  
+  441  	// wait until all pending RPCs are finished
+  442  	select {
+  443> 	case <-ch:
+  444  	case <-ctx.Done():
+  445  		// took too long, manually close open transports
+  446  		// e.g. watch streams
+  447  		shutdownNow()
+  448  
+```
+
+## etcdold-063
+`etcdserver/server.go:1184` — ``
+
+```go
+ 1169  			lg.Panic(
+ 1170  				"unexpected leader snapshot from outdated index",
+ 1171  				zap.Uint64("current-snapshot-index", ep.snapi),
+ 1172  				zap.Uint64("current-applied-index", ep.appliedi),
+ 1173  				zap.Uint64("incoming-leader-snapshot-index", apply.snapshot.Metadata.Index),
+ 1174  				zap.Uint64("incoming-leader-snapshot-term", apply.snapshot.Metadata.Term),
+ 1175  			)
+ 1176  		} else {
+ 1177  			plog.Panicf("snapshot index [%d] should > appliedi[%d] + 1",
+ 1178  				apply.snapshot.Metadata.Index, ep.appliedi)
+ 1179  		}
+ 1180  	}
+ 1181  
+ 1182  	// wait for raftNode to persist snapshot onto the disk
+ 1183  	<-apply.notifyc
+ 1184> 
+ 1185  	newbe, err := openSnapshotBackend(s.Cfg, s.snapshotter, apply.snapshot)
+ 1186  	if err != nil {
+ 1187  		if lg != nil {
+ 1188  			lg.Panic("failed to open snapshot backend", zap.Error(err))
+ 1189  		} else {
+```
+
+## etcdold-064
+`proxy/grpcproxy/watch.go:69` — `<-wp.ctx.Done()`
+
+```go
+   54  		leader: newLeader(c.Ctx(), c.Watcher),
+   55  
+   56  		kv: c.KV, // for permission checking
+   57  	}
+   58  	wp.ranges = newWatchRanges(wp)
+   59  	ch := make(chan struct{})
+   60  	go func() {
+   61  		defer close(ch)
+   62  		<-wp.leader.stopNotify()
+   63  		wp.mu.Lock()
+   64  		select {
+   65  		case <-wp.ctx.Done():
+   66  		case <-wp.leader.disconnectNotify():
+   67  			cancel()
+   68  		}
+   69> 		<-wp.ctx.Done()
+   70  		wp.mu.Unlock()
+   71  		wp.wg.Wait()
+   72  		wp.ranges.stop()
+   73  	}()
+   74  	return wp, ch
+```
+
+## etcdold-065
+`embed/serve.go:137` — `sctx.serversC <- &servers{grpc: gs, http: srvhttp}`
+
+```go
+  122  			gwmux, err = sctx.registerGateway([]grpc.DialOption{grpc.WithInsecure()})
+  123  			if err != nil {
+  124  				return err
+  125  			}
+  126  		}
+  127  
+  128  		httpmux := sctx.createMux(gwmux, handler)
+  129  
+  130  		srvhttp := &http.Server{
+  131  			Handler:  createAccessController(sctx.lg, s, httpmux),
+  132  			ErrorLog: logger, // do not log user error
+  133  		}
+  134  		httpl := m.Match(cmux.HTTP1())
+  135  		go func() { errHandler(srvhttp.Serve(httpl)) }()
+  136  
+  137> 		sctx.serversC <- &servers{grpc: gs, http: srvhttp}
+  138  		if sctx.lg != nil {
+  139  			sctx.lg.Info(
+  140  				"serving client traffic insecurely; this is strongly discouraged!",
+  141  				zap.String("address", sctx.l.Addr().String()),
+  142  			)
+```
+
+## etcdold-066
+`etcdserver/api/membership/cluster.go:533` — `c.Lock()`
+
+```go
+  518  
+  519  	if c.lg != nil {
+  520  		c.lg.Info(
+  521  			"updated member",
+  522  			zap.String("cluster-id", c.cid.String()),
+  523  			zap.String("local-member-id", c.localID.String()),
+  524  			zap.String("updated-remote-peer-id", id.String()),
+  525  			zap.Strings("updated-remote-peer-urls", raftAttr.PeerURLs),
+  526  		)
+  527  	} else {
+  528  		plog.Noticef("updated member %s %v in cluster %s", id, raftAttr.PeerURLs, c.cid)
+  529  	}
+  530  }
+  531  
+  532  func (c *RaftCluster) Version() *semver.Version {
+  533> 	c.Lock()
+  534  	defer c.Unlock()
+  535  	if c.version == nil {
+  536  		return nil
+  537  	}
+  538  	return semver.Must(semver.NewVersion(c.version.String()))
+```
+
+## etcdold-067
+`etcdctl/ctlv3/command/elect_command.go:80` — `<-sigc`
+
+```go
+   65  	}
+   66  }
+   67  
+   68  func observe(c *clientv3.Client, election string) error {
+   69  	s, err := concurrency.NewSession(c)
+   70  	if err != nil {
+   71  		return err
+   72  	}
+   73  	e := concurrency.NewElection(s, election)
+   74  	ctx, cancel := context.WithCancel(context.TODO())
+   75  
+   76  	donec := make(chan struct{})
+   77  	sigc := make(chan os.Signal, 1)
+   78  	signal.Notify(sigc, syscall.SIGINT, syscall.SIGTERM)
+   79  	go func() {
+   80> 		<-sigc
+   81  		cancel()
+   82  	}()
+   83  
+   84  	go func() {
+   85  		for resp := range e.Observe(ctx) {
+```
+
+## etcdold-068
+`raft/node.go:518` — `return <-c`
+
+```go
+  503  	select {
+  504  	case n.confc <- cc.AsV2():
+  505  	case <-n.done:
+  506  	}
+  507  	select {
+  508  	case cs = <-n.confstatec:
+  509  	case <-n.done:
+  510  	}
+  511  	return &cs
+  512  }
+  513  
+  514  func (n *node) Status() Status {
+  515  	c := make(chan Status)
+  516  	select {
+  517  	case n.status <- c:
+  518> 		return <-c
+  519  	case <-n.done:
+  520  		return Status{}
+  521  	}
+  522  }
+  523  
+```
+
+## etcdold-069
+`etcdserver/api/v3lock/v3lockpb/gw/v3lock.pb.gw.go:73` — `<-ctx.Done()`
+
+```go
+   58  // RegisterLockHandlerFromEndpoint is same as RegisterLockHandler but
+   59  // automatically dials to "endpoint" and closes the connection when "ctx" gets done.
+   60  func RegisterLockHandlerFromEndpoint(ctx context.Context, mux *runtime.ServeMux, endpoint string, opts []grpc.DialOption) (err error) {
+   61  	conn, err := grpc.Dial(endpoint, opts...)
+   62  	if err != nil {
+   63  		return err
+   64  	}
+   65  	defer func() {
+   66  		if err != nil {
+   67  			if cerr := conn.Close(); cerr != nil {
+   68  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+   69  			}
+   70  			return
+   71  		}
+   72  		go func() {
+   73> 			<-ctx.Done()
+   74  			if cerr := conn.Close(); cerr != nil {
+   75  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+   76  			}
+   77  		}()
+   78  	}()
+```
+
+## etcdold-070
+`etcdserver/etcdserverpb/gw/rpc.pb.gw.go:1790` — `select {`
+
+```go
+ 1775  	return RegisterAuthHandlerClient(ctx, mux, etcdserverpb.NewAuthClient(conn))
+ 1776  }
+ 1777  
+ 1778  // RegisterAuthHandler registers the http handlers for service Auth to "mux".
+ 1779  // The handlers forward requests to the grpc endpoint over the given implementation of "AuthClient".
+ 1780  // Note: the gRPC framework executes interceptors within the gRPC handler. If the passed in "AuthClient"
+ 1781  // doesn't go through the normal gRPC flow (creating a gRPC client etc.) then it will be up to the passed in
+ 1782  // "AuthClient" to call the correct interceptors.
+ 1783  func RegisterAuthHandlerClient(ctx context.Context, mux *runtime.ServeMux, client etcdserverpb.AuthClient) error {
+ 1784  
+ 1785  	mux.Handle("POST", pattern_Auth_AuthEnable_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+ 1786  		ctx, cancel := context.WithCancel(req.Context())
+ 1787  		defer cancel()
+ 1788  		if cn, ok := w.(http.CloseNotifier); ok {
+ 1789  			go func(done <-chan struct{}, closed <-chan bool) {
+ 1790> 				select {
+ 1791  				case <-done:
+ 1792  				case <-closed:
+ 1793  					cancel()
+ 1794  				}
+ 1795  			}(ctx.Done(), cn.CloseNotify())
+```
+
+## etcdold-071
+`clientv3/lease.go:447` — `resp, err := stream.Recv()`
+
+```go
+  432  		for _, ka := range l.keepAlives {
+  433  			ka.close()
+  434  		}
+  435  		l.keepAlives = make(map[LeaseID]*keepAlive)
+  436  		l.mu.Unlock()
+  437  	}()
+  438  
+  439  	for {
+  440  		stream, err := l.resetRecv()
+  441  		if err != nil {
+  442  			if canceledByCaller(l.stopCtx, err) {
+  443  				return err
+  444  			}
+  445  		} else {
+  446  			for {
+  447> 				resp, err := stream.Recv()
+  448  				if err != nil {
+  449  					if canceledByCaller(l.stopCtx, err) {
+  450  						return err
+  451  					}
+  452  
+```
+
+## etcdold-072
+`proxy/grpcproxy/watch.go:277` — `if err := wps.stream.Send(wresp); err != nil {`
+
+```go
+  262  		case *pb.WatchRequest_CancelRequest:
+  263  			wps.delete(uv.CancelRequest.WatchId)
+  264  		default:
+  265  			panic("not implemented")
+  266  		}
+  267  	}
+  268  }
+  269  
+  270  func (wps *watchProxyStream) sendLoop() {
+  271  	for {
+  272  		select {
+  273  		case wresp, ok := <-wps.watchCh:
+  274  			if !ok {
+  275  				return
+  276  			}
+  277> 			if err := wps.stream.Send(wresp); err != nil {
+  278  				return
+  279  			}
+  280  		case <-wps.ctx.Done():
+  281  			return
+  282  		}
+```
+
+## etcdold-073
+`mvcc/index.go:222` — `ti.RLock()`
+
+```go
+  207  					ti.lg.Panic("failed to delete during compaction")
+  208  				} else {
+  209  					plog.Panic("store.index: unexpected delete failure during compaction")
+  210  				}
+  211  			}
+  212  		}
+  213  		ti.Unlock()
+  214  		return true
+  215  	})
+  216  	return available
+  217  }
+  218  
+  219  // Keep finds all revisions to be kept for a Compaction at the given rev.
+  220  func (ti *treeIndex) Keep(rev int64) map[revision]struct{} {
+  221  	available := make(map[revision]struct{})
+  222> 	ti.RLock()
+  223  	defer ti.RUnlock()
+  224  	ti.tree.Ascend(func(i btree.Item) bool {
+  225  		keyi := i.(*keyIndex)
+  226  		keyi.keep(rev, available)
+  227  		return true
+```
+
+## etcdold-074
+`embed/etcd.go:381` — `for ss := range sctx.serversC {`
+
+```go
+  366  	defer func() {
+  367  		if lg != nil {
+  368  			lg.Info("closed etcd server", fields...)
+  369  			lg.Sync()
+  370  		}
+  371  	}()
+  372  
+  373  	e.closeOnce.Do(func() { close(e.stopc) })
+  374  
+  375  	// close client requests with request timeout
+  376  	timeout := 2 * time.Second
+  377  	if e.Server != nil {
+  378  		timeout = e.Server.Cfg.ReqTimeout()
+  379  	}
+  380  	for _, sctx := range e.sctxs {
+  381> 		for ss := range sctx.serversC {
+  382  			ctx, cancel := context.WithTimeout(context.Background(), timeout)
+  383  			stopServers(ctx, ss)
+  384  			cancel()
+  385  		}
+  386  	}
+```
+
+## etcdold-075
+`raft/node.go:346` — `pm.result <- err`
+
+```go
+  331  				r.logger.Infof("raft.node: %x lost leader %x at term %d", r.id, lead, r.Term)
+  332  				propc = nil
+  333  			}
+  334  			lead = r.lead
+  335  		}
+  336  
+  337  		select {
+  338  		// TODO: maybe buffer the config propose if there exists one (the way
+  339  		// described in raft dissertation)
+  340  		// Currently it is dropped in Step silently.
+  341  		case pm := <-propc:
+  342  			m := pm.m
+  343  			m.From = r.id
+  344  			err := r.Step(m)
+  345  			if pm.result != nil {
+  346> 				pm.result <- err
+  347  				close(pm.result)
+  348  			}
+  349  		case m := <-n.recvc:
+  350  			// filter out response message from unknown From.
+  351  			if pr := r.prs.Progress[m.From]; pr != nil || !IsResponseMsg(m.Type) {
+```
+
+## etcdold-076
+`etcdctl/ctlv3/command/txn_command.go:131` — `opc <- clientv3.OpPut(key, value, opts...)`
+
+```go
+  116  
+  117  	return ops
+  118  }
+  119  
+  120  func parseRequestUnion(line string) (*clientv3.Op, error) {
+  121  	args := argify(line)
+  122  	if len(args) < 2 {
+  123  		return nil, fmt.Errorf("invalid txn compare request: %s", line)
+  124  	}
+  125  
+  126  	opc := make(chan clientv3.Op, 1)
+  127  
+  128  	put := NewPutCommand()
+  129  	put.Run = func(cmd *cobra.Command, args []string) {
+  130  		key, value, opts := getPutOp(args)
+  131> 		opc <- clientv3.OpPut(key, value, opts...)
+  132  	}
+  133  	get := NewGetCommand()
+  134  	get.Run = func(cmd *cobra.Command, args []string) {
+  135  		key, opts := getGetOp(args)
+  136  		opc <- clientv3.OpGet(key, opts...)
+```
+
+## etcdold-077
+`etcdserver/api/membership/cluster.go:542` — `c.Lock()`
+
+```go
+  527  	} else {
+  528  		plog.Noticef("updated member %s %v in cluster %s", id, raftAttr.PeerURLs, c.cid)
+  529  	}
+  530  }
+  531  
+  532  func (c *RaftCluster) Version() *semver.Version {
+  533  	c.Lock()
+  534  	defer c.Unlock()
+  535  	if c.version == nil {
+  536  		return nil
+  537  	}
+  538  	return semver.Must(semver.NewVersion(c.version.String()))
+  539  }
+  540  
+  541  func (c *RaftCluster) SetVersion(ver *semver.Version, onSet func(*zap.Logger, *semver.Version)) {
+  542> 	c.Lock()
+  543  	defer c.Unlock()
+  544  	if c.version != nil {
+  545  		if c.lg != nil {
+  546  			c.lg.Info(
+  547  				"updated cluster version",
+```
+
+## etcdold-078
+`mvcc/index.go:159` — `ti.RLock()`
+
+```go
+  144  	item := ti.tree.Get(keyi)
+  145  	if item == nil {
+  146  		return ErrRevisionNotFound
+  147  	}
+  148  
+  149  	ki := item.(*keyIndex)
+  150  	return ki.tombstone(ti.lg, rev.main, rev.sub)
+  151  }
+  152  
+  153  // RangeSince returns all revisions from key(including) to end(excluding)
+  154  // at or after the given rev. The returned slice is sorted in the order
+  155  // of revision.
+  156  func (ti *treeIndex) RangeSince(key, end []byte, rev int64) []revision {
+  157  	keyi := &keyIndex{key: key}
+  158  
+  159> 	ti.RLock()
+  160  	defer ti.RUnlock()
+  161  
+  162  	if end == nil {
+  163  		item := ti.tree.Get(keyi)
+  164  		if item == nil {
+```
+
+## etcdold-079
+`etcdserver/api/membership/cluster.go:808` — `c.Lock()`
+
+```go
+  793  	if cv != nil && lv.LessThan(*cv) {
+  794  		if lg != nil {
+  795  			lg.Fatal(
+  796  				"invalid downgrade; server version is lower than determined cluster version",
+  797  				zap.String("current-server-version", version.Version),
+  798  				zap.String("determined-cluster-version", version.Cluster(cv.String())),
+  799  			)
+  800  		} else {
+  801  			plog.Fatalf("cluster cannot be downgraded (current version: %s is lower than determined cluster version: %s).", version.Version, version.Cluster(cv.String()))
+  802  		}
+  803  	}
+  804  }
+  805  
+  806  // IsLocalMemberLearner returns if the local member is raft learner
+  807  func (c *RaftCluster) IsLocalMemberLearner() bool {
+  808> 	c.Lock()
+  809  	defer c.Unlock()
+  810  	localMember, ok := c.members[c.localID]
+  811  	if !ok {
+  812  		if c.lg != nil {
+  813  			c.lg.Panic(
+```
+
+## etcdold-080
+`etcdctl/ctlv2/command/cluster_health.go:51` — `<-sigch`
+
+```go
+   36  		ArgsUsage: " ",
+   37  		Flags: []cli.Flag{
+   38  			cli.BoolFlag{Name: "forever, f", Usage: "forever check the health every 10 second until CTRL+C"},
+   39  		},
+   40  		Action: handleClusterHealth,
+   41  	}
+   42  }
+   43  
+   44  func handleClusterHealth(c *cli.Context) error {
+   45  	forever := c.Bool("forever")
+   46  	if forever {
+   47  		sigch := make(chan os.Signal, 1)
+   48  		signal.Notify(sigch, os.Interrupt)
+   49  
+   50  		go func() {
+   51> 			<-sigch
+   52  			os.Exit(0)
+   53  		}()
+   54  	}
+   55  
+   56  	tr, err := getTransport(c)
+```
+
+## etcdold-081
+`proxy/grpcproxy/adapter/chan_stream.go:109` — `case s.sendc <- m:`
+
+```go
+   94  	return nil
+   95  }
+   96  
+   97  // chanStream implements grpc.Stream using channels
+   98  type chanStream struct {
+   99  	recvc  <-chan interface{}
+  100  	sendc  chan<- interface{}
+  101  	ctx    context.Context
+  102  	cancel context.CancelFunc
+  103  }
+  104  
+  105  func (s *chanStream) Context() context.Context { return s.ctx }
+  106  
+  107  func (s *chanStream) SendMsg(m interface{}) error {
+  108  	select {
+  109> 	case s.sendc <- m:
+  110  		if err, ok := m.(error); ok {
+  111  			return err
+  112  		}
+  113  		return nil
+  114  	case <-s.ctx.Done():
+```
+
+## etcdold-082
+`etcdserver/api/v3lock/v3lockpb/gw/v3lock.pb.gw.go:101` — `select {`
+
+```go
+   86  	return RegisterLockHandlerClient(ctx, mux, v3lockpb.NewLockClient(conn))
+   87  }
+   88  
+   89  // RegisterLockHandler registers the http handlers for service Lock to "mux".
+   90  // The handlers forward requests to the grpc endpoint over the given implementation of "LockClient".
+   91  // Note: the gRPC framework executes interceptors within the gRPC handler. If the passed in "LockClient"
+   92  // doesn't go through the normal gRPC flow (creating a gRPC client etc.) then it will be up to the passed in
+   93  // "LockClient" to call the correct interceptors.
+   94  func RegisterLockHandlerClient(ctx context.Context, mux *runtime.ServeMux, client v3lockpb.LockClient) error {
+   95  
+   96  	mux.Handle("POST", pattern_Lock_Lock_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+   97  		ctx, cancel := context.WithCancel(req.Context())
+   98  		defer cancel()
+   99  		if cn, ok := w.(http.CloseNotifier); ok {
+  100  			go func(done <-chan struct{}, closed <-chan bool) {
+  101> 				select {
+  102  				case <-done:
+  103  				case <-closed:
+  104  					cancel()
+  105  				}
+  106  			}(ctx.Done(), cn.CloseNotify())
+```
+
+## etcdold-083
+`etcdserver/api/v3compactor/periodic.go:115` — `case <-pc.clock.After(retryInterval):`
+
+```go
+  100  	retryInterval := pc.getRetryInterval()
+  101  	retentions := pc.getRetentions()
+  102  
+  103  	go func() {
+  104  		lastSuccess := pc.clock.Now()
+  105  		baseInterval := pc.period
+  106  		for {
+  107  			pc.revs = append(pc.revs, pc.rg.Rev())
+  108  			if len(pc.revs) > retentions {
+  109  				pc.revs = pc.revs[1:] // pc.revs[0] is always the rev at pc.period ago
+  110  			}
+  111  
+  112  			select {
+  113  			case <-pc.ctx.Done():
+  114  				return
+  115> 			case <-pc.clock.After(retryInterval):
+  116  				pc.mu.Lock()
+  117  				p := pc.paused
+  118  				pc.mu.Unlock()
+  119  				if p {
+  120  					continue
+```
+
+## etcdold-084
+`clientv3/watch.go:740` — `case ws.recvc <- wr:`
+
+```go
+  725  
+  726  	// watch IDs are zero indexed, so request notify watch responses are assigned a watch ID of -1 to
+  727  	// indicate they should be broadcast.
+  728  	if wr.IsProgressNotify() && pbresp.WatchId == -1 {
+  729  		return w.broadcastResponse(wr)
+  730  	}
+  731  
+  732  	return w.unicastResponse(wr, pbresp.WatchId)
+  733  
+  734  }
+  735  
+  736  // broadcastResponse send a watch response to all watch substreams.
+  737  func (w *watchGrpcStream) broadcastResponse(wr *WatchResponse) bool {
+  738  	for _, ws := range w.substreams {
+  739  		select {
+  740> 		case ws.recvc <- wr:
+  741  		case <-ws.donec:
+  742  		}
+  743  	}
+  744  	return true
+  745  }
+```
+
+## etcdold-085
+`etcdserver/server.go:1073` — `ctx := s.authStore.WithRoot(s.ctx)`
+
+```go
+ 1058  		case ap := <-s.r.apply():
+ 1059  			f := func(context.Context) { s.applyAll(&ep, &ap) }
+ 1060  			sched.Schedule(f)
+ 1061  		case leases := <-expiredLeaseC:
+ 1062  			s.goAttach(func() {
+ 1063  				// Increases throughput of expired leases deletion process through parallelization
+ 1064  				c := make(chan struct{}, maxPendingRevokes)
+ 1065  				for _, lease := range leases {
+ 1066  					select {
+ 1067  					case c <- struct{}{}:
+ 1068  					case <-s.stopping:
+ 1069  						return
+ 1070  					}
+ 1071  					lid := lease.ID
+ 1072  					s.goAttach(func() {
+ 1073> 						ctx := s.authStore.WithRoot(s.ctx)
+ 1074  						_, lerr := s.LeaseRevoke(ctx, &pb.LeaseRevokeRequest{ID: int64(lid)})
+ 1075  						if lerr == nil {
+ 1076  							leaseExpired.Inc()
+ 1077  						} else {
+ 1078  							if lg != nil {
+```
+
+## etcdold-086
+`pkg/report/weighted.go:64` — `go func() { rc <- (<-wr.report.Stats()) }()`
+
+```go
+   49  		go func() { rc <- (<-wr.report.Stats()) }()
+   50  		go wr.processResults()
+   51  		wr.report.stats = wr.reweighStat(<-rc)
+   52  		donec <- wr.report.String()
+   53  		donec <- (<-basec)
+   54  	}()
+   55  	return donec
+   56  }
+   57  
+   58  func (wr *weightedReport) Stats() <-chan Stats {
+   59  	donec := make(chan Stats, 2)
+   60  	go func() {
+   61  		defer close(donec)
+   62  		basec, rc := make(chan Stats, 1), make(chan Stats, 1)
+   63  		go func() { basec <- (<-wr.baseReport.Stats()) }()
+   64> 		go func() { rc <- (<-wr.report.Stats()) }()
+   65  		go wr.processResults()
+   66  		donec <- wr.reweighStat(<-rc)
+   67  		donec <- (<-basec)
+   68  	}()
+   69  	return donec
+```
+
+## etcdold-087
+`pkg/transport/listener_tls.go:161` — `case l.connc <- tlsConn:`
+
+```go
+  146  			herr := tlsConn.Handshake()
+  147  			pendingMu.Lock()
+  148  			delete(pending, conn)
+  149  			pendingMu.Unlock()
+  150  
+  151  			if herr != nil {
+  152  				l.handshakeFailure(tlsConn, herr)
+  153  				return
+  154  			}
+  155  			if err := l.check(ctx, tlsConn); err != nil {
+  156  				l.handshakeFailure(tlsConn, err)
+  157  				return
+  158  			}
+  159  
+  160  			select {
+  161> 			case l.connc <- tlsConn:
+  162  				conn = nil
+  163  			case <-ctx.Done():
+  164  			}
+  165  		}()
+  166  	}
+```
+
+## etcdold-088
+`clientv3/client.go:559` — `if err = <-errc; err == nil {`
+
+```go
+  544  					return
+  545  				}
+  546  				if min, serr = strconv.Atoi(vs[1]); serr != nil {
+  547  					errc <- serr
+  548  					return
+  549  				}
+  550  			}
+  551  			if maj < 3 || (maj == 3 && min < 2) {
+  552  				rerr = ErrOldCluster
+  553  			}
+  554  			errc <- rerr
+  555  		}(ep)
+  556  	}
+  557  	// wait for success
+  558  	for range eps {
+  559> 		if err = <-errc; err == nil {
+  560  			break
+  561  		}
+  562  	}
+  563  	cancel()
+  564  	wg.Wait()
+```
+
+## etcdold-089
+`proxy/grpcproxy/lease.go:69` — `<-lp.ctx.Done()`
+
+```go
+   54  		leaseClient: pb.NewLeaseClient(c.ActiveConnection()),
+   55  		lessor:      c.Lease,
+   56  		ctx:         cctx,
+   57  		leader:      newLeader(c.Ctx(), c.Watcher),
+   58  	}
+   59  	ch := make(chan struct{})
+   60  	go func() {
+   61  		defer close(ch)
+   62  		<-lp.leader.stopNotify()
+   63  		lp.mu.Lock()
+   64  		select {
+   65  		case <-lp.ctx.Done():
+   66  		case <-lp.leader.disconnectNotify():
+   67  			cancel()
+   68  		}
+   69> 		<-lp.ctx.Done()
+   70  		lp.mu.Unlock()
+   71  		lp.wg.Wait()
+   72  	}()
+   73  	return lp, ch
+   74  }
+```
+
+## etcdold-090
+`proxy/grpcproxy/watch_broadcasts.go:63` — `wbswb.mu.Lock()`
+
+```go
+   48  		}
+   49  	}()
+   50  	return wbs
+   51  }
+   52  
+   53  func (wbs *watchBroadcasts) coalesce(wb *watchBroadcast) {
+   54  	if wb.size() >= maxCoalesceReceivers {
+   55  		return
+   56  	}
+   57  	wbs.mu.Lock()
+   58  	for wbswb := range wbs.bcasts {
+   59  		if wbswb == wb {
+   60  			continue
+   61  		}
+   62  		wb.mu.Lock()
+   63> 		wbswb.mu.Lock()
+   64  		// 1. check if wbswb is behind wb so it won't skip any events in wb
+   65  		// 2. ensure wbswb started; nextrev == 0 may mean wbswb is waiting
+   66  		// for a current watcher and expects a create event from the server.
+   67  		if wb.nextrev >= wbswb.nextrev && wbswb.responses > 0 {
+   68  			for w := range wb.receivers {
+```
+
+## etcdold-091
+`etcdctl/ctlv3/command/txn_command.go:136` — `opc <- clientv3.OpGet(key, opts...)`
+
+```go
+  121  	args := argify(line)
+  122  	if len(args) < 2 {
+  123  		return nil, fmt.Errorf("invalid txn compare request: %s", line)
+  124  	}
+  125  
+  126  	opc := make(chan clientv3.Op, 1)
+  127  
+  128  	put := NewPutCommand()
+  129  	put.Run = func(cmd *cobra.Command, args []string) {
+  130  		key, value, opts := getPutOp(args)
+  131  		opc <- clientv3.OpPut(key, value, opts...)
+  132  	}
+  133  	get := NewGetCommand()
+  134  	get.Run = func(cmd *cobra.Command, args []string) {
+  135  		key, opts := getGetOp(args)
+  136> 		opc <- clientv3.OpGet(key, opts...)
+  137  	}
+  138  	del := NewDelCommand()
+  139  	del.Run = func(cmd *cobra.Command, args []string) {
+  140  		key, opts := getDelOp(args)
+  141  		opc <- clientv3.OpDelete(key, opts...)
+```
+
+## etcdold-092
+`proxy/grpcproxy/watch.go:301` — `wps.watchCh <- resp`
+
+```go
+  286  func (wps *watchProxyStream) delete(id int64) {
+  287  	wps.mu.Lock()
+  288  	defer wps.mu.Unlock()
+  289  
+  290  	w, ok := wps.watchers[id]
+  291  	if !ok {
+  292  		return
+  293  	}
+  294  	wps.ranges.delete(w)
+  295  	delete(wps.watchers, id)
+  296  	resp := &pb.WatchResponse{
+  297  		Header:   &w.lastHeader,
+  298  		WatchId:  id,
+  299  		Canceled: true,
+  300  	}
+  301> 	wps.watchCh <- resp
+  302  }
+  303  
+```
+
+## etcdold-093
+`etcdserver/server.go:1075` — `if lerr == nil {`
+
+```go
+ 1060  			sched.Schedule(f)
+ 1061  		case leases := <-expiredLeaseC:
+ 1062  			s.goAttach(func() {
+ 1063  				// Increases throughput of expired leases deletion process through parallelization
+ 1064  				c := make(chan struct{}, maxPendingRevokes)
+ 1065  				for _, lease := range leases {
+ 1066  					select {
+ 1067  					case c <- struct{}{}:
+ 1068  					case <-s.stopping:
+ 1069  						return
+ 1070  					}
+ 1071  					lid := lease.ID
+ 1072  					s.goAttach(func() {
+ 1073  						ctx := s.authStore.WithRoot(s.ctx)
+ 1074  						_, lerr := s.LeaseRevoke(ctx, &pb.LeaseRevokeRequest{ID: int64(lid)})
+ 1075> 						if lerr == nil {
+ 1076  							leaseExpired.Inc()
+ 1077  						} else {
+ 1078  							if lg != nil {
+ 1079  								lg.Warn(
+ 1080  									"failed to revoke lease",
+```
+
+## etcdold-094
+`pkg/expect/expect.go:151` — `ep.wg.Wait()`
+
+```go
+  136  }
+  137  
+  138  // Close waits for the expect process to exit.
+  139  func (ep *ExpectProcess) Close() error { return ep.close(false) }
+  140  
+  141  func (ep *ExpectProcess) close(kill bool) error {
+  142  	if ep.cmd == nil {
+  143  		return ep.err
+  144  	}
+  145  	if kill {
+  146  		ep.Signal(ep.StopSignal)
+  147  	}
+  148  
+  149  	err := ep.cmd.Wait()
+  150  	ep.fpty.Close()
+  151> 	ep.wg.Wait()
+  152  
+  153  	if err != nil {
+  154  		ep.err = err
+  155  		if !kill && strings.Contains(err.Error(), "exit status") {
+  156  			// non-zero exit code
+```
+
+## etcdold-095
+`pkg/report/weighted.go:53` — `donec <- (<-basec)`
+
+```go
+   38  	}
+   39  }
+   40  
+   41  func (wr *weightedReport) Results() chan<- Result { return wr.results }
+   42  
+   43  func (wr *weightedReport) Run() <-chan string {
+   44  	donec := make(chan string, 2)
+   45  	go func() {
+   46  		defer close(donec)
+   47  		basec, rc := make(chan string, 1), make(chan Stats, 1)
+   48  		go func() { basec <- (<-wr.baseReport.Run()) }()
+   49  		go func() { rc <- (<-wr.report.Stats()) }()
+   50  		go wr.processResults()
+   51  		wr.report.stats = wr.reweighStat(<-rc)
+   52  		donec <- wr.report.String()
+   53> 		donec <- (<-basec)
+   54  	}()
+   55  	return donec
+   56  }
+   57  
+   58  func (wr *weightedReport) Stats() <-chan Stats {
+```
+
+## etcdold-096
+`clientv3/leasing/kv.go:215` — `wc, rev := lkv.leases.Lock(key)`
+
+```go
+  200  	cctx, cancel := context.WithCancel(ctx)
+  201  	defer cancel()
+  202  	wch := lkv.cl.Watch(cctx, lkv.pfx+key, v3.WithRev(rev+1))
+  203  	for resp := range wch {
+  204  		for _, ev := range resp.Events {
+  205  			if ev.Type == v3.EventTypeDelete {
+  206  				return ctx.Err()
+  207  			}
+  208  		}
+  209  	}
+  210  	return ctx.Err()
+  211  }
+  212  
+  213  func (lkv *leasingKV) tryModifyOp(ctx context.Context, op v3.Op) (*v3.TxnResponse, chan<- struct{}, error) {
+  214  	key := string(op.KeyBytes())
+  215> 	wc, rev := lkv.leases.Lock(key)
+  216  	cmp := v3.Compare(v3.CreateRevision(lkv.pfx+key), "<", rev+1)
+  217  	resp, err := lkv.kv.Txn(ctx).If(cmp).Then(op).Commit()
+  218  	switch {
+  219  	case err != nil:
+  220  		lkv.leases.Evict(key)
+```
+
+## etcdold-097
+`clientv3/watch.go:343` — `closeCh <- WatchResponse{Canceled: true, closeErr: wgs.closeErr}`
+
+```go
+  328  	}
+  329  	donec := wgs.donec
+  330  	reqc := wgs.reqc
+  331  	w.mu.Unlock()
+  332  
+  333  	// couldn't create channel; return closed channel
+  334  	closeCh := make(chan WatchResponse, 1)
+  335  
+  336  	// submit request
+  337  	select {
+  338  	case reqc <- wr:
+  339  		ok = true
+  340  	case <-wr.ctx.Done():
+  341  	case <-donec:
+  342  		if wgs.closeErr != nil {
+  343> 			closeCh <- WatchResponse{Canceled: true, closeErr: wgs.closeErr}
+  344  			break
+  345  		}
+  346  		// retry; may have dropped stream from no ctxs
+  347  		return w.Watch(ctx, key, opts...)
+  348  	}
+```
+
+## etcdold-098
+`etcdserver/server.go:2642` — `s.wgMu.RLock() // this blocks with ongoing close(s.stopping)`
+
+```go
+ 2627  		return err
+ 2628  	}
+ 2629  	s.alarmStore = as
+ 2630  	if len(as.Get(pb.AlarmType_NOSPACE)) > 0 {
+ 2631  		s.applyV3 = newApplierV3Capped(s.applyV3)
+ 2632  	}
+ 2633  	if len(as.Get(pb.AlarmType_CORRUPT)) > 0 {
+ 2634  		s.applyV3 = newApplierV3Corrupt(s.applyV3)
+ 2635  	}
+ 2636  	return nil
+ 2637  }
+ 2638  
+ 2639  // goAttach creates a goroutine on a given function and tracks it using
+ 2640  // the etcdserver waitgroup.
+ 2641  func (s *EtcdServer) goAttach(f func()) {
+ 2642> 	s.wgMu.RLock() // this blocks with ongoing close(s.stopping)
+ 2643  	defer s.wgMu.RUnlock()
+ 2644  	select {
+ 2645  	case <-s.stopping:
+ 2646  		if lg := s.getLogger(); lg != nil {
+ 2647  			lg.Warn("server has stopped; skipping goAttach")
+```
+
+## etcdold-099
+`proxy/grpcproxy/register.go:42` — `for rm.Wait(c.Ctx()) == nil {`
+
+```go
+   27  )
+   28  
+   29  // allow maximum 1 retry per second
+   30  const registerRetryRate = 1
+   31  
+   32  // Register registers itself as a grpc-proxy server by writing prefixed-key
+   33  // with session of specified TTL (in seconds). The returned channel is closed
+   34  // when the client's context is canceled.
+   35  func Register(c *clientv3.Client, prefix string, addr string, ttl int) <-chan struct{} {
+   36  	rm := rate.NewLimiter(rate.Limit(registerRetryRate), registerRetryRate)
+   37  
+   38  	donec := make(chan struct{})
+   39  	go func() {
+   40  		defer close(donec)
+   41  
+   42> 		for rm.Wait(c.Ctx()) == nil {
+   43  			ss, err := registerSession(c, prefix, addr, ttl)
+   44  			if err != nil {
+   45  				plog.Warningf("failed to create a session %v", err)
+   46  				continue
+   47  			}
+```
+
+## etcdold-100
+`etcdctl/ctlv2/command/backup_command.go:197` — `ch <- db`
+
+```go
+  182  	pbutil.MustUnmarshal(&metadata, wmetadata)
+  183  	return metadata, state, ents
+  184  }
+  185  
+  186  // saveDB copies the v3 backend and strips cluster information.
+  187  func saveDB(destDB, srcDB string, idx uint64, v3 bool) {
+  188  	// open src db to safely copy db state
+  189  	if v3 {
+  190  		var src *bolt.DB
+  191  		ch := make(chan *bolt.DB, 1)
+  192  		go func() {
+  193  			db, err := bolt.Open(srcDB, 0444, &bolt.Options{ReadOnly: true})
+  194  			if err != nil {
+  195  				log.Fatal(err)
+  196  			}
+  197> 			ch <- db
+  198  		}()
+  199  		select {
+  200  		case src = <-ch:
+  201  		case <-time.After(time.Second):
+  202  			log.Println("waiting to acquire lock on", srcDB)
+```
+
+## etcdold-101
+`pkg/report/weighted.go:63` — `go func() { basec <- (<-wr.baseReport.Stats()) }()`
+
+```go
+   48  		go func() { basec <- (<-wr.baseReport.Run()) }()
+   49  		go func() { rc <- (<-wr.report.Stats()) }()
+   50  		go wr.processResults()
+   51  		wr.report.stats = wr.reweighStat(<-rc)
+   52  		donec <- wr.report.String()
+   53  		donec <- (<-basec)
+   54  	}()
+   55  	return donec
+   56  }
+   57  
+   58  func (wr *weightedReport) Stats() <-chan Stats {
+   59  	donec := make(chan Stats, 2)
+   60  	go func() {
+   61  		defer close(donec)
+   62  		basec, rc := make(chan Stats, 1), make(chan Stats, 1)
+   63> 		go func() { basec <- (<-wr.baseReport.Stats()) }()
+   64  		go func() { rc <- (<-wr.report.Stats()) }()
+   65  		go wr.processResults()
+   66  		donec <- wr.reweighStat(<-rc)
+   67  		donec <- (<-basec)
+   68  	}()
+```
+
+## etcdold-102
+`pkg/schedule/schedule.go:113` — `f.finishCond.Wait()`
+
+```go
+   98  func (f *fifo) Scheduled() int {
+   99  	f.mu.Lock()
+  100  	defer f.mu.Unlock()
+  101  	return f.scheduled
+  102  }
+  103  
+  104  func (f *fifo) Finished() int {
+  105  	f.finishCond.L.Lock()
+  106  	defer f.finishCond.L.Unlock()
+  107  	return f.finished
+  108  }
+  109  
+  110  func (f *fifo) WaitFinish(n int) {
+  111  	f.finishCond.L.Lock()
+  112  	for f.finished < n || len(f.pendings) != 0 {
+  113> 		f.finishCond.Wait()
+  114  	}
+  115  	f.finishCond.L.Unlock()
+  116  }
+  117  
+  118  // Stop stops the scheduler and cancels all pending jobs.
+```
+
+## etcdold-103
+`etcdserver/api/v3rpc/lease.go:94` — `select {`
+
+```go
+   79  	if err == lease.ErrLeaseNotFound {
+   80  		resp = &pb.LeaseLeasesResponse{
+   81  			Header: &pb.ResponseHeader{},
+   82  			Leases: []*pb.LeaseStatus{},
+   83  		}
+   84  	}
+   85  	ls.hdr.fill(resp.Header)
+   86  	return resp, nil
+   87  }
+   88  
+   89  func (ls *LeaseServer) LeaseKeepAlive(stream pb.Lease_LeaseKeepAliveServer) (err error) {
+   90  	errc := make(chan error, 1)
+   91  	go func() {
+   92  		errc <- ls.leaseKeepAlive(stream)
+   93  	}()
+   94> 	select {
+   95  	case err = <-errc:
+   96  	case <-stream.Context().Done():
+   97  		// the only server-side cancellation is noleader for now.
+   98  		err = stream.Context().Err()
+   99  		if err == context.Canceled {
+```
+
+## etcdold-104
+`proxy/grpcproxy/watch_broadcast.go:82` — `r.send(wr)`
+
+```go
+   67  			update(wb)
+   68  		}
+   69  	}()
+   70  	return wb
+   71  }
+   72  
+   73  func (wb *watchBroadcast) bcast(wr clientv3.WatchResponse) {
+   74  	wb.mu.Lock()
+   75  	defer wb.mu.Unlock()
+   76  	// watchers start on the given revision, if any; ignore header rev on create
+   77  	if wb.responses > 0 || wb.nextrev == 0 {
+   78  		wb.nextrev = wr.Header.Revision + 1
+   79  	}
+   80  	wb.responses++
+   81  	for r := range wb.receivers {
+   82> 		r.send(wr)
+   83  	}
+   84  	if len(wb.receivers) > 0 {
+   85  		eventsCoalescing.Add(float64(len(wb.receivers) - 1))
+   86  	}
+   87  }
+```
+
+## etcdold-105
+`etcdserver/api/membership/cluster.go:407` — `c.Lock()`
+
+```go
+  392  		c.lg.Info(
+  393  			"added member",
+  394  			zap.String("cluster-id", c.cid.String()),
+  395  			zap.String("local-member-id", c.localID.String()),
+  396  			zap.String("added-peer-id", m.ID.String()),
+  397  			zap.Strings("added-peer-peer-urls", m.PeerURLs),
+  398  		)
+  399  	} else {
+  400  		plog.Infof("added member %s %v to cluster %s", m.ID, m.PeerURLs, c.cid)
+  401  	}
+  402  }
+  403  
+  404  // RemoveMember removes a member from the store.
+  405  // The given id MUST exist, or the function panics.
+  406  func (c *RaftCluster) RemoveMember(id types.ID) {
+  407> 	c.Lock()
+  408  	defer c.Unlock()
+  409  	if c.v2store != nil {
+  410  		mustDeleteMemberFromStore(c.v2store, id)
+  411  	}
+  412  	if c.be != nil {
+```
+
+## etcdold-106
+`embed/serve.go:189` — `sctx.serversC <- &servers{secure: true, grpc: gs, http: srv}`
+
+```go
+  174  		var tlsl net.Listener
+  175  		tlsl, err = transport.NewTLSListener(m.Match(cmux.Any()), tlsinfo)
+  176  		if err != nil {
+  177  			return err
+  178  		}
+  179  		// TODO: add debug flag; enable logging when debug flag is set
+  180  		httpmux := sctx.createMux(gwmux, handler)
+  181  
+  182  		srv := &http.Server{
+  183  			Handler:   createAccessController(sctx.lg, s, httpmux),
+  184  			TLSConfig: tlscfg,
+  185  			ErrorLog:  logger, // do not log user error
+  186  		}
+  187  		go func() { errHandler(srv.Serve(tlsl)) }()
+  188  
+  189> 		sctx.serversC <- &servers{secure: true, grpc: gs, http: srv}
+  190  		if sctx.lg != nil {
+  191  			sctx.lg.Info(
+  192  				"serving client traffic securely",
+  193  				zap.String("address", sctx.l.Addr().String()),
+  194  			)
+```
+
+## etcdold-107
+`proxy/grpcproxy/lease.go:198` — `case <-stopc:`
+
+```go
+  183  		}
+  184  	}()
+  185  
+  186  	// tears down LeaseKeepAlive stream if leader goes down or entire leaseProxy is terminated.
+  187  	go func() {
+  188  		defer func() { stopc <- struct{}{} }()
+  189  		select {
+  190  		case <-lostLeaderC:
+  191  		case <-ctx.Done():
+  192  		case <-lp.ctx.Done():
+  193  		}
+  194  	}()
+  195  
+  196  	var err error
+  197  	select {
+  198> 	case <-stopc:
+  199  		stopc <- struct{}{}
+  200  	case err = <-errc:
+  201  	}
+  202  	cancel()
+  203  
+```
+
+## etcdold-108
+`etcdserver/api/v3rpc/watch.go:350` — `sws.ctrlStream <- &pb.WatchResponse{`
+
+```go
+  335  				if err == nil {
+  336  					sws.ctrlStream <- &pb.WatchResponse{
+  337  						Header:   sws.newResponseHeader(sws.watchStream.Rev()),
+  338  						WatchId:  id,
+  339  						Canceled: true,
+  340  					}
+  341  					sws.mu.Lock()
+  342  					delete(sws.progress, mvcc.WatchID(id))
+  343  					delete(sws.prevKV, mvcc.WatchID(id))
+  344  					delete(sws.fragment, mvcc.WatchID(id))
+  345  					sws.mu.Unlock()
+  346  				}
+  347  			}
+  348  		case *pb.WatchRequest_ProgressRequest:
+  349  			if uv.ProgressRequest != nil {
+  350> 				sws.ctrlStream <- &pb.WatchResponse{
+  351  					Header:  sws.newResponseHeader(sws.watchStream.Rev()),
+  352  					WatchId: -1, // response is not associated with any WatchId and will be broadcast to all watch channels
+  353  				}
+  354  			}
+  355  		default:
+```
+
+## etcdold-109
+`clientv3/client.go:543` — `errc <- serr`
+
+```go
+  528  	wg.Add(len(eps))
+  529  	for _, ep := range eps {
+  530  		// if cluster is current, any endpoint gives a recent version
+  531  		go func(e string) {
+  532  			defer wg.Done()
+  533  			resp, rerr := c.Status(ctx, e)
+  534  			if rerr != nil {
+  535  				errc <- rerr
+  536  				return
+  537  			}
+  538  			vs := strings.Split(resp.Version, ".")
+  539  			maj, min := 0, 0
+  540  			if len(vs) >= 2 {
+  541  				var serr error
+  542  				if maj, serr = strconv.Atoi(vs[0]); serr != nil {
+  543> 					errc <- serr
+  544  					return
+  545  				}
+  546  				if min, serr = strconv.Atoi(vs[1]); serr != nil {
+  547  					errc <- serr
+  548  					return
+```
+
+## etcdold-110
+`pkg/report/weighted.go:77` — `wr.baseReport.Results() <- res`
+
+```go
+   62  		basec, rc := make(chan Stats, 1), make(chan Stats, 1)
+   63  		go func() { basec <- (<-wr.baseReport.Stats()) }()
+   64  		go func() { rc <- (<-wr.report.Stats()) }()
+   65  		go wr.processResults()
+   66  		donec <- wr.reweighStat(<-rc)
+   67  		donec <- (<-basec)
+   68  	}()
+   69  	return donec
+   70  }
+   71  
+   72  func (wr *weightedReport) processResults() {
+   73  	defer close(wr.report.results)
+   74  	defer close(wr.baseReport.Results())
+   75  	for res := range wr.results {
+   76  		wr.processResult(res)
+   77> 		wr.baseReport.Results() <- res
+   78  	}
+   79  }
+   80  
+   81  func (wr *weightedReport) processResult(res Result) {
+   82  	if res.Err != nil {
+```
+
+## etcdold-111
+`clientv3/client.go:547` — `errc <- serr`
+
+```go
+  532  			defer wg.Done()
+  533  			resp, rerr := c.Status(ctx, e)
+  534  			if rerr != nil {
+  535  				errc <- rerr
+  536  				return
+  537  			}
+  538  			vs := strings.Split(resp.Version, ".")
+  539  			maj, min := 0, 0
+  540  			if len(vs) >= 2 {
+  541  				var serr error
+  542  				if maj, serr = strconv.Atoi(vs[0]); serr != nil {
+  543  					errc <- serr
+  544  					return
+  545  				}
+  546  				if min, serr = strconv.Atoi(vs[1]); serr != nil {
+  547> 					errc <- serr
+  548  					return
+  549  				}
+  550  			}
+  551  			if maj < 3 || (maj == 3 && min < 2) {
+  552  				rerr = ErrOldCluster
+```
+
+## etcdold-112
+`etcdserver/api/membership/cluster.go:206` — `c.Lock()`
+
+```go
+  191  
+  192  // ClientURLs returns a list of all client addresses.
+  193  // The returned list is sorted in ascending lexicographical order.
+  194  func (c *RaftCluster) ClientURLs() []string {
+  195  	c.Lock()
+  196  	defer c.Unlock()
+  197  	urls := make([]string, 0)
+  198  	for _, p := range c.members {
+  199  		urls = append(urls, p.ClientURLs...)
+  200  	}
+  201  	sort.Strings(urls)
+  202  	return urls
+  203  }
+  204  
+  205  func (c *RaftCluster) String() string {
+  206> 	c.Lock()
+  207  	defer c.Unlock()
+  208  	b := &bytes.Buffer{}
+  209  	fmt.Fprintf(b, "{ClusterID:%s ", c.cid)
+  210  	var ms []string
+  211  	for _, m := range c.members {
+```
+
+## etcdold-113
+`pkg/report/weighted.go:66` — `donec <- wr.reweighStat(<-rc)`
+
+```go
+   51  		wr.report.stats = wr.reweighStat(<-rc)
+   52  		donec <- wr.report.String()
+   53  		donec <- (<-basec)
+   54  	}()
+   55  	return donec
+   56  }
+   57  
+   58  func (wr *weightedReport) Stats() <-chan Stats {
+   59  	donec := make(chan Stats, 2)
+   60  	go func() {
+   61  		defer close(donec)
+   62  		basec, rc := make(chan Stats, 1), make(chan Stats, 1)
+   63  		go func() { basec <- (<-wr.baseReport.Stats()) }()
+   64  		go func() { rc <- (<-wr.report.Stats()) }()
+   65  		go wr.processResults()
+   66> 		donec <- wr.reweighStat(<-rc)
+   67  		donec <- (<-basec)
+   68  	}()
+   69  	return donec
+   70  }
+   71  
+```
+
+## etcdold-114
+`etcdserver/etcdserverpb/gw/rpc.pb.gw.go:679` — `<-ctx.Done()`
+
+```go
+  664  // RegisterKVHandlerFromEndpoint is same as RegisterKVHandler but
+  665  // automatically dials to "endpoint" and closes the connection when "ctx" gets done.
+  666  func RegisterKVHandlerFromEndpoint(ctx context.Context, mux *runtime.ServeMux, endpoint string, opts []grpc.DialOption) (err error) {
+  667  	conn, err := grpc.Dial(endpoint, opts...)
+  668  	if err != nil {
+  669  		return err
+  670  	}
+  671  	defer func() {
+  672  		if err != nil {
+  673  			if cerr := conn.Close(); cerr != nil {
+  674  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+  675  			}
+  676  			return
+  677  		}
+  678  		go func() {
+  679> 			<-ctx.Done()
+  680  			if cerr := conn.Close(); cerr != nil {
+  681  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+  682  			}
+  683  		}()
+  684  	}()
+```
+
+## etcdold-115
+`proxy/grpcproxy/adapter/chan_stream.go:64` — `ss.trailerc <- md`
+
+```go
+   49  		return nil
+   50  	case <-ss.Context().Done():
+   51  	}
+   52  	return ss.Context().Err()
+   53  }
+   54  
+   55  func (ss *chanServerStream) SetHeader(md metadata.MD) error {
+   56  	if ss.headerc == nil {
+   57  		return errAlreadySentHeader
+   58  	}
+   59  	ss.headers = append(ss.headers, md)
+   60  	return nil
+   61  }
+   62  
+   63  func (ss *chanServerStream) SetTrailer(md metadata.MD) {
+   64> 	ss.trailerc <- md
+   65  }
+   66  
+   67  // chanClientStream implements grpc.ClientStream with a chanStream
+   68  type chanClientStream struct {
+   69  	headerc  <-chan metadata.MD
+```
+
+## etcdold-116
+`etcdserver/etcdserverpb/gw/rpc.pb.gw.go:889` — `<-ctx.Done()`
+
+```go
+  874  // RegisterWatchHandlerFromEndpoint is same as RegisterWatchHandler but
+  875  // automatically dials to "endpoint" and closes the connection when "ctx" gets done.
+  876  func RegisterWatchHandlerFromEndpoint(ctx context.Context, mux *runtime.ServeMux, endpoint string, opts []grpc.DialOption) (err error) {
+  877  	conn, err := grpc.Dial(endpoint, opts...)
+  878  	if err != nil {
+  879  		return err
+  880  	}
+  881  	defer func() {
+  882  		if err != nil {
+  883  			if cerr := conn.Close(); cerr != nil {
+  884  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+  885  			}
+  886  			return
+  887  		}
+  888  		go func() {
+  889> 			<-ctx.Done()
+  890  			if cerr := conn.Close(); cerr != nil {
+  891  				grpclog.Printf("Failed to close conn to %s: %v", endpoint, cerr)
+  892  			}
+  893  		}()
+  894  	}()
+```
+
+## etcdold-117
+`pkg/report/weighted.go:75` — `for res := range wr.results {`
+
+```go
+   60  	go func() {
+   61  		defer close(donec)
+   62  		basec, rc := make(chan Stats, 1), make(chan Stats, 1)
+   63  		go func() { basec <- (<-wr.baseReport.Stats()) }()
+   64  		go func() { rc <- (<-wr.report.Stats()) }()
+   65  		go wr.processResults()
+   66  		donec <- wr.reweighStat(<-rc)
+   67  		donec <- (<-basec)
+   68  	}()
+   69  	return donec
+   70  }
+   71  
+   72  func (wr *weightedReport) processResults() {
+   73  	defer close(wr.report.results)
+   74  	defer close(wr.baseReport.Results())
+   75> 	for res := range wr.results {
+   76  		wr.processResult(res)
+   77  		wr.baseReport.Results() <- res
+   78  	}
+   79  }
+   80  
+```
+
+## etcdold-118
+`etcdserver/server.go:1074` — `_, lerr := s.LeaseRevoke(ctx, &pb.LeaseRevokeRequest{ID: int64(lid)})`
+
+```go
+ 1059  			f := func(context.Context) { s.applyAll(&ep, &ap) }
+ 1060  			sched.Schedule(f)
+ 1061  		case leases := <-expiredLeaseC:
+ 1062  			s.goAttach(func() {
+ 1063  				// Increases throughput of expired leases deletion process through parallelization
+ 1064  				c := make(chan struct{}, maxPendingRevokes)
+ 1065  				for _, lease := range leases {
+ 1066  					select {
+ 1067  					case c <- struct{}{}:
+ 1068  					case <-s.stopping:
+ 1069  						return
+ 1070  					}
+ 1071  					lid := lease.ID
+ 1072  					s.goAttach(func() {
+ 1073  						ctx := s.authStore.WithRoot(s.ctx)
+ 1074> 						_, lerr := s.LeaseRevoke(ctx, &pb.LeaseRevokeRequest{ID: int64(lid)})
+ 1075  						if lerr == nil {
+ 1076  							leaseExpired.Inc()
+ 1077  						} else {
+ 1078  							if lg != nil {
+ 1079  								lg.Warn(
+```
+
+## etcdold-119
+`clientv3/watch.go:825` — `ws.initReq.retc <- ws.outc`
+
+```go
+  810  		select {
+  811  		case outc <- *curWr:
+  812  			if ws.buf[0].Err() != nil {
+  813  				return
+  814  			}
+  815  			ws.buf[0] = nil
+  816  			ws.buf = ws.buf[1:]
+  817  		case wr, ok := <-ws.recvc:
+  818  			if !ok {
+  819  				// shutdown from closeSubstream
+  820  				return
+  821  			}
+  822  
+  823  			if wr.Created {
+  824  				if ws.initReq.retc != nil {
+  825> 					ws.initReq.retc <- ws.outc
+  826  					// to prevent next write from taking the slot in buffered channel
+  827  					// and posting duplicate create events
+  828  					ws.initReq.retc = nil
+  829  
+  830  					// send first creation event only if requested
+```
+
+## etcdold-120
+`clientv3/mirror/syncer.go:57` — `errchan <- err`
+
+```go
+   42  
+   43  type syncer struct {
+   44  	c      *clientv3.Client
+   45  	rev    int64
+   46  	prefix string
+   47  }
+   48  
+   49  func (s *syncer) SyncBase(ctx context.Context) (<-chan clientv3.GetResponse, chan error) {
+   50  	respchan := make(chan clientv3.GetResponse, 1024)
+   51  	errchan := make(chan error, 1)
+   52  
+   53  	// if rev is not specified, we will choose the most recent revision.
+   54  	if s.rev == 0 {
+   55  		resp, err := s.c.Get(ctx, "foo")
+   56  		if err != nil {
+   57> 			errchan <- err
+   58  			close(respchan)
+   59  			close(errchan)
+   60  			return respchan, errchan
+   61  		}
+   62  		s.rev = resp.Header.Revision
+```
+
+## etcdold-121
+`etcdserver/backend.go:97` — `return <-beOpened`
+
+```go
+   82  		return be
+   83  
+   84  	case <-time.After(10 * time.Second):
+   85  		if cfg.Logger != nil {
+   86  			cfg.Logger.Info(
+   87  				"db file is flocked by another process, or taking too long",
+   88  				zap.String("path", fn),
+   89  				zap.Duration("took", time.Since(now)),
+   90  			)
+   91  		} else {
+   92  			plog.Warningf("another etcd process is using %q and holds the file lock, or loading backend file is taking >10 seconds", fn)
+   93  			plog.Warningf("waiting for it to exit before starting...")
+   94  		}
+   95  	}
+   96  
+   97> 	return <-beOpened
+   98  }
+   99  
+  100  // recoverBackendSnapshot recovers the DB from a snapshot in case etcd crashes
+  101  // before updating the backend db after persisting raft snapshot to disk,
+  102  // violating the invariant snapshot.Metadata.Index < db.consistentIndex. In this
+```
+
+## etcdold-122
+`pkg/proxy/server.go:306` — `case <-pausec:`
+
+```go
+  291  // buffer packets per connection for awhile, reorder before transmit
+  292  // - https://github.com/etcd-io/etcd/issues/5614
+  293  // - https://github.com/etcd-io/etcd/pull/6918#issuecomment-264093034
+  294  
+  295  func (s *server) listenAndServe() {
+  296  	defer s.closeWg.Done()
+  297  
+  298  	s.lg.Info("proxy is listening on", zap.String("from", s.From()))
+  299  	close(s.readyc)
+  300  
+  301  	for {
+  302  		s.pauseAcceptMu.Lock()
+  303  		pausec := s.pauseAcceptc
+  304  		s.pauseAcceptMu.Unlock()
+  305  		select {
+  306> 		case <-pausec:
+  307  		case <-s.donec:
+  308  			return
+  309  		}
+  310  
+  311  		s.latencyAcceptMu.RLock()
+```
+
+## etcdold-123
+`clientv3/client.go:554` — `errc <- rerr`
+
+```go
+  539  			maj, min := 0, 0
+  540  			if len(vs) >= 2 {
+  541  				var serr error
+  542  				if maj, serr = strconv.Atoi(vs[0]); serr != nil {
+  543  					errc <- serr
+  544  					return
+  545  				}
+  546  				if min, serr = strconv.Atoi(vs[1]); serr != nil {
+  547  					errc <- serr
+  548  					return
+  549  				}
+  550  			}
+  551  			if maj < 3 || (maj == 3 && min < 2) {
+  552  				rerr = ErrOldCluster
+  553  			}
+  554> 			errc <- rerr
+  555  		}(ep)
+  556  	}
+  557  	// wait for success
+  558  	for range eps {
+  559  		if err = <-errc; err == nil {
+```
+
+## etcdold-124
+`proxy/grpcproxy/watch.go:141` — `<-stopc`
+
+```go
+  126  	}()
+  127  	go func() {
+  128  		defer func() { stopc <- struct{}{} }()
+  129  		wps.sendLoop()
+  130  	}()
+  131  	// tear down watch if leader goes down or entire watch proxy is terminated
+  132  	go func() {
+  133  		defer func() { stopc <- struct{}{} }()
+  134  		select {
+  135  		case <-lostLeaderC:
+  136  		case <-ctx.Done():
+  137  		case <-wp.ctx.Done():
+  138  		}
+  139  	}()
+  140  
+  141> 	<-stopc
+  142  	cancel()
+  143  
+  144  	// recv/send may only shutdown after function exits;
+  145  	// goroutine notifies proxy that stream is through
+  146  	go func() {
+```
+
+## etcdold-125
+`etcdserver/api/v3rpc/watch.go:336` — `sws.ctrlStream <- &pb.WatchResponse{`
+
+```go
+  321  			}
+  322  			if err != nil {
+  323  				wr.CancelReason = err.Error()
+  324  			}
+  325  			select {
+  326  			case sws.ctrlStream <- wr:
+  327  			case <-sws.closec:
+  328  				return nil
+  329  			}
+  330  
+  331  		case *pb.WatchRequest_CancelRequest:
+  332  			if uv.CancelRequest != nil {
+  333  				id := uv.CancelRequest.WatchId
+  334  				err := sws.watchStream.Cancel(mvcc.WatchID(id))
+  335  				if err == nil {
+  336> 					sws.ctrlStream <- &pb.WatchResponse{
+  337  						Header:   sws.newResponseHeader(sws.watchStream.Rev()),
+  338  						WatchId:  id,
+  339  						Canceled: true,
+  340  					}
+  341  					sws.mu.Lock()
+```
+
+## etcdold-126
+`clientv3/leasing/cache.go:92` — `if wc, _ := lc.Lock(key); wc != nil {`
+
+```go
+   77  		return false
+   78  	}
+   79  	if end != "\x00" && strings.Compare(k, end) >= 0 {
+   80  		return false
+   81  	}
+   82  	return true
+   83  }
+   84  
+   85  func (lc *leaseCache) LockWriteOps(ops []v3.Op) (ret []chan<- struct{}) {
+   86  	for _, op := range ops {
+   87  		if op.IsGet() {
+   88  			continue
+   89  		}
+   90  		key := string(op.KeyBytes())
+   91  		if end := string(op.RangeBytes()); end == "" {
+   92> 			if wc, _ := lc.Lock(key); wc != nil {
+   93  				ret = append(ret, wc)
+   94  			}
+   95  		} else {
+   96  			for k := range lc.entries {
+   97  				if !inRange(k, key, end) {
+```
+
+## etcdold-127
+`clientv3/watch.go:946` — `w.closingc <- ws`
+
+```go
+  931  				if ws.initReq.ctx.Err() != nil && ws.outc != nil {
+  932  					close(ws.outc)
+  933  					ws.outc = nil
+  934  				}
+  935  				return
+  936  			}
+  937  			select {
+  938  			case <-ws.initReq.ctx.Done():
+  939  				// closed ws will be removed from resuming
+  940  				ws.closing = true
+  941  				close(ws.outc)
+  942  				ws.outc = nil
+  943  				w.wg.Add(1)
+  944  				go func() {
+  945  					defer w.wg.Done()
+  946> 					w.closingc <- ws
+  947  				}()
+  948  			case <-stopc:
+  949  			}
+  950  		}(w.resuming[i])
+  951  	}
+```
+
+## etcdold-128
+`clientv3/mirror/syncer.go:93` — `respchan <- *resp`
+
+```go
+   78  		} else {
+   79  			// If len(s.prefix) != 0, we will sync key-value space with given prefix.
+   80  			// We then range from the prefix to the next prefix if exists. Or we will
+   81  			// range from the prefix to the end if the next prefix does not exists.
+   82  			opts = append(opts, clientv3.WithRange(clientv3.GetPrefixRangeEnd(s.prefix)))
+   83  			key = s.prefix
+   84  		}
+   85  
+   86  		for {
+   87  			resp, err := s.c.Get(ctx, key, opts...)
+   88  			if err != nil {
+   89  				errchan <- err
+   90  				return
+   91  			}
+   92  
+   93> 			respchan <- *resp
+   94  
+   95  			if !resp.More {
+   96  				return
+   97  			}
+   98  			// move to next key
+```
+
+## etcdold-129
+`pkg/proxy/server.go:650` — `s.closeWg.Wait()`
+
+```go
+  635  func (s *server) Close() (err error) {
+  636  	s.closeOnce.Do(func() {
+  637  		close(s.donec)
+  638  		s.listenerMu.Lock()
+  639  		if s.listener != nil {
+  640  			err = s.listener.Close()
+  641  			s.lg.Info(
+  642  				"closed proxy listener",
+  643  				zap.String("from", s.From()),
+  644  				zap.String("to", s.To()),
+  645  			)
+  646  		}
+  647  		s.lg.Sync()
+  648  		s.listenerMu.Unlock()
+  649  	})
+  650> 	s.closeWg.Wait()
+  651  	return err
+  652  }
+  653  
+  654  func (s *server) PauseAccept() {
+  655  	s.pauseAcceptMu.Lock()
+```
+
+## etcdold-130
+`pkg/report/weighted.go:52` — `donec <- wr.report.String()`
+
+```go
+   37  		results:    make(chan Result, 16),
+   38  	}
+   39  }
+   40  
+   41  func (wr *weightedReport) Results() chan<- Result { return wr.results }
+   42  
+   43  func (wr *weightedReport) Run() <-chan string {
+   44  	donec := make(chan string, 2)
+   45  	go func() {
+   46  		defer close(donec)
+   47  		basec, rc := make(chan string, 1), make(chan Stats, 1)
+   48  		go func() { basec <- (<-wr.baseReport.Run()) }()
+   49  		go func() { rc <- (<-wr.report.Stats()) }()
+   50  		go wr.processResults()
+   51  		wr.report.stats = wr.reweighStat(<-rc)
+   52> 		donec <- wr.report.String()
+   53  		donec <- (<-basec)
+   54  	}()
+   55  	return donec
+   56  }
+   57  
+```
+
+## etcdold-131
+`clientv3/ordering/kv.go:120` — `txn.mu.Lock()`
+
+```go
+  105  	defer txn.mu.Unlock()
+  106  	txn.cmps = cs
+  107  	txn.Txn.If(cs...)
+  108  	return txn
+  109  }
+  110  
+  111  func (txn *txnOrdering) Then(ops ...clientv3.Op) clientv3.Txn {
+  112  	txn.mu.Lock()
+  113  	defer txn.mu.Unlock()
+  114  	txn.thenOps = ops
+  115  	txn.Txn.Then(ops...)
+  116  	return txn
+  117  }
+  118  
+  119  func (txn *txnOrdering) Else(ops ...clientv3.Op) clientv3.Txn {
+  120> 	txn.mu.Lock()
+  121  	defer txn.mu.Unlock()
+  122  	txn.elseOps = ops
+  123  	txn.Txn.Else(ops...)
+  124  	return txn
+  125  }
+```
+
+## etcdold-132
+`clientv3/concurrency/stm.go:156` — `if out.err = apply(s); out.err != nil {`
+
+```go
+  141  	outc := make(chan stmResponse, 1)
+  142  	go func() {
+  143  		defer func() {
+  144  			if r := recover(); r != nil {
+  145  				e, ok := r.(stmError)
+  146  				if !ok {
+  147  					// client apply panicked
+  148  					panic(r)
+  149  				}
+  150  				outc <- stmResponse{nil, e.err}
+  151  			}
+  152  		}()
+  153  		var out stmResponse
+  154  		for {
+  155  			s.reset()
+  156> 			if out.err = apply(s); out.err != nil {
+  157  				break
+  158  			}
+  159  			if out.resp = s.commit(); out.resp != nil {
+  160  				break
+  161  			}
+```
+
+## etcdold-133
+`etcdserver/api/membership/cluster.go:443` — `c.Lock()`
+
+```go
+  428  			)
+  429  		} else {
+  430  			c.lg.Warn(
+  431  				"skipped removing already removed member",
+  432  				zap.String("cluster-id", c.cid.String()),
+  433  				zap.String("local-member-id", c.localID.String()),
+  434  				zap.String("removed-remote-peer-id", id.String()),
+  435  			)
+  436  		}
+  437  	} else {
+  438  		plog.Infof("removed member %s from cluster %s", id, c.cid)
+  439  	}
+  440  }
+  441  
+  442  func (c *RaftCluster) UpdateAttributes(id types.ID, attr Attributes) {
+  443> 	c.Lock()
+  444  	defer c.Unlock()
+  445  
+  446  	if m, ok := c.members[id]; ok {
+  447  		m.Attributes = attr
+  448  		if c.v2store != nil {
+```
+
+## etcdold-134
+`proxy/grpcproxy/register.go:48` — `select {`
+
+```go
+   33  // with session of specified TTL (in seconds). The returned channel is closed
+   34  // when the client's context is canceled.
+   35  func Register(c *clientv3.Client, prefix string, addr string, ttl int) <-chan struct{} {
+   36  	rm := rate.NewLimiter(rate.Limit(registerRetryRate), registerRetryRate)
+   37  
+   38  	donec := make(chan struct{})
+   39  	go func() {
+   40  		defer close(donec)
+   41  
+   42  		for rm.Wait(c.Ctx()) == nil {
+   43  			ss, err := registerSession(c, prefix, addr, ttl)
+   44  			if err != nil {
+   45  				plog.Warningf("failed to create a session %v", err)
+   46  				continue
+   47  			}
+   48> 			select {
+   49  			case <-c.Ctx().Done():
+   50  				ss.Close()
+   51  				return
+   52  
+   53  			case <-ss.Done():
+```
+
+## etcdold-135
+`clientv3/leasing/kv.go:452` — `case <-sessionc:`
+
+```go
+  437  			continue
+  438  		}
+  439  		key := strings.TrimPrefix(string(kv.Key), lkv.pfx)
+  440  		if _, err := lkv.revoke(ctx, key, v3.OpGet(key)); err != nil {
+  441  			return 0, err
+  442  		}
+  443  	}
+  444  	return maxLeaseRev, nil
+  445  }
+  446  
+  447  func (lkv *leasingKV) waitSession(ctx context.Context) error {
+  448  	lkv.leases.mu.RLock()
+  449  	sessionc := lkv.sessionc
+  450  	lkv.leases.mu.RUnlock()
+  451  	select {
+  452> 	case <-sessionc:
+  453  		return nil
+  454  	case <-lkv.ctx.Done():
+  455  		return lkv.ctx.Err()
+  456  	case <-ctx.Done():
+  457  		return ctx.Err()
+```
+
+## etcdold-136
+`mvcc/index.go:94` — `ti.RLock()`
+
+```go
+   79  	ti.RLock()
+   80  	defer ti.RUnlock()
+   81  	return ti.keyIndex(keyi)
+   82  }
+   83  
+   84  func (ti *treeIndex) keyIndex(keyi *keyIndex) *keyIndex {
+   85  	if item := ti.tree.Get(keyi); item != nil {
+   86  		return item.(*keyIndex)
+   87  	}
+   88  	return nil
+   89  }
+   90  
+   91  func (ti *treeIndex) visit(key, end []byte, f func(ki *keyIndex)) {
+   92  	keyi, endi := &keyIndex{key: key}, &keyIndex{key: end}
+   93  
+   94> 	ti.RLock()
+   95  	defer ti.RUnlock()
+   96  
+   97  	ti.tree.AscendGreaterOrEqual(keyi, func(item btree.Item) bool {
+   98  		if len(endi.key) > 0 && !item.Less(endi) {
+   99  			return false
+```
+
+## etcdold-137
+`clientv3/watch.go:358` — `closeCh <- WatchResponse{Canceled: true, closeErr: wgs.closeErr}`
+
+```go
+  343  			closeCh <- WatchResponse{Canceled: true, closeErr: wgs.closeErr}
+  344  			break
+  345  		}
+  346  		// retry; may have dropped stream from no ctxs
+  347  		return w.Watch(ctx, key, opts...)
+  348  	}
+  349  
+  350  	// receive channel
+  351  	if ok {
+  352  		select {
+  353  		case ret := <-wr.retc:
+  354  			return ret
+  355  		case <-ctx.Done():
+  356  		case <-donec:
+  357  			if wgs.closeErr != nil {
+  358> 				closeCh <- WatchResponse{Canceled: true, closeErr: wgs.closeErr}
+  359  				break
+  360  			}
+  361  			// retry; may have dropped stream from no ctxs
+  362  			return w.Watch(ctx, key, opts...)
+  363  		}
+```
+
+## etcdold-138
+`clientv3/namespace/watch.go:67` — `case pfxWch <- wr:`
+
+```go
+   52  	pfxWch := make(chan clientv3.WatchResponse)
+   53  	w.wg.Add(1)
+   54  	go func() {
+   55  		defer func() {
+   56  			close(pfxWch)
+   57  			w.wg.Done()
+   58  		}()
+   59  		for wr := range wch {
+   60  			for i := range wr.Events {
+   61  				wr.Events[i].Kv.Key = wr.Events[i].Kv.Key[len(w.pfx):]
+   62  				if wr.Events[i].PrevKv != nil {
+   63  					wr.Events[i].PrevKv.Key = wr.Events[i].Kv.Key
+   64  				}
+   65  			}
+   66  			select {
+   67> 			case pfxWch <- wr:
+   68  			case <-ctx.Done():
+   69  				return
+   70  			case <-w.stopc:
+   71  				return
+   72  			}
+```
+
+## etcdold-139
+`clientv3/leasing/cache.go:100` — `if wc, _ := lc.Lock(k); wc != nil {`
+
+```go
+   85  func (lc *leaseCache) LockWriteOps(ops []v3.Op) (ret []chan<- struct{}) {
+   86  	for _, op := range ops {
+   87  		if op.IsGet() {
+   88  			continue
+   89  		}
+   90  		key := string(op.KeyBytes())
+   91  		if end := string(op.RangeBytes()); end == "" {
+   92  			if wc, _ := lc.Lock(key); wc != nil {
+   93  				ret = append(ret, wc)
+   94  			}
+   95  		} else {
+   96  			for k := range lc.entries {
+   97  				if !inRange(k, key, end) {
+   98  					continue
+   99  				}
+  100> 				if wc, _ := lc.Lock(k); wc != nil {
+  101  					ret = append(ret, wc)
+  102  				}
+  103  			}
+  104  		}
+  105  	}
+```
+
+## etcdold-140
+`pkg/fileutil/purge.go:87` — `purgec <- fnames[i]`
+
+```go
+   72  					} else {
+   73  						plog.Errorf("error unlocking %s when purging file (%v)", l.Name(), err)
+   74  					}
+   75  					errC <- err
+   76  					return
+   77  				}
+   78  				if lg != nil {
+   79  					lg.Info("purged", zap.String("path", f))
+   80  				} else {
+   81  					plog.Infof("purged file %s successfully", f)
+   82  				}
+   83  				newfnames = newfnames[1:]
+   84  			}
+   85  			if purgec != nil {
+   86  				for i := 0; i < len(fnames)-len(newfnames); i++ {
+   87> 					purgec <- fnames[i]
+   88  				}
+   89  			}
+   90  			select {
+   91  			case <-time.After(interval):
+   92  			case <-stop:
+```
+
+## etcdold-141
+`embed/serve.go:254` — `<-ctx.Done()`
+
+```go
+  239  		etcdservergw.RegisterKVHandler,
+  240  		etcdservergw.RegisterWatchHandler,
+  241  		etcdservergw.RegisterLeaseHandler,
+  242  		etcdservergw.RegisterClusterHandler,
+  243  		etcdservergw.RegisterMaintenanceHandler,
+  244  		etcdservergw.RegisterAuthHandler,
+  245  		v3lockgw.RegisterLockHandler,
+  246  		v3electiongw.RegisterElectionHandler,
+  247  	}
+  248  	for _, h := range handlers {
+  249  		if err := h(ctx, gwmux, conn); err != nil {
+  250  			return nil, err
+  251  		}
+  252  	}
+  253  	go func() {
+  254> 		<-ctx.Done()
+  255  		if cerr := conn.Close(); cerr != nil {
+  256  			if sctx.lg != nil {
+  257  				sctx.lg.Warn(
+  258  					"failed to close connection",
+  259  					zap.String("address", sctx.l.Addr().String()),
+```
+
+## etcdold-142
+`etcdserver/server.go:1089` — `<-c`
+
+```go
+ 1074  						_, lerr := s.LeaseRevoke(ctx, &pb.LeaseRevokeRequest{ID: int64(lid)})
+ 1075  						if lerr == nil {
+ 1076  							leaseExpired.Inc()
+ 1077  						} else {
+ 1078  							if lg != nil {
+ 1079  								lg.Warn(
+ 1080  									"failed to revoke lease",
+ 1081  									zap.String("lease-id", fmt.Sprintf("%016x", lid)),
+ 1082  									zap.Error(lerr),
+ 1083  								)
+ 1084  							} else {
+ 1085  								plog.Warningf("failed to revoke %016x (%q)", lid, lerr.Error())
+ 1086  							}
+ 1087  						}
+ 1088  
+ 1089> 						<-c
+ 1090  					})
+ 1091  				}
+ 1092  			})
+ 1093  		case err := <-s.errorc:
+ 1094  			if lg != nil {
+```

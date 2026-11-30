@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "27dd78ed9f2950d2011d2c87186c9f42a64b10185b94806872f878fbbdb2e2ad",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 93,\n      \"op\": \"send on respchan\"\n    }\n  ],\n  \"waits_for\": \"a receiver reading from respchan to free buffer space\",\n  \"scenario\": \"If the caller never reads from the returned respchan (or reads fewer than the number of Get responses) and the syncer produces more than 1024 responses, the buffered channel fills and the goroutine blocks forever on line 93.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 930,
+ "completion_tokens": 528,
+ "latency": 5.258,
+ "finish_reason": "stop"
+}

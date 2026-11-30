@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "37fcead7008b7b8df9090f3d5c191086bca8ccd27ec86b014f77e56479eccc19",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 119,\n      \"op\": \"receive from closeCh (select case)\"\n    }\n  ],\n  \"waits_for\": \"send on completeCh at line 128 (which never occurs because ServeHTTP does not return)\",\n  \"scenario\": \"If the upstream response body never ends (or io.Copy blocks because the client does not read), ServeHTTP blocks before reaching its defer that sends to completeCh, and the client never closes the connection, so the goroutine waiting on closeCh/completeCh blocks forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 1576,
+ "completion_tokens": 1171,
+ "latency": 11.562,
+ "finish_reason": "stop"
+}

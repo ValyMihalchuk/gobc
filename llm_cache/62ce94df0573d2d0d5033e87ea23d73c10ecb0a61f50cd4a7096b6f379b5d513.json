@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "62ce94df0573d2d0d5033e87ea23d73c10ecb0a61f50cd4a7096b6f379b5d513",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 995,\n      \"op\": \"select { case <-done: case <-closed: cancel() }\"\n    }\n  ],\n  \"waits_for\": \"either the request context to be cancelled or the HTTP connection to be closed\",\n  \"scenario\": \"When handling a streaming RPC (e.g., LeaseKeepAlive) the handler may not return, so the deferred cancel is never called; if the client also never closes the HTTP connection, both channels remain blocked and the goroutine leaks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3446,
+ "completion_tokens": 762,
+ "latency": 8.134,
+ "finish_reason": "stop"
+}

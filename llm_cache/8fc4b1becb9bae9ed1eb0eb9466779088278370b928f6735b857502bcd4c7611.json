@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8fc4b1becb9bae9ed1eb0eb9466779088278370b928f6735b857502bcd4c7611",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 141,\n      \"op\": \"<-stopc\"\n    }\n  ],\n  \"waits_for\": \"recvLoop (goroutine started at line 124) to send a value on stopc, which only happens when recvLoop returns (e.g., client sends a request or closes the stream)\",\n  \"scenario\": \"A client opens a Watch stream but never sends any WatchRequest and never closes the connection; recvLoop blocks on stream.Recv(), so it never exits, causing the main Watch function to block forever at line 141 waiting for the first stopc value.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2392,
+ "completion_tokens": 2047,
+ "latency": 19.649,
+ "finish_reason": "stop"
+}

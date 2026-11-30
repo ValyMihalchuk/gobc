@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ed18e3d3a9f7602883c77c23f3e2b9bfeb177552b78b81703ffd609b88629820",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1184,\n      \"op\": \"receive from apply.notifyc\"\n    },\n    {\n      \"line\": 1251,\n      \"op\": \"oldbe.Close()\"\n    }\n  ],\n  \"waits_for\": \"apply.notifyc never receives a value (or is never closed) for the first case; the backend close waits for all in\u2011flight transactions to finish for the second case.\",\n  \"scenario\": \"A user triggers a snapshot apply (e.g., via a client request) but the Raft node never sends on apply.notifyc, causing applySnapshot to block at line 1184. Additionally, if the user holds a KV transaction open indefinitely, the old backend close at line 1251 can block forever waiting for that transaction to finish.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2929,
+ "completion_tokens": 1115,
+ "latency": 13.092,
+ "finish_reason": "stop"
+}

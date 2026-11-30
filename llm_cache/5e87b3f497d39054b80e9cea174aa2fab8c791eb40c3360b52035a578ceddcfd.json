@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5e87b3f497d39054b80e9cea174aa2fab8c791eb40c3360b52035a578ceddcfd",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 677,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"wg.Done from the goroutine started at line 670\",\n  \"scenario\": \"If a user-supplied command causes c.processShardPipeline to panic, the deferred wg.Done is not executed, so the WaitGroup.Wait at line 677 blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1802,
+ "completion_tokens": 1103,
+ "latency": 8.217,
+ "finish_reason": "stop"
+}

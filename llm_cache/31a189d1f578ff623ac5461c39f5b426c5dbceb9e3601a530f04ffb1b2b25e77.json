@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "31a189d1f578ff623ac5461c39f5b426c5dbceb9e3601a530f04ffb1b2b25e77",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 452,\n      \"op\": \"<-sessionc\"\n    }\n  ],\n  \"waits_for\": \"sessionc to be closed (i.e., a successful session creation)\",\n  \"scenario\": \"If monitorSession cannot establish a session (e.g., etcd is unreachable), it never closes sessionc; a user calling Put/Delete triggers waitSession, which blocks forever waiting on that channel.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2546,
+ "completion_tokens": 600,
+ "latency": 6.23,
+ "finish_reason": "stop"
+}

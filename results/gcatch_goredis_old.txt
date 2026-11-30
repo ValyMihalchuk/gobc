@@ -1,0 +1,258 @@
+Successfully built whole program. Now running checkers
+found Conflict Lock
+github.com/go-redis/redis/v8: c.mu (**github.com/go-redis/redis/v8.sentinelFailover)		github.com/go-redis/redis/v8: c.mu (**github.com/go-redis/redis/v8.clusterNodes)
+found Conflict Lock
+github.com/go-redis/redis/v8: c.mu (**github.com/go-redis/redis/v8.clusterNodes)		github.com/go-redis/redis/v8: c.mu (**github.com/go-redis/redis/v8.PubSub)
+Warning in ProcessInstGetNode: can't find op for a close(chan)
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/pubsub.go:630
+Recovered in BuildGraph  1
+Warning in ProcessInstGetNode: can't find op for a send
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/remote/aggregator.go:108
+Warning in ProcessInstGetNode: can't find op for a send
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/remote/aggregator.go:108
+Warning in ProcessInstGetNode: can't find op for a send
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/remote/aggregator.go:108
+----------Bug[1]----------
+	Type: BMOC 	Reason: One or multiple channel operation is blocked.
+-----Blocking at:
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2773
+-----Path NO. 0 	Entry func at: github.com/go-redis/redis/v8_test.init$5$12$2
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2758:19	 '✓'
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2759:16	 '✓'
+Go :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2760:4	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2775:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2780:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2777:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2777:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2784:23	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2788:19	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2788:10	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2788:41	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2788:28	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2793:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2790:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2790:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2794:9	 '✓'
+Jump :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2794:9	 '✓'
+Return :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2779:9	 '✓'
+-----Blocking/Panic Path NO. 1
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2763:13	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2764:32	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2765:24	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2765:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2765:46	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2765:33	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2766:24	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2766:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2766:36	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2766:30	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2773:10	 Blocking/Panic
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2761:5	 '✗'
+End :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2761:5	 '✗'
+
+----------Bug[2]----------
+	Type: BMOC 	Reason: One or multiple channel operation is blocked.
+-----Blocking at:
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1902
+-----Path NO. 0 	Entry func at: github.com/go-redis/redis/v8_test.init$5$10$2
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1893:19	 '✓'
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1894:16	 '✓'
+Go :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1895:4	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1904:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1909:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1906:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1906:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1913:25	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1914:20	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1914:10	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1914:42	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1914:29	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1919:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1916:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1916:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1920:9	 '✓'
+Jump :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1920:9	 '✓'
+Return :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1908:9	 '✓'
+-----Blocking/Panic Path NO. 1
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1898:13	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1899:26	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1900:21	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1900:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1900:43	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1900:30	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1901:21	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1901:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1901:33	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1901:27	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1902:10	 Blocking/Panic
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1896:5	 '✗'
+End :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1896:5	 '✗'
+
+Warning in ProcessInstGetNode: can't find op for a send
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/remote/aggregator.go:108
+Warning in ProcessInstGetNode: can't find op for a send
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/remote/aggregator.go:108
+----------Bug[3]----------
+	Type: BMOC 	Reason: One or multiple channel operation is blocked.
+-----Blocking at:
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2855
+-----Path NO. 0 	Entry func at: github.com/go-redis/redis/v8_test.init$5$12$5
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2840:19	 '✓'
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2841:16	 '✓'
+Go :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2842:4	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2857:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2862:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2859:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2859:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2866:23	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2870:19	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2870:10	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2870:41	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2870:28	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2875:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2872:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2872:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2876:9	 '✓'
+Jump :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2876:9	 '✓'
+Return :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2861:9	 '✓'
+-----Blocking/Panic Path NO. 1
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2845:13	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2846:32	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2847:24	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2847:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2847:46	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2847:33	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2848:24	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2848:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2848:36	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2848:30	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2855:10	 Blocking/Panic
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2843:5	 '✗'
+End :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:2843:5	 '✗'
+
+----------Bug[4]----------
+	Type: BMOC 	Reason: One or multiple channel operation is blocked.
+-----Blocking at:
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1956
+-----Path NO. 0 	Entry func at: github.com/go-redis/redis/v8_test.init$5$10$5
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1947:19	 '✓'
+ChanMake :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1948:16	 '✓'
+Go :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1949:4	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1958:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1963:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1960:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1960:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1967:25	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1968:20	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1968:10	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1968:42	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1968:29	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1973:21	 '✓'
+Select :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1970:4	 '✓'
+Select_case :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1970:4	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1974:9	 '✓'
+Jump :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1974:9	 '✓'
+Return :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1962:9	 '✓'
+-----Blocking/Panic Path NO. 1
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1952:13	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1953:26	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1954:21	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1954:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1954:43	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1954:30	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1955:21	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1955:11	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1955:33	 '✓'
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1955:27	 '✓'
+Chan_op :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1956:10	 Blocking/Panic
+Call :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1950:5	 '✗'
+End :./gp_goredis/src/github.com/go-redis/redis/v8/commands_test.go:1950:5	 '✗'
+
+----------Bug[5]----------
+	Type: Double Lock 	Reason: A Mutex/RWMutex is locked twice. (Note: even double RWMutex.RLock() can produce deadlock bug)
+
+[Recursive] Call Chain (with FN Pointer):
+Close (at ./gp_goredis/src/github.com/go-redis/redis/v8/sentinel.go: 445) -> closeSentinel (at ./gp_goredis/src/github.com/go-redis/redis/v8/sentinel.go: 454) -> Close (at ./gp_goredis/src/github.com/go-redis/redis/v8/redis.go: 377) -> Close$bound -> Close
+	Location of the 2 lock operations:
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/sentinel.go:442
+	File: ./gp_goredis/src/github.com/go-redis/redis/v8/sentinel.go:442
+Now trying to build unchecked packages separately...
+Successful. Package NO. 0 : github.com/go-redis/redis/v8/vendor/github.com/fsnotify/fsnotify  Num of Lock & <-: 71
+
+
+Time passed for seconds 39.014870792
+Successful. Package NO. 1 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo  Num of Lock & <-: 51
+
+
+Time passed for seconds 54.360117917
+Successful. Package NO. 2 : github.com/go-redis/redis/v8/internal  Num of Lock & <-: 47
+
+
+Time passed for seconds 64.329428583
+Successful. Package NO. 3 : github.com/go-redis/redis/v8/internal/pool  Num of Lock & <-: 41
+
+
+Time passed for seconds 89.38909525
+Successful. Package NO. 4 : github.com/go-redis/redis/v8/vendor/github.com/nxadm/tail  Num of Lock & <-: 39
+
+
+Time passed for seconds 91.598107958
+Successful. Package NO. 5 : github.com/go-redis/redis/v8/vendor/github.com/nxadm/tail/watch  Num of Lock & <-: 26
+
+
+Time passed for seconds 94.029786667
+Successful. Package NO. 6 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/remote  Num of Lock & <-: 15
+
+
+Time passed for seconds 114.216379542
+Successful. Package NO. 7 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/leafnodes  Num of Lock & <-: 12
+
+
+Time passed for seconds 124.164325333
+Successful. Package NO. 8 : github.com/go-redis/redis/v8/vendor/gopkg.in/tomb.v1  Num of Lock & <-: 8
+
+
+Time passed for seconds 125.879610167
+Successful. Package NO. 9 : github.com/go-redis/redis/v8/vendor/golang.org/x/sys/unix  Num of Lock & <-: 7
+
+
+Time passed for seconds 127.227682708
+Successful. Package NO. 10 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/specrunner  Num of Lock & <-: 6
+
+
+Time passed for seconds 145.735136667
+Successful. Package NO. 11 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/writer  Num of Lock & <-: 6
+
+
+Time passed for seconds 146.717710333
+Successful. Package NO. 12 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/failer  Num of Lock & <-: 5
+
+
+Time passed for seconds 156.321722208
+Successful. Package NO. 13 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/reporters/stenographer  Num of Lock & <-: 4
+
+
+Time passed for seconds 157.729916042
+Successful. Package NO. 14 : github.com/go-redis/redis/v8/vendor/github.com/onsi/gomega/internal  Num of Lock & <-: 4
+
+
+Time passed for seconds 158.890239917
+Successful. Package NO. 15 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/reporters  Num of Lock & <-: 4
+
+
+Time passed for seconds 160.916059
+Successful. Package NO. 16 : github.com/go-redis/redis/v8/vendor/github.com/onsi/gomega  Num of Lock & <-: 4
+
+
+Time passed for seconds 168.112009708
+Successful. Package NO. 17 : github.com/go-redis/redis/v8/vendor/github.com/onsi/ginkgo/internal/spec  Num of Lock & <-: 2
+
+
+Time passed for seconds 178.228923417
+Successful. Package NO. 18 : github.com/go-redis/redis/v8/vendor/gopkg.in/yaml.v2  Num of Lock & <-: 1
+
+
+Time passed for seconds 179.769662333
+
+
+Time of main(): seconds 179.769703875

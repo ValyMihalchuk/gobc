@@ -1,0 +1,11 @@
+{"id": "goredisold-001", "file": "cluster.go", "line": 920, "sources": ["llm"]}
+{"id": "goredisold-002", "file": "sentinel.go", "line": 442, "sources": ["gcatch"]}
+{"id": "goredisold-003", "file": "internal/pool/pool.go", "line": 327, "sources": ["llm"]}
+{"id": "goredisold-004", "file": "ring.go", "line": 677, "sources": ["llm"]}
+{"id": "goredisold-005", "file": "ring.go", "line": 544, "sources": ["llm"]}
+{"id": "goredisold-006", "file": "internal/pool/pool_sticky.go", "line": 105, "sources": ["gobc"]}
+{"id": "goredisold-007", "file": "redis.go", "line": 297, "sources": ["llm"]}
+{"id": "goredisold-008", "file": "cluster.go", "line": 882, "sources": ["llm"]}
+{"id": "goredisold-009", "file": "pubsub.go", "line": 630, "sources": ["gcatch"]}
+{"id": "goredisold-010", "file": "cluster.go", "line": 964, "sources": ["llm"]}
+{"id": "goredisold-011", "file": "internal/pool/pool_sticky.go", "line": 123, "sources": ["gobc"]}

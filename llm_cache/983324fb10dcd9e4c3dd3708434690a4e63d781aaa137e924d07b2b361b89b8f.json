@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "983324fb10dcd9e4c3dd3708434690a4e63d781aaa137e924d07b2b361b89b8f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 101,\n      \"op\": \"Cond.Wait\"\n    }\n  ],\n  \"waits_for\": \"ep.cond.Signal() which is only called when a line ending with '\\\\n' is read or when the read loop ends with an error\",\n  \"scenario\": \"A user runs a process that produces output without a trailing newline and never exits; ExpectFunc waits on the condition variable forever because no signal is sent.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1301,
+ "completion_tokens": 687,
+ "latency": 7.093,
+ "finish_reason": "stop"
+}

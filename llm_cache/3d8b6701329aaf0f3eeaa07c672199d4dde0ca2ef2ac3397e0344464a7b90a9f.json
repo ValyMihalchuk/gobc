@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3d8b6701329aaf0f3eeaa07c672199d4dde0ca2ef2ac3397e0344464a7b90a9f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 312,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"the WaitGroup counter to reach zero via Done calls from read transactions\",\n  \"scenario\": \"A user starts a read transaction (which increments the backend.readTx WaitGroup) and never ends it; then a batchTxBuffered commit is performed, spawning a goroutine that waits on wg.Wait() forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1003,
+ "completion_tokens": 1059,
+ "latency": 12.094,
+ "finish_reason": "stop"
+}

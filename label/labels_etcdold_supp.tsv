@@ -1,0 +1,6 @@
+id	label	reason
+etcdold-s01	safe	Close takes listenerMu once inside closeOnce, does only listener.Close/logging, unlocks; no re-acquire; other holders (listenAndServe RLock, ResetListener) hold briefly without blocking.
+etcdold-s02	safe	Order batchTx -> mu -> readTx; begin() (mu.RLock under readTx) runs only with batchTx held, so batchTx serializes; defrag uses unsafeCommit(true) and unsafeBegin, no re-lock.
+etcdold-s03	safe	RLock held only around unsafeBegin; callers (commit paths) hold batchTx, excluding defrag's mu.Lock; no recursive locking of b.mu found.
+etcdold-s04	by-design	Waits for base report Run, which finishes only after caller closes Results(); processResults then closes base results. Buffered basec, so no leak otherwise.
+etcdold-s05	safe	ResetListener locks listenerMu once with defer; body closes/reopens listener without calling anything that takes listenerMu; no conflicting lock order.

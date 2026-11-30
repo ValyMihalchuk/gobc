@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "db6bb2c84ae087bd1caac2ec10fafedf5c6d172b10a06a8658ab303e15dd65ae",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 447,\n      \"op\": \"receive\"\n    }\n  ],\n  \"waits_for\": \"a keepalive response or stream closure from the server\",\n  \"scenario\": \"A user calls KeepAlive and never cancels the client context; if the server stops sending keepalive messages and does not close the stream, the recvKeepAliveLoop goroutine blocks forever on stream.Recv().\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2819,
+ "completion_tokens": 1246,
+ "latency": 12.558,
+ "finish_reason": "stop"
+}

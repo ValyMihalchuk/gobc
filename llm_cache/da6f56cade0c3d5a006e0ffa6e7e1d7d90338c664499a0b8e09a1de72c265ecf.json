@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "da6f56cade0c3d5a006e0ffa6e7e1d7d90338c664499a0b8e09a1de72c265ecf",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 946,\n      \"op\": \"send on unbuffered channel w.closingc\"\n    }\n  ],\n  \"waits_for\": \"a receiver on w.closingc that never arrives (e.g., the stream's run loop has exited)\",\n  \"scenario\": \"When a watcher is closed while there are still resuming substreams, the goroutine started in waitCancelSubstreams attempts to send the substream on w.closingc; if the run loop that reads from w.closingc has already terminated, the send blocks forever, causing the WaitGroup to never finish.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2908,
+ "completion_tokens": 1360,
+ "latency": 15.446,
+ "finish_reason": "stop"
+}

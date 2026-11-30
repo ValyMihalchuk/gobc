@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7ba1ecc1857b9f7130845080d0c1a90d7b79dd353f9a69c38b55457529842f44",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 120,\n      \"op\": \"receive from ctx.Done()\"\n    }\n  ],\n  \"waits_for\": \"cancellation of the provided context (ctx.Done())\",\n  \"scenario\": \"A user calls RegisterElectionHandlerFromEndpoint with a context that is never cancelled or timed out, causing the background goroutine that waits on <-ctx.Done() to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2519,
+ "completion_tokens": 753,
+ "latency": 7.548,
+ "finish_reason": "stop"
+}

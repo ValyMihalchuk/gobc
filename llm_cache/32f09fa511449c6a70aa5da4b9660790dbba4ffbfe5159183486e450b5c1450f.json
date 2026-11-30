@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "32f09fa511449c6a70aa5da4b9660790dbba4ffbfe5159183486e450b5c1450f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 882,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"wg.Done from the goroutine executing the user-provided fn\",\n  \"scenario\": \"A user passes a function to ForEachMaster/ForEachSlave/ForEachShard that never returns (e.g., blocks on I/O), so the goroutine never calls wg.Done and Wait blocks forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2387,
+ "completion_tokens": 1037,
+ "latency": 10.778,
+ "finish_reason": "stop"
+}

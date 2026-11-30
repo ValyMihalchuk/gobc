@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "af6cfcff58ffa90ad337f9758e954a1edf84ea86f0de566d3fd8985145fc9a29",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 161,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"a receive from l.connc (Accept) that never occurs\",\n  \"scenario\": \"A connection completes handshake and passes the check, the per-connection goroutine tries to send the tls.Conn on l.connc, but the user never calls Accept (or never reads from l.connc) before calling Close, causing the send to block forever, which prevents wg.Done() and blocks Close() indefinitely.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 927,
+ "completion_tokens": 869,
+ "latency": 8.659,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "33bb7290cb77b5f6e89325fe5f9af4faeb4422cb75b4edf655068506a0b6fdb2",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 1486, \"op\": \"<-ctx.Done()\" },\n    { \"line\": 679, \"op\": \"<-ctx.Done()\" },\n    { \"line\": 889, \"op\": \"<-ctx.Done()\" }\n  ],\n  \"waits_for\": \"cancellation of the provided context (ctx.Done())\",\n  \"scenario\": \"A user calls RegisterKVHandlerFromEndpoint (or similar) with a context that is never cancelled, causing the goroutine that waits on <-ctx.Done() to block forever and leak.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3419,
+ "completion_tokens": 847,
+ "latency": 10.33,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ffcf7ff56ff8cad5137a77630b892fa880074e9836d603084fdff104e9a22835",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 71,\n      \"op\": \"receive from rc.clock.After\"\n    }\n  ],\n  \"waits_for\": \"a tick from rc.clock.After (the timer channel never receives)\",\n  \"scenario\": \"If a user supplies a custom rc.clock whose After method returns a channel that never sends and the rc.ctx is never cancelled, the select on line 69\u201171 will block forever, preventing the auto\u2011compaction goroutine from making progress.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1066,
+ "completion_tokens": 712,
+ "latency": 7.11,
+ "finish_reason": "stop"
+}

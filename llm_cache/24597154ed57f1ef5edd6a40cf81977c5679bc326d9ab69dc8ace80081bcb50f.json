@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "24597154ed57f1ef5edd6a40cf81977c5679bc326d9ab69dc8ace80081bcb50f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 137,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"receive from sctx.serversC\",\n  \"scenario\": \"If the caller never reads from the serveCtx.serversC channel, the send at line 137 blocks forever, preventing the function from proceeding to close the channel and finish serving.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2283,
+ "completion_tokens": 746,
+ "latency": 8.132,
+ "finish_reason": "stop"
+}

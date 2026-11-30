@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ae603c224737301ec953c2765bfae1599b195c06ce058bed8fb9d03ae863bf5e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 156,\n      \"op\": \"apply(s) call\"\n    }\n  ],\n  \"waits_for\": \"apply(s) to return\",\n  \"scenario\": \"A user-supplied apply function blocks indefinitely (e.g., deadlock or infinite loop), causing the goroutine to never send on outc and the main goroutine to block forever on the receive.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 574,
+ "completion_tokens": 799,
+ "latency": 8.376,
+ "finish_reason": "stop"
+}

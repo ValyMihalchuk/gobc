@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "915a13f1f688f9e53fb29cbc5d80f359ed4153c5762703923053da231ada7d68",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 882, \"op\": \"wg.Wait\" },\n    { \"line\": 920, \"op\": \"wg.Wait\" }\n  ],\n  \"waits_for\": \"the goroutine executing the user\u2011provided function `fn` to return\",\n  \"scenario\": \"A user calls `ClusterClient.ForEachMaster` or `ForEachSlave` with a function `fn` that never returns (e.g., blocks on I/O or a channel). The spawned goroutine never calls `wg.Done`, so the WaitGroup.Wait blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2537,
+ "completion_tokens": 1091,
+ "latency": 11.018,
+ "finish_reason": "stop"
+}

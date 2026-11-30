@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "42404d4acc20e962e59f0d9de3c5d89cac184571261005e852aab52b8507b6b9",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 336, \"op\": \"send on sws.ctrlStream (buffered channel)\" },\n    { \"line\": 350, \"op\": \"send on sws.ctrlStream (buffered channel)\" }\n  ],\n  \"waits_for\": \"sendLoop to read from sws.ctrlStream (which may be blocked on gRPC Send because the client stopped reading)\",\n  \"scenario\": \"If the client stops reading from the watch gRPC stream, the server's sendLoop can block on stream.Send, causing the ctrlStream buffer to fill; subsequent sends to ctrlStream in recvLoop (e.g., CancelResponse at line 336 or ProgressResponse at line 350) then block forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2846,
+ "completion_tokens": 1532,
+ "latency": 15.534,
+ "finish_reason": "stop"
+}

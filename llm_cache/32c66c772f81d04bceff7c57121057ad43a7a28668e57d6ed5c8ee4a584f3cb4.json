@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "32c66c772f81d04bceff7c57121057ad43a7a28668e57d6ed5c8ee4a584f3cb4",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 109,\n      \"op\": \"send on unbuffered channel s.sendc\"\n    },\n    {\n      \"line\": 64,\n      \"op\": \"send on buffered channel ss.trailerc\"\n    }\n  ],\n  \"waits_for\": \"a corresponding receive on the channel (client RecvMsg for line 109, client Trailer() for line 64) that never occurs\",\n  \"scenario\": \"A user calls SendMsg on the client stream while the server never calls RecvMsg, causing the send on the unbuffered channel to block forever; similarly, if the server calls SetTrailer more than once and the client never reads the trailer, the second send on the buffered trailer channel blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1400,
+ "completion_tokens": 1934,
+ "latency": 21.229,
+ "finish_reason": "stop"
+}

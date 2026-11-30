@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "69bf847aadc8fe4912f53d94e5b20de922309679acc2dddc84385b674aa007f5",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 234, \"op\": \"channel send (wps.watchCh <- ...)\" },\n    { \"line\": 277, \"op\": \"channel send (stream.Send(...))\" },\n    { \"line\": 301, \"op\": \"channel send (wps.watchCh <- resp)\" }\n  ],\n  \"waits_for\": \"the client to read from the gRPC stream (unblocks stream.Send) and to drain the watchCh buffer\",\n  \"scenario\": \"If the client never reads from the Watch stream, sendLoop blocks on stream.Send; after the watchCh buffer (1024) fills, recvLoop blocks on sending to wps.watchCh. Both goroutines remain blocked, preventing stopc from being fully signaled and causing the watch to never clean up.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2392,
+ "completion_tokens": 1852,
+ "latency": 17.885,
+ "finish_reason": "stop"
+}

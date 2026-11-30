@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c11d765cef22a21a0ef3cff92ea5d093cf0f42d29cbf16a78c2046018ebb44dd",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 64,\n      \"op\": \"select\"\n    },\n    {\n      \"line\": 274,\n      \"op\": \"channel send\"\n    },\n    {\n      \"line\": 301,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"line 64: either wp.ctx.Done() or wp.leader.disconnectNotify() to fire; lines 274/301: a receiver on wps.watchCh (the sendLoop) to read the buffered messages\",\n  \"scenario\": \"If leader.stopNotify fires but the client context never cancels and the leader never disconnects, the select at line 64 blocks forever. Separately, if the watch context is cancelled while recvLoop is still trying to send responses and the watchCh buffer is full, the send at line 274 (or line 301) blocks because the sendLoop has exited and no one reads from the channel.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2391,
+ "completion_tokens": 1277,
+ "latency": 12.411,
+ "finish_reason": "stop"
+}

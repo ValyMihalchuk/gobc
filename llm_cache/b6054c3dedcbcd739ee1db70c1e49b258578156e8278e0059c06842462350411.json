@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b6054c3dedcbcd739ee1db70c1e49b258578156e8278e0059c06842462350411",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 42,\n      \"op\": \"rm.Wait\"\n    },\n    {\n      \"line\": 48,\n      \"op\": \"select\"\n    }\n  ],\n  \"waits_for\": \"rm.Wait waits for a token from the rate limiter that never arrives (if the limiter's rate is zero) or the select waits for either c.Ctx().Done() or ss.Done() to be closed, neither of which may ever happen if the client context is never cancelled and the session never expires.\",\n  \"scenario\": \"A user supplies a client whose context is never cancelled and a registerRetryRate of zero (or a session that never ends), causing rm.Wait or the select to block indefinitely.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 572,
+ "completion_tokens": 899,
+ "latency": 9.106,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "cb6fec9e382b358162801eb8705f36682a9663bc78e157fc174e52b3d09e8f50",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 740, \"op\": \"send on ws.recvc\" },\n    { \"line\": 754, \"op\": \"send on ws.recvc\" }\n  ],\n  \"waits_for\": \"a receive on ws.recvc (the watch channel) that never happens, and ws.donec never being closed\",\n  \"scenario\": \"A user calls Watch and obtains a channel but never reads from it; when the server sends a watch response, broadcastResponse (or unicastResponse) tries to forward the response to that channel and blocks forever, preventing the stream goroutine from exiting and causing Close to block on waiting for donec.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2916,
+ "completion_tokens": 1010,
+ "latency": 11.156,
+ "finish_reason": "stop"
+}

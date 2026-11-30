@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c5df02b9b2ca109351ccd186eb82912ca912c13c24efbd63b18db0d40e214c36",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 66, \"op\": \"send on evc channel\" },\n    { \"line\": 138, \"op\": \"receive from donec channel\" }\n  ],\n  \"waits_for\": \"a receiver on the evc channel (event consumer) that never reads, preventing the goroutine from reaching its defer that closes donec\",\n  \"scenario\": \"A user calls Watch, obtains the watcher, never reads events from the watcher's event channel, and later calls Remove; the send on evc blocks forever, so donec is never closed and Remove blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 986,
+ "completion_tokens": 659,
+ "latency": 6.813,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "38a8891fab56ff8e6327495d356722680fbc3108a2528e568bfe0af3e29af958",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 559,\n      \"op\": \"receive from errc channel\"\n    }\n  ],\n  \"waits_for\": \"a send on errc from a goroutine that calls c.Status, which may never return if the endpoint hangs and no DialTimeout is set\",\n  \"scenario\": \"If the client is configured with DialTimeout == 0 and an endpoint that never responds, c.Status can block forever, so the main loop blocks on <-errc and the function never returns.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1615,
+ "completion_tokens": 1492,
+ "latency": 15.054,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f33f8d04c6d076364abb0b838471337f4bd6196a36b4cdb852086eb67af1afa1",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 73,\n      \"op\": \"receive from ctx.Done()\"\n    },\n    {\n      \"line\": 101,\n      \"op\": \"select on ctx.Done() and CloseNotify()\"\n    }\n  ],\n  \"waits_for\": \"cancellation of the provided context (ctx.Done()) or client connection close notification\",\n  \"scenario\": \"If a caller supplies a context that is never cancelled, the goroutine started in RegisterLockHandlerFromEndpoint will block forever on <-ctx.Done(). Likewise, the goroutine started for http.CloseNotifier in RegisterLockHandlerClient will block forever if the request context is never cancelled and the client never closes the connection.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 1557,
+ "completion_tokens": 1089,
+ "latency": 10.725,
+ "finish_reason": "stop"
+}

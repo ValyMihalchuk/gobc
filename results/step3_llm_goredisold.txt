@@ -1,0 +1,11 @@
+goredisold units 14 parsed 14 bug claims 10 by confidence {'high': 9, 'medium': 1, 'low': 0}
+  cluster.go:[882, 920, 964] clusterNodes.GC [high] If the user‑supplied fn passed to ForEachMaster, ForEachSlave, or ForEachShard blocks forever (e.g., waits on a channel that never receives), the corresponding 
+  cluster.go:[882] ClusterClient.ForEachMaster [medium] A user passes a function to ForEachMaster/ForEachSlave/ForEachShard that never returns (e.g., blocks on I/O), so the goroutine never calls wg.Done and Wait bloc
+  cluster.go:[920, 882, 964] ClusterClient.ForEachSlave [high] If the user-supplied fn passed to ForEachSlave, ForEachMaster, or ForEachShard blocks indefinitely, the corresponding WaitGroup.Wait will never be satisfied and
+  cluster.go:[964, 882, 920] ClusterClient.ForEachShard [high] A user passes a function to ForEachShard/ForEachMaster/ForEachSlave that never returns (e.g., blocks on I/O or deadlocks), causing the WaitGroup.Wait to block f
+  cluster.go:[882, 920] ClusterClient._processPipeline [high] A user calls `ClusterClient.ForEachMaster` or `ForEachSlave` with a function `fn` that never returns (e.g., blocks on I/O or a channel). The spawned goroutine n
+  cluster.go:[882] ClusterClient._processTxPipeline [high] A user passes a function to ClusterClient.ForEachMaster that never returns (e.g., blocks on I/O or a channel), causing the spawned goroutine to never call wg.Do
+  internal/pool/pool.go:[327] NewConnPool [high] A user calls ConnPool.Put on a connection that was never obtained via ConnPool.Get (or otherwise without a matching waitTurn), so the queue is empty and freeTur
+  redis.go:[297] baseClient.withConn [high] A user supplies a fn that never returns (e.g., an infinite loop) and the context is cancelled, causing withConn to close the connection and then block forever w
+  ring.go:[544, 677] Ring.ForEachShard [high] A caller supplies a function to ForEachShard that never returns, or a pipeline command processing function that hangs, causing the WaitGroup to never be decreme
+  ring.go:[677] Ring.generalProcessPipeline [high] If a user-supplied command causes c.processShardPipeline to panic, the deferred wg.Done is not executed, so the WaitGroup.Wait at line 677 blocks forever.

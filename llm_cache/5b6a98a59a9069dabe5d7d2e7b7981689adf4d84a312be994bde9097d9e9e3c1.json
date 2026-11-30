@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5b6a98a59a9069dabe5d7d2e7b7981689adf4d84a312be994bde9097d9e9e3c1",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 342,\n      \"op\": \"receive from channel b.donec\"\n    }\n  ],\n  \"waits_for\": \"the run goroutine closing b.donec\",\n  \"scenario\": \"If a user creates a backend instance but never starts the backend.run goroutine (e.g., by not invoking the start method) and then calls backend.Close, Close will block forever waiting on b.donec which will never be closed.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 1944,
+ "completion_tokens": 1558,
+ "latency": 17.778,
+ "finish_reason": "stop"
+}

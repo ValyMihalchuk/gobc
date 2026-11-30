@@ -1,0 +1,302 @@
+# Blind labelling: possible blocking operations in goredisold (source root `subjects/go-redis-old`)
+For each item, decide whether the operation at the given line can block forever (a goroutine leak or deadlock)
+on a feasible execution. Read the surrounding code and whatever else in the repository you need. Labels: `bug`,
+`by-design` (waits only because the caller never cancels/closes/stops something it must, or a remote peer never
+answers), `safe`, `unsure`. Give one line of reason (<= 30 words).
+
+## goredisold-001
+`cluster.go:920` — `wg.Wait()`
+
+```go
+  905  
+  906  	for _, slave := range state.Slaves {
+  907  		wg.Add(1)
+  908  		go func(node *clusterNode) {
+  909  			defer wg.Done()
+  910  			err := fn(ctx, node.Client)
+  911  			if err != nil {
+  912  				select {
+  913  				case errCh <- err:
+  914  				default:
+  915  				}
+  916  			}
+  917  		}(slave)
+  918  	}
+  919  
+  920> 	wg.Wait()
+  921  
+  922  	select {
+  923  	case err := <-errCh:
+  924  		return err
+  925  	default:
+```
+
+## goredisold-002
+`sentinel.go:442` — `c.mu.Lock()`
+
+```go
+  427  type sentinelFailover struct {
+  428  	opt *FailoverOptions
+  429  
+  430  	sentinelAddrs []string
+  431  
+  432  	onFailover func(ctx context.Context, addr string)
+  433  	onUpdate   func(ctx context.Context)
+  434  
+  435  	mu          sync.RWMutex
+  436  	_masterAddr string
+  437  	sentinel    *SentinelClient
+  438  	pubsub      *PubSub
+  439  }
+  440  
+  441  func (c *sentinelFailover) Close() error {
+  442> 	c.mu.Lock()
+  443  	defer c.mu.Unlock()
+  444  	if c.sentinel != nil {
+  445  		return c.closeSentinel()
+  446  	}
+  447  	return nil
+```
+
+## goredisold-003
+`internal/pool/pool.go:327` — `<-p.queue`
+
+```go
+  312  		return ctx.Err()
+  313  	case p.queue <- struct{}{}:
+  314  		if !timer.Stop() {
+  315  			<-timer.C
+  316  		}
+  317  		timers.Put(timer)
+  318  		return nil
+  319  	case <-timer.C:
+  320  		timers.Put(timer)
+  321  		atomic.AddUint32(&p.stats.Timeouts, 1)
+  322  		return ErrPoolTimeout
+  323  	}
+  324  }
+  325  
+  326  func (p *ConnPool) freeTurn() {
+  327> 	<-p.queue
+  328  }
+  329  
+  330  func (p *ConnPool) popIdle() (*Conn, error) {
+  331  	if p.closed() {
+  332  		return nil, ErrClosed
+```
+
+## goredisold-004
+`ring.go:677` — `wg.Wait()`
+
+```go
+  662  			hash = c.shards.Hash(hash)
+  663  		}
+  664  		cmdsMap[hash] = append(cmdsMap[hash], cmd)
+  665  	}
+  666  
+  667  	var wg sync.WaitGroup
+  668  	for hash, cmds := range cmdsMap {
+  669  		wg.Add(1)
+  670  		go func(hash string, cmds []Cmder) {
+  671  			defer wg.Done()
+  672  
+  673  			_ = c.processShardPipeline(ctx, hash, cmds, tx)
+  674  		}(hash, cmds)
+  675  	}
+  676  
+  677> 	wg.Wait()
+  678  	return cmdsFirstErr(cmds)
+  679  }
+  680  
+  681  func (c *Ring) processShardPipeline(
+  682  	ctx context.Context, hash string, cmds []Cmder, tx bool,
+```
+
+## goredisold-005
+`ring.go:544` — `wg.Wait()`
+
+```go
+  529  			continue
+  530  		}
+  531  
+  532  		wg.Add(1)
+  533  		go func(shard *ringShard) {
+  534  			defer wg.Done()
+  535  			err := fn(ctx, shard.Client)
+  536  			if err != nil {
+  537  				select {
+  538  				case errCh <- err:
+  539  				default:
+  540  				}
+  541  			}
+  542  		}(shard)
+  543  	}
+  544> 	wg.Wait()
+  545  
+  546  	select {
+  547  	case err := <-errCh:
+  548  		return err
+  549  	default:
+```
+
+## goredisold-006
+`internal/pool/pool_sticky.go:105` — `p.ch <- cn`
+
+```go
+   90  		case stateClosed:
+   91  			return nil, ErrClosed
+   92  		default:
+   93  			panic("not reached")
+   94  		}
+   95  	}
+   96  	return nil, fmt.Errorf("redis: StickyConnPool.Get: infinite loop")
+   97  }
+   98  
+   99  func (p *StickyConnPool) Put(ctx context.Context, cn *Conn) {
+  100  	defer func() {
+  101  		if recover() != nil {
+  102  			p.freeConn(ctx, cn)
+  103  		}
+  104  	}()
+  105> 	p.ch <- cn
+  106  }
+  107  
+  108  func (p *StickyConnPool) freeConn(ctx context.Context, cn *Conn) {
+  109  	if err := p.badConnError(); err != nil {
+  110  		p.pool.Remove(ctx, cn, err)
+```
+
+## goredisold-007
+`redis.go:297` — `<-errc`
+
+```go
+  282  
+  283  	done := ctx.Done() //nolint:ifshort
+  284  
+  285  	if done == nil {
+  286  		err = fn(ctx, cn)
+  287  		return err
+  288  	}
+  289  
+  290  	errc := make(chan error, 1)
+  291  	go func() { errc <- fn(ctx, cn) }()
+  292  
+  293  	select {
+  294  	case <-done:
+  295  		_ = cn.Close()
+  296  		// Wait for the goroutine to finish and send something.
+  297> 		<-errc
+  298  
+  299  		err = ctx.Err()
+  300  		return err
+  301  	case err = <-errc:
+  302  		return err
+```
+
+## goredisold-008
+`cluster.go:882` — `wg.Wait()`
+
+```go
+  867  
+  868  	for _, master := range state.Masters {
+  869  		wg.Add(1)
+  870  		go func(node *clusterNode) {
+  871  			defer wg.Done()
+  872  			err := fn(ctx, node.Client)
+  873  			if err != nil {
+  874  				select {
+  875  				case errCh <- err:
+  876  				default:
+  877  				}
+  878  			}
+  879  		}(master)
+  880  	}
+  881  
+  882> 	wg.Wait()
+  883  
+  884  	select {
+  885  	case err := <-errCh:
+  886  		return err
+  887  	default:
+```
+
+## goredisold-009
+`pubsub.go:630` — `close(c.allCh)`
+
+```go
+  615  
+  616  // initAllChan must be in sync with initMsgChan.
+  617  func (c *channel) initAllChan() {
+  618  	ctx := context.TODO()
+  619  	c.allCh = make(chan interface{}, c.chanSize)
+  620  
+  621  	go func() {
+  622  		timer := time.NewTimer(time.Minute)
+  623  		timer.Stop()
+  624  
+  625  		var errCount int
+  626  		for {
+  627  			msg, err := c.pubSub.Receive(ctx)
+  628  			if err != nil {
+  629  				if err == pool.ErrClosed {
+  630> 					close(c.allCh)
+  631  					return
+  632  				}
+  633  				if errCount > 0 {
+  634  					time.Sleep(100 * time.Millisecond)
+  635  				}
+```
+
+## goredisold-010
+`cluster.go:964` — `wg.Wait()`
+
+```go
+  949  			case errCh <- err:
+  950  			default:
+  951  			}
+  952  		}
+  953  	}
+  954  
+  955  	for _, node := range state.Masters {
+  956  		wg.Add(1)
+  957  		go worker(node)
+  958  	}
+  959  	for _, node := range state.Slaves {
+  960  		wg.Add(1)
+  961  		go worker(node)
+  962  	}
+  963  
+  964> 	wg.Wait()
+  965  
+  966  	select {
+  967  	case err := <-errCh:
+  968  		return err
+  969  	default:
+```
+
+## goredisold-011
+`internal/pool/pool_sticky.go:123` — `p.ch <- cn`
+
+```go
+  108  func (p *StickyConnPool) freeConn(ctx context.Context, cn *Conn) {
+  109  	if err := p.badConnError(); err != nil {
+  110  		p.pool.Remove(ctx, cn, err)
+  111  	} else {
+  112  		p.pool.Put(ctx, cn)
+  113  	}
+  114  }
+  115  
+  116  func (p *StickyConnPool) Remove(ctx context.Context, cn *Conn, reason error) {
+  117  	defer func() {
+  118  		if recover() != nil {
+  119  			p.pool.Remove(ctx, cn, ErrClosed)
+  120  		}
+  121  	}()
+  122  	p._badConnError.Store(BadConnError{wrapped: reason})
+  123> 	p.ch <- cn
+  124  }
+  125  
+  126  func (p *StickyConnPool) Close() error {
+  127  	if shared := atomic.AddInt32(&p.shared, -1); shared > 0 {
+  128  		return nil
+```

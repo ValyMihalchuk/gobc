@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f741572011da8b4a09fffffc4b73b55bc02ea3c5a553df288a5f5c1a5462aa52",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 67,\n      \"op\": \"send on unbuffered channel pfxWch\"\n    }\n  ],\n  \"waits_for\": \"a receiver reading from the returned WatchChan (pfxWch)\",\n  \"scenario\": \"The caller invokes Watch and discards or never reads from the returned channel, while also not cancelling the context or closing the watcher, causing the goroutine to block forever on the send.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 801,
+ "completion_tokens": 723,
+ "latency": 7.393,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "da908a76a71384e2ec368abec60a22f2b39be13df310c650c37c930ecd41ffba",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 82,\n      \"op\": \"send\"\n    }\n  ],\n  \"waits_for\": \"the watcher\u2019s receive channel to be read (or closed)\",\n  \"scenario\": \"A watcher is added to the broadcast, but its downstream channel is full or the client has stopped reading; when a watch response arrives, bcast holds the broadcast lock and calls r.send, which blocks forever, preventing the goroutine from exiting and causing wb.stop() to wait indefinitely on wb.donec.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1492,
+ "completion_tokens": 800,
+ "latency": 7.554,
+ "finish_reason": "stop"
+}

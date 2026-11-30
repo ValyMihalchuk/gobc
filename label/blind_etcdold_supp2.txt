@@ -1,0 +1,354 @@
+# Blind labelling (supplement 2): possible blocking operations in etcdold (source root `subjects/etcd-old`)
+Same instructions as label/blind_etcdold.txt. Labels: `bug`, `by-design`, `safe`, `unsure`; one-line reason (<= 30 words).
+Note: some lines may not be blocking operations at all; label those `safe` with reason 'not a blocking operation'.
+
+## etcdold-t01
+`etcdctl/ctlv3/command/migrate_command.go:77` — `if migrateTransformer != "" {`
+
+```go
+   62  	}
+   63  
+   64  	mc.Flags().BoolVar(&migrateExcludeTTLKey, "no-ttl", false, "Do not convert TTL keys")
+   65  	mc.Flags().StringVar(&migrateDatadir, "data-dir", "", "Path to the data directory")
+   66  	mc.Flags().StringVar(&migrateWALdir, "wal-dir", "", "Path to the WAL directory")
+   67  	mc.Flags().StringVar(&migrateTransformer, "transformer", "", "Path to the user-provided transformer program")
+   68  	return mc
+   69  }
+   70  
+   71  func migrateCommandFunc(cmd *cobra.Command, args []string) {
+   72  	var (
+   73  		writer io.WriteCloser
+   74  		reader io.ReadCloser
+   75  		errc   chan error
+   76  	)
+   77> 	if migrateTransformer != "" {
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+```
+
+## etcdold-t02
+`etcdctl/ctlv3/command/migrate_command.go:78` — `writer, reader, errc = startTransformer()`
+
+```go
+   63  
+   64  	mc.Flags().BoolVar(&migrateExcludeTTLKey, "no-ttl", false, "Do not convert TTL keys")
+   65  	mc.Flags().StringVar(&migrateDatadir, "data-dir", "", "Path to the data directory")
+   66  	mc.Flags().StringVar(&migrateWALdir, "wal-dir", "", "Path to the WAL directory")
+   67  	mc.Flags().StringVar(&migrateTransformer, "transformer", "", "Path to the user-provided transformer program")
+   68  	return mc
+   69  }
+   70  
+   71  func migrateCommandFunc(cmd *cobra.Command, args []string) {
+   72  	var (
+   73  		writer io.WriteCloser
+   74  		reader io.ReadCloser
+   75  		errc   chan error
+   76  	)
+   77  	if migrateTransformer != "" {
+   78> 		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+```
+
+## etcdold-t03
+`etcdctl/ctlv3/command/migrate_command.go:84` — `st, index := rebuildStoreV2()`
+
+```go
+   69  }
+   70  
+   71  func migrateCommandFunc(cmd *cobra.Command, args []string) {
+   72  	var (
+   73  		writer io.WriteCloser
+   74  		reader io.ReadCloser
+   75  		errc   chan error
+   76  	)
+   77  	if migrateTransformer != "" {
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84> 	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+```
+
+## etcdold-t04
+`etcdctl/ctlv3/command/migrate_command.go:85` — `be := prepareBackend()`
+
+```go
+   70  
+   71  func migrateCommandFunc(cmd *cobra.Command, args []string) {
+   72  	var (
+   73  		writer io.WriteCloser
+   74  		reader io.ReadCloser
+   75  		errc   chan error
+   76  	)
+   77  	if migrateTransformer != "" {
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85> 	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+```
+
+## etcdold-t05
+`etcdctl/ctlv3/command/migrate_command.go:86` — `defer be.Close()`
+
+```go
+   71  func migrateCommandFunc(cmd *cobra.Command, args []string) {
+   72  	var (
+   73  		writer io.WriteCloser
+   74  		reader io.ReadCloser
+   75  		errc   chan error
+   76  	)
+   77  	if migrateTransformer != "" {
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86> 	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+```
+
+## etcdold-t06
+`etcdctl/ctlv3/command/migrate_command.go:88` — `go func() {`
+
+```go
+   73  		writer io.WriteCloser
+   74  		reader io.ReadCloser
+   75  		errc   chan error
+   76  	)
+   77  	if migrateTransformer != "" {
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88> 	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+   92  
+   93  	readKeys(reader, be)
+```
+
+## etcdold-t07
+`etcdctl/ctlv3/command/migrate_command.go:89` — `writeStore(writer, st)`
+
+```go
+   74  		reader io.ReadCloser
+   75  		errc   chan error
+   76  	)
+   77  	if migrateTransformer != "" {
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89> 		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+   92  
+   93  	readKeys(reader, be)
+   94  	mvcc.UpdateConsistentIndex(be, index)
+```
+
+## etcdold-t08
+`etcdctl/ctlv3/command/migrate_command.go:90` — `writer.Close()`
+
+```go
+   75  		errc   chan error
+   76  	)
+   77  	if migrateTransformer != "" {
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90> 		writer.Close()
+   91  	}()
+   92  
+   93  	readKeys(reader, be)
+   94  	mvcc.UpdateConsistentIndex(be, index)
+   95  	err := <-errc
+```
+
+## etcdold-t09
+`etcdctl/ctlv3/command/migrate_command.go:93` — `readKeys(reader, be)`
+
+```go
+   78  		writer, reader, errc = startTransformer()
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+   92  
+   93> 	readKeys(reader, be)
+   94  	mvcc.UpdateConsistentIndex(be, index)
+   95  	err := <-errc
+   96  	if err != nil {
+   97  		fmt.Println("failed to transform keys")
+   98  		ExitWithError(ExitError, err)
+```
+
+## etcdold-t10
+`etcdctl/ctlv3/command/migrate_command.go:94` — `mvcc.UpdateConsistentIndex(be, index)`
+
+```go
+   79  	} else {
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+   92  
+   93  	readKeys(reader, be)
+   94> 	mvcc.UpdateConsistentIndex(be, index)
+   95  	err := <-errc
+   96  	if err != nil {
+   97  		fmt.Println("failed to transform keys")
+   98  		ExitWithError(ExitError, err)
+   99  	}
+```
+
+## etcdold-t11
+`etcdctl/ctlv3/command/migrate_command.go:95` — `err := <-errc`
+
+```go
+   80  		fmt.Println("using default transformer")
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+   92  
+   93  	readKeys(reader, be)
+   94  	mvcc.UpdateConsistentIndex(be, index)
+   95> 	err := <-errc
+   96  	if err != nil {
+   97  		fmt.Println("failed to transform keys")
+   98  		ExitWithError(ExitError, err)
+   99  	}
+  100  
+```
+
+## etcdold-t12
+`etcdctl/ctlv3/command/migrate_command.go:96` — `if err != nil {`
+
+```go
+   81  		writer, reader, errc = defaultTransformer()
+   82  	}
+   83  
+   84  	st, index := rebuildStoreV2()
+   85  	be := prepareBackend()
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+   92  
+   93  	readKeys(reader, be)
+   94  	mvcc.UpdateConsistentIndex(be, index)
+   95  	err := <-errc
+   96> 	if err != nil {
+   97  		fmt.Println("failed to transform keys")
+   98  		ExitWithError(ExitError, err)
+   99  	}
+  100  
+  101  	fmt.Println("finished transforming keys")
+```
+
+## etcdold-t13
+`etcdctl/ctlv3/command/migrate_command.go:101` — `fmt.Println("finished transforming keys")`
+
+```go
+   86  	defer be.Close()
+   87  
+   88  	go func() {
+   89  		writeStore(writer, st)
+   90  		writer.Close()
+   91  	}()
+   92  
+   93  	readKeys(reader, be)
+   94  	mvcc.UpdateConsistentIndex(be, index)
+   95  	err := <-errc
+   96  	if err != nil {
+   97  		fmt.Println("failed to transform keys")
+   98  		ExitWithError(ExitError, err)
+   99  	}
+  100  
+  101> 	fmt.Println("finished transforming keys")
+  102  }
+  103  
+  104  func prepareBackend() backend.Backend {
+  105  	var be backend.Backend
+  106  
+```

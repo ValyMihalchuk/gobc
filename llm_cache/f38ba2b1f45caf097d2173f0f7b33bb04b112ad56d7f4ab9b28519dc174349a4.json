@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f38ba2b1f45caf097d2173f0f7b33bb04b112ad56d7f4ab9b28519dc174349a4",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 544, \"op\": \"WaitGroup.Wait\" },\n    { \"line\": 677, \"op\": \"WaitGroup.Wait\" }\n  ],\n  \"waits_for\": \"the corresponding WaitGroup Done calls that never happen because the user\u2011provided fn (in ForEachShard) or processShardPipeline (in generalProcessPipeline) blocks indefinitely\",\n  \"scenario\": \"A caller supplies a function to ForEachShard that never returns, or a pipeline command processing function that hangs, causing the WaitGroup to never be decremented and the Wait to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1802,
+ "completion_tokens": 832,
+ "latency": 6.868,
+ "finish_reason": "stop"
+}

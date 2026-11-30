@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2790d9e38564e6b719f9fad26b9403bdbcac438fea3dc65584866d15855d3c6b",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 115,\n      \"op\": \"receive from pc.clock.After(retryInterval) channel\"\n    },\n    {\n      \"line\": 143,\n      \"op\": \"pc.c.Compact call (potentially blocking RPC)\"\n    }\n  ],\n  \"waits_for\": \"the timer channel from pc.clock.After to deliver a value, or the Compact RPC to return\",\n  \"scenario\": \"A user supplies a custom clock whose After method returns a channel that never sends, or a client whose Compact method never returns, causing the goroutine to block forever on line 115 or line 143 respectively.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 1212,
+ "completion_tokens": 1021,
+ "latency": 10.076,
+ "finish_reason": "stop"
+}

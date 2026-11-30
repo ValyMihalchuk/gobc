@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bd198f62cc39a4e724a619edfd971dfb3a6fa41c3c9cd22f2b7c4cd9eea8cbb1",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 66, \"op\": \"receive from rc channel\" },\n    { \"line\": 67, \"op\": \"receive from basec channel\" },\n    { \"line\": 51, \"op\": \"receive from rc channel in Run\" }\n  ],\n  \"waits_for\": \"the underlying report's Stats channel never sends a value (or never closes)\",\n  \"scenario\": \"If a user supplies a baseReport or report whose Stats() method returns a channel that never yields a Stats value, the goroutine in weightedReport.Stats (or Run) will block forever waiting on <-basec or <-rc.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 893,
+ "completion_tokens": 1134,
+ "latency": 11.956,
+ "finish_reason": "stop"
+}

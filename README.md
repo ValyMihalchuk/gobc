@@ -54,3 +54,42 @@ Subjects (not vendored): clone into `subjects/`:
 
 LLM answers are cached by prompt hash; without the cache, new calls may differ slightly (temperature 0 over an API is
 not fully deterministic). Everything without an LLM is deterministic.
+
+The graded submission is tag `submission` (commit d964e09, 30 Nov 23:30 SGT).
+
+## Additional results (not included in the report)
+We ran GCatch, gobc and the LLM on two pre-generics snapshots that GCatch can load, **etcd v3.4.16** and
+**go-redis v8.11.4** (both 2021), to extend the head-to-head comparison beyond grpc-go v1.41. All reports of all tools
+were pooled per (file, line) and labelled blind to the reporting tool (`label/blind_*old.txt`, `label/labels_*old*.tsv`,
+key in `label/key_*old*.jsonl`; GCatch locations that appeared after the first pooling are in the `*_supp*` files).
+Raw GCatch output: `results/gcatch_*_old.txt`.
+
+| Project | GCatch | gobc | LLM | gobc ∪ LLM |
+|---|---|---|---|---|
+| go-redis v8.11.4 | 0 / 2 | 0 / 2 | 0 / 7 | 0 / 9 |
+| etcd v3.4.16 | 0 / 46 | 3 / 60 | 3 / 67 | 6 / 116 |
+
+Verified-by-label bug sites / pooled in-scope reports (excluding tests, tools, examples, vendored code).
+Bug labels on these snapshots come from blind code reading and are not
+confirmed by executable tests.
+
+The etcd bug sites: a Compact RPC waiting on a channel that is never closed if the store stops during a restore
+(`etcdserver/v3_server.go:220`, gobc; still present at HEAD, see the report); `Etcd.Close` and the serving goroutine
+blocking if the server stops before it becomes ready (`embed/etcd.go:381`, `embed/serve.go:92`, gobc); and sends in the
+watch paths of the gRPC proxy and the v3 RPC server that block once their consumer loop has exited
+(`proxy/grpcproxy/watch.go:301`, `etcdserver/api/v3rpc/watch.go:336`, `:350`, LLM).
+
+Reproduce: clone the two tags into `subjects/etcd-old`, `subjects/go-redis-old`; run gobc (`-mod=vendor` for etcd), the
+LLM (`bin/units` + `scripts/ct3_llm.py etcdold|goredisold <src>`), GCatch in GOPATH mode as for grpc-go v1.41, then
+`python3 scripts/pool_old.py goredisold etcdold`.
+
+**Why these runs are not included in the main evaluation.** The real-world evaluation primarily focuses on
+contemporary Go code. GCatch cannot analyze our selected HEAD snapshots of grpc-go and etcd because it requires
+Go 1.16 in GOPATH mode and cannot parse generics. We therefore retained grpc-go v1.41.0 as the direct head-to-head
+comparison with GCatch in the main tables. We additionally ran the tools on historical snapshots of etcd and
+go-redis to check whether the results of this comparison were consistent across other projects. The results
+showed the same pattern: on etcd, GCatch reported no label-verified bugs, while gobc and the LLM found six bug
+sites, three each with no overlap; on go-redis, no tool found a label-verified bug. We kept these experiments as
+supplementary results because the main evaluation was intended to focus on contemporary code, while the
+historical snapshots served primarily as additional compatibility checks. The complete results are in the
+table above, and the blind labels are in label/.

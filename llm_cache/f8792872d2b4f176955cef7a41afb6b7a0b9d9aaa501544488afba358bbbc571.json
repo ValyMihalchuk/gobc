@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f8792872d2b4f176955cef7a41afb6b7a0b9d9aaa501544488afba358bbbc571",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 297,\n      \"op\": \"<-errc\"\n    }\n  ],\n  \"waits_for\": \"the function fn to return and send its error on errc\",\n  \"scenario\": \"A user supplies a fn that never returns (e.g., an infinite loop) and the context is cancelled, causing withConn to close the connection and then block forever waiting on <-errc.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 600,
+ "completion_tokens": 615,
+ "latency": 6.215,
+ "finish_reason": "stop"
+}

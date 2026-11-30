@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c494ea4d8630e23ee16a21e2a2b192948dac4e0c075c4344c3dfe733583af8a9",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 327,\n      \"op\": \"receive from p.queue\"\n    }\n  ],\n  \"waits_for\": \"a send on p.queue performed by a prior successful Get (waitTurn)\",\n  \"scenario\": \"A user calls ConnPool.Put on a connection that was never obtained via ConnPool.Get (or otherwise without a matching waitTurn), so the queue is empty and freeTurn blocks forever waiting for a send that never occurs.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2577,
+ "completion_tokens": 1452,
+ "latency": 14.665,
+ "finish_reason": "stop"
+}

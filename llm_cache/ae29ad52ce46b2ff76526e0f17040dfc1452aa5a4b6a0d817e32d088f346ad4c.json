@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ae29ad52ce46b2ff76526e0f17040dfc1452aa5a4b6a0d817e32d088f346ad4c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 221,\n      \"op\": \"send on r.applyc\"\n    }\n  ],\n  \"waits_for\": \"a receiver reading from r.applyc\",\n  \"scenario\": \"If the caller stops the raft node (calls r.stop) while the goroutine is blocked on sending the apply struct to r.applyc and no other goroutine is receiving from r.applyc, the send never completes and the stop routine waits forever for the done signal.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3256,
+ "completion_tokens": 725,
+ "latency": 8.994,
+ "finish_reason": "stop"
+}

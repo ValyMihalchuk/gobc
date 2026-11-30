@@ -1,0 +1,43 @@
+id	label	reason
+etcdold-101	by-design	Waits for baseReport.Stats, which returns only after the caller closes Results(); basec is buffered so the send never blocks.
+etcdold-102	by-design	WaitFinish(n) waits until n jobs finish; blocks only if the caller asks for more jobs than it scheduled or calls it after Stop.
+etcdold-103	safe	Select returns when leaseKeepAlive ends or the stream context is done (client disconnect); errc buffered 1.
+etcdold-104	safe	watcher.send -> post uses select with a 50ms timeout that cancels the stream; never blocks indefinitely.
+etcdold-105	safe	RaftCluster mutex is not reentrant here; no lock-holding method calls RemoveMember, and the critical section is store-only.
+etcdold-106	safe	serversC buffered 2; at most one insecure and one secure send per serveCtx.
+etcdold-107	safe	stopc buffered 3; three goroutines each send once; recvLoop/sendLoop end when the stream context ends.
+etcdold-108	bug	Unguarded send to ctrlStream (buffer 16). If a stalled client floods requests, sendLoop exits on disconnect and recvLoop blocks here forever; create case guards with closec.
+etcdold-109	safe	errc buffered len(eps); each goroutine sends exactly once.
+etcdold-110	safe	baseReport.Results() is drained by baseReport's own Stats/Run goroutine started alongside; it closes after wr.results closes.
+etcdold-111	safe	errc buffered len(eps); each goroutine sends exactly once.
+etcdold-112	safe	String takes the non-reentrant mutex; no caller holds c's lock when calling it.
+etcdold-113	by-design	donec buffered 2 so the send never blocks; <-rc waits until the caller closes Results().
+etcdold-114	by-design	Goroutine waits for the caller-supplied ctx to be cancelled before closing the conn.
+etcdold-115	safe	trailerc buffered 1 and SetTrailer is never called in etcd code; a single call fits the buffer.
+etcdold-116	by-design	Goroutine waits for the caller-supplied ctx to be cancelled before closing the conn.
+etcdold-117	by-design	Ranges over wr.results until the caller closes Results(); this is the API contract.
+etcdold-118	safe	LeaseRevoke goes through processInternalRaftRequestOnce with ReqTimeout and server ctx; bounded.
+etcdold-119	safe	retc buffered 1; sent once (then set to nil); closeSubstream's send uses select default.
+etcdold-120	safe	errchan buffered 1; single send before return.
+etcdold-121	by-design	Waits for backend open; blocks only while another process holds the db flock (logged warning).
+etcdold-122	safe	Select also waits on s.donec, closed by Close; pause is intentional and resumable.
+etcdold-123	safe	errc buffered len(eps); each goroutine sends exactly once.
+etcdold-124	safe	stopc buffered; three goroutines each send once; the third ends on stream/proxy ctx or leader loss.
+etcdold-125	bug	Unguarded send to ctrlStream on cancel; if ctrlStream fills while sendLoop is blocked and then exits on disconnect, recvLoop leaks here.
+etcdold-126	safe	leaseCache.Lock takes lc.mu briefly; LockWriteOps callers do not hold lc.mu.
+etcdold-127	unsure	Unbuffered send to closingc, consumed by run loop or teardown loop counting the closing map; accounting is intricate and I could not confirm it always matches.
+etcdold-128	by-design	respchan buffered 1024; unguarded send blocks only if the caller stops draining it.
+etcdold-129	safe	Close closes donec and listener; listenAndServe (only closeWg member) returns on donec or accept error.
+etcdold-130	by-design	donec buffered 2 so the send never blocks; Run's wait completes only after the caller closes Results().
+etcdold-131	safe	txnOrdering.mu held only within short methods; no nested acquisition.
+etcdold-132	safe	Calls user-supplied apply; any blocking is in user code, which uses the STM with its ctx.
+etcdold-133	safe	Non-reentrant mutex but no lock-holding path calls UpdateAttributes.
+etcdold-134	by-design	Loop waits on client ctx or session expiry; documented to end only when the client's context is cancelled.
+etcdold-135	safe	Select also returns on caller ctx or the leasing KV ctx.
+etcdold-136	safe	RLock in visit; callbacks only append and do not take ti's lock.
+etcdold-137	safe	closeCh buffered 1 and at most one send per call path.
+etcdold-138	safe	Select also returns on ctx.Done or stopc (Close).
+etcdold-139	safe	leaseCache.Lock takes lc.mu briefly; LockWriteOps callers do not hold lc.mu.
+etcdold-140	safe	purgec is non-nil only in tests; the public PurgeFile APIs pass nil.
+etcdold-141	by-design	Waits for serveCtx ctx cancellation (on server close) to close the gateway conn.
+etcdold-142	safe	c buffered maxPendingRevokes; each goroutine receives a token it previously sent.

@@ -1,0 +1,5 @@
+{"id": "etcdold-s01", "file": "pkg/proxy/server.go", "line": 638, "sources": ["gcatch"]}
+{"id": "etcdold-s02", "file": "mvcc/backend/backend.go", "line": 365, "sources": ["gcatch"]}
+{"id": "etcdold-s03", "file": "mvcc/backend/backend.go", "line": 539, "sources": ["gcatch"]}
+{"id": "etcdold-s04", "file": "pkg/report/weighted.go", "line": 48, "sources": ["gcatch"]}
+{"id": "etcdold-s05", "file": "pkg/proxy/server.go", "line": 970, "sources": ["gcatch"]}

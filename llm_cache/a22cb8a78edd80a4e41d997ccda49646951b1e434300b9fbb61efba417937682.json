@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a22cb8a78edd80a4e41d997ccda49646951b1e434300b9fbb61efba417937682",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 306, \"op\": \"receive from pauseAcceptc\" },\n    { \"line\": 329, \"op\": \"send on errc\" },\n    { \"line\": 650, \"op\": \"WaitGroup.Wait\" }\n  ],\n  \"waits_for\": \"pauseAcceptc to be closed (for line 306) and space in errc buffer (for line 329); the WaitGroup waits for the listenAndServe goroutine to finish (line 650)\",\n  \"scenario\": \"A user calls PauseAccept, which replaces pauseAcceptc with an open channel that is never closed, then calls Close without resuming accept; the listenAndServe goroutine blocks forever on line 306, preventing it from calling Done() and releasing the WaitGroup, so Close blocks on line 650. Additionally, if the user never reads from the Error() channel, any error sent on line 329 will block the goroutine.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2657,
+ "completion_tokens": 1114,
+ "latency": 10.765,
+ "finish_reason": "stop"
+}

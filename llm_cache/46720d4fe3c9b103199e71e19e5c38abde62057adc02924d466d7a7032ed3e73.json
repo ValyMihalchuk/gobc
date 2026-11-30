@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "46720d4fe3c9b103199e71e19e5c38abde62057adc02924d466d7a7032ed3e73",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 105,\n      \"op\": \"call to r.processResults (potentially blocks on receiving from results channel)\"\n    }\n  ],\n  \"waits_for\": \"closure of the results channel to terminate processResults\",\n  \"scenario\": \"A user obtains the results channel via r.Results(), never sends any Result and cannot close the channel (chan<-), causing processResults to block forever and preventing the Run goroutine from completing.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 745,
+ "completion_tokens": 860,
+ "latency": 8.187,
+ "finish_reason": "stop"
+}

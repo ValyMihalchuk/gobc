@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "14047c84139371f7cf158ea491dcb2c010bc5246183caf98e93333f6e9c970d6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 564,\n      \"op\": \"select waiting on rtchan and hctx.Done\"\n    },\n    {\n      \"line\": 602,\n      \"op\": \"select waiting on ctx.Done and done\"\n    }\n  ],\n  \"waits_for\": \"a response from the underlying transport (RoundTrip) or a context cancellation/timeout that never occurs\",\n  \"scenario\": \"If the HTTP request hangs (e.g., server never responds) and the client is configured without a header timeout (headerTimeout == 0) and not a wait request, the select at line 564 blocks forever; similarly, if reading the response body never completes and the caller's context is never cancelled, the select at line 602 blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2742,
+ "completion_tokens": 766,
+ "latency": 8.094,
+ "finish_reason": "stop"
+}

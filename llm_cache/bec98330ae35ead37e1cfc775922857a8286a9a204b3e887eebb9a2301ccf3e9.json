@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bec98330ae35ead37e1cfc775922857a8286a9a204b3e887eebb9a2301ccf3e9",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 137, \"op\": \"channel send\" },\n    { \"line\": 189, \"op\": \"channel send\" }\n  ],\n  \"waits_for\": \"a receiver on sctx.serversC (the servers channel) that never arrives\",\n  \"scenario\": \"If the serveCtx is created with an unbuffered serversC channel and the caller does not read from it, the first send at line 137 (or the second at line 189) blocks forever, preventing serve from completing.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2283,
+ "completion_tokens": 798,
+ "latency": 9.019,
+ "finish_reason": "stop"
+}

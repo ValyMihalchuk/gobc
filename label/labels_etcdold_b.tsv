@@ -1,0 +1,51 @@
+id	label	reason
+etcdold-051	by-design	Gateway conn-closer goroutine waits for the caller's ctx; leaks only if the caller never cancels the registration ctx.
+etcdold-052	safe	errc is buffered len(eps), and each endpoint goroutine sends exactly once.
+etcdold-053	safe	CLI signal handler goroutine for the whole process; it exits the process on SIGINT, and process exit ends it otherwise.
+etcdold-054	safe	Both select branches receive from done (the ctx branch closes the body and then reads <-done), so the sender always completes.
+etcdold-055	safe	Send to a freshly created eventChan with buffer 100; only one event is sent before return.
+etcdold-056	safe	Order tx then revMu is the reverse of updateCompactRev, but server writes and compaction are serialized on the apply loop; no feasible concurrent interleaving.
+etcdold-057	safe	Waits for read txns on the old bolt tx; every concurrent read txn ends and calls txWg.Done via End/RUnlock.
+etcdold-058	safe	Short critical section; no nested locking or blocking under txn.mu.
+etcdold-059	safe	opc has buffer 1; the cobra command runs once, so there is at most one send.
+etcdold-060	safe	wg.Done is not a blocking operation.
+etcdold-061	safe	The raft goroutine always sends on notifyc (cap 1) after handing over the apply, and storage failures are fatal.
+etcdold-062	safe	Select also waits on ctx.Done (timeout ctx), and the goroutine closes ch after GracefulStop.
+etcdold-063	safe	The raft routine sends on notifyc after persisting the snapshot (Fatal on error); the first send is unconditional.
+etcdold-064	safe	The preceding select ensures ctx is done (either ctx.Done or cancel() was called), so the receive returns immediately.
+etcdold-065	safe	serversC has buffer 2, and serve sends at most twice (insecure and secure).
+etcdold-066	safe	Plain cluster mutex with a short critical section; no re-entrant locking found.
+etcdold-067	safe	Process-lifetime CLI signal handler; it cancels the observe ctx and ends with the process.
+etcdold-068	safe	The node run loop replies synchronously with c <- getStatus(r) after receiving c from n.status.
+etcdold-069	by-design	Gateway conn-closer goroutine waits for the caller's ctx; leaks only if the caller never cancels it.
+etcdold-070	safe	ctx is cancelled by the deferred cancel() when the handler returns, so done closes.
+etcdold-071	by-design	Blocks on the gRPC stream Recv until the remote sends or the lessor stopCtx is cancelled by Close.
+etcdold-072	by-design	stream.Send blocks only under client flow control; it unblocks when the stream ctx ends after Watch returns.
+etcdold-073	safe	Short read lock on the tree index; the callback does no locking.
+etcdold-074	bug	If Close runs before the server is ready (no quorum), or serve returns an error early, serversC is never closed, and Close blocks forever in range before Server.Stop.
+etcdold-075	safe	pm.result is created with buffer 1, and one send is made before close.
+etcdold-076	safe	opc has buffer 1; at most one command runs per parse, so there is one send.
+etcdold-077	safe	Cluster mutex; the onSet callback (UpdateCapability) does not take the cluster lock.
+etcdold-078	safe	Short read lock on treeIndex with no nested blocking.
+etcdold-079	safe	Cluster mutex with a short critical section; no re-entrant callers.
+etcdold-080	safe	Process-lifetime CLI signal handler that calls os.Exit.
+etcdold-081	safe	Select also waits on stream ctx.Done, which is cancelled when the stream ends.
+etcdold-082	safe	The handler's deferred cancel() closes done when the handler returns.
+etcdold-083	safe	Timer channel fires after retryInterval; the select also waits on ctx.Done.
+etcdold-084	safe	Select also waits on ws.donec, which closes when the substream goroutine exits.
+etcdold-085	safe	LeaseRevoke is bounded by server ctx s.ctx, which is cancelled on stop; the semaphore is released afterwards.
+etcdold-086	by-design	Waits for report.Stats(), which completes only after the caller closes the Results channel.
+etcdold-087	safe	Select also waits on listener ctx.Done, which is cancelled when the listener closes.
+etcdold-088	safe	Each goroutine sends exactly once into errc (buffer len(eps)); at most len(eps) receives.
+etcdold-089	safe	The preceding select guarantees ctx is done or cancel() was called, so the receive returns immediately.
+etcdold-090	safe	Two broadcast locks are nested only inside coalesce, which runs under wbs.mu on one goroutine; bcast takes a single wb lock.
+etcdold-091	safe	opc has buffer 1, and there is a single send per parse.
+etcdold-092	bug	Slow client fills watchCh (1024), post times out and cancels, sendLoop exits; a later cancel request blocks delete forever on watchCh while holding wps.mu; close also hangs.
+etcdold-093	safe	Not a blocking op; LeaseRevoke is bounded by server ctx.
+etcdold-094	safe	The reader goroutine exits when the pty read fails after the process exits and fpty is closed.
+etcdold-095	by-design	Waits for baseReport.Run(), which finishes only after the caller closes the results channel; donec has buffer 2.
+etcdold-096	safe	leases.Lock only takes lc.mu briefly and creates a channel; it does not block.
+etcdold-097	safe	Send into a freshly created closeCh with buffer 1.
+etcdold-098	safe	The write lock is held only briefly around close(s.stopping) in the stop path.
+etcdold-099	safe	The rate limiter waits at most about 1s and returns an error when the client ctx is cancelled.
+etcdold-100	safe	ch has buffer 1 and there is a single send.

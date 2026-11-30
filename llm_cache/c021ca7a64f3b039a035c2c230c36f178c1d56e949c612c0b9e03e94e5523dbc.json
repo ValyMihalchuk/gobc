@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c021ca7a64f3b039a035c2c230c36f178c1d56e949c612c0b9e03e94e5523dbc",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 515,\n      \"op\": \"receive from w.closingc\"\n    }\n  ],\n  \"waits_for\": \"a send on w.closingc for each watcherStream that was added to the 'closing' map (e.g., those closed due to a server\u2011sent Cancel response)\",\n  \"scenario\": \"The server sends a WatchResponse with Canceled, causing the code at lines 598\u2011604 to close ws.recvc and add ws to the 'closing' map without sending on w.closingc. Later the stream exits (e.g., context cancellation), the defer runs and blocks at line 515 waiting for a w.closingc send that never occurs.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3100,
+ "completion_tokens": 1192,
+ "latency": 13.335,
+ "finish_reason": "stop"
+}

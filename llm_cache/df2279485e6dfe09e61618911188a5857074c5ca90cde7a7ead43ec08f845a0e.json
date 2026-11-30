@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "df2279485e6dfe09e61618911188a5857074c5ca90cde7a7ead43ec08f845a0e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 87,\n      \"op\": \"send on purgec channel\"\n    }\n  ],\n  \"waits_for\": \"a receive from the purgec channel that never occurs\",\n  \"scenario\": \"A user calls purgeFile (directly or via a wrapper) with a non\u2011nil, unbuffered purgec channel and never reads from it; the goroutine blocks forever on the send at line 87.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1125,
+ "completion_tokens": 635,
+ "latency": 6.541,
+ "finish_reason": "stop"
+}

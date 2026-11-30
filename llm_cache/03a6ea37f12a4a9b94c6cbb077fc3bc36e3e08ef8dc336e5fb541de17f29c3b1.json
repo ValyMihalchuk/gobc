@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "03a6ea37f12a4a9b94c6cbb077fc3bc36e3e08ef8dc336e5fb541de17f29c3b1",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 452,\n      \"op\": \"receive from sessionc channel\"\n    }\n  ],\n  \"waits_for\": \"sessionc to be closed (i.e., a successful NewSession establishing a session)\",\n  \"scenario\": \"If concurrency.NewSession keeps returning an error (e.g., network failure), monitorSession never closes sessionc, so a caller invoking the waitSession function returned by NewKV blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2545,
+ "completion_tokens": 898,
+ "latency": 8.946,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c437fc046a169b766a91172a6973e4d22a04530336820f7092954f89de23f84a",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 443,\n      \"op\": \"<-ch>\"\n    },\n    {\n      \"line\": 450,\n      \"op\": \"<-ch>\"\n    },\n    {\n      \"line\": 804,\n      \"op\": \"e.errc <- err\"\n    }\n  ],\n  \"waits_for\": \"GracefulStop to close the channel (line 443/450) or space in the buffered errc channel (line 804)\",\n  \"scenario\": \"If stopServers is called with a context that never expires and ss.grpc.GracefulStop() blocks (e.g., due to hanging transports), the select at line 441 will wait forever on <-ch. After a context timeout, shutdownNow is called but the goroutine may still be blocked, causing the second <-ch at line 450 to block. Additionally, if many errors are reported to errHandler and the buffered errc channel becomes full while e.stopc is not closed, the send at line 804 will block indefinitely.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2829,
+ "completion_tokens": 802,
+ "latency": 9.287,
+ "finish_reason": "stop"
+}

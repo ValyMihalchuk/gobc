@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2edb9c3ed3303df6bbcda1b01875aba4c4e35e7456734a45b9ffb6d4f3c25589",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 124,\n      \"op\": \"send on unbuffered channel n.stopc\"\n    }\n  ],\n  \"waits_for\": \"receive from n.stopc in the node's main goroutine (case <-n.stopc)\",\n  \"scenario\": \"A user calls n.pause() (sending true on n.pausec). The node's main loop enters the pause case and loops, only selecting on n.iface.recv() and n.pausec, thus ignoring n.stopc. If the user then calls n.stop(), the send on n.stopc blocks forever because the goroutine never receives it.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1121,
+ "completion_tokens": 1125,
+ "latency": 8.161,
+ "finish_reason": "stop"
+}

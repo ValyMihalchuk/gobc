@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "de2b3d658ff4ad169e21becacef295024d03d4cbb44ea3847913110e9f6e8d38",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 740,\n      \"op\": \"send on ws.recvc\"\n    }\n  ],\n  \"waits_for\": \"a receive on ws.recvc from the corresponding watcher substream goroutine\",\n  \"scenario\": \"A watch substream is registered in w.substreams but its serveSubstream goroutine is not running or has exited (e.g., due to prior cancellation). When a WatchResponse arrives, broadcastResponse attempts to send it on ws.recvc, which blocks forever because no goroutine is receiving from that channel.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2939,
+ "completion_tokens": 1121,
+ "latency": 12.669,
+ "finish_reason": "stop"
+}

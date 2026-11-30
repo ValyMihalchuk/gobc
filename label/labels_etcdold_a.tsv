@@ -1,0 +1,51 @@
+id	label	reason
+etcdold-001	safe	Every ws in closing had recvc closed (or is a canceled resuming stream); its serveSubstream/waitCancel goroutine sends exactly once on closingc.
+etcdold-002	unsure	Unselected send on 1024-buffered watchCh; blocks only if sendLoop exited and >1024 permission-denied creates queued; contrived misbehaving-client scenario.
+etcdold-003	safe	run() goroutine closes donec after observing stopc closed just before; always terminates.
+etcdold-004	safe	errchan has buffer 1 and the goroutine sends at most once before returning.
+etcdold-005	safe	restore() closes rkvc after streaming all chunks, ending the range loop.
+etcdold-006	safe	Select also waits on ws.donec, closed when serveSubstream exits.
+etcdold-007	safe	Per-item Lock/Unlock pair inside Ascend; panic path only crashes; no re-entrant locking.
+etcdold-008	safe	Select includes r.stopped, closed on raft node stop.
+etcdold-009	safe	errc has buffer 16; first send in NewServer cannot block.
+etcdold-010	safe	RaftCluster mutex; AddMember body calls no locked cluster method; deferred unlock.
+etcdold-011	safe	Remove cancels ctx; client watch channel closes, goroutine exits and closes donec.
+etcdold-012	safe	Raft goroutine always sends on buffered notifyc after persisting snapshot (or fatals) once apply was handed off.
+etcdold-013	by-design	etcdctl signal-waiter goroutine lives until SIGINT or process exit, intentionally.
+etcdold-014	bug	physc never closed if store stopc closes (snapshot restore/stop) while compaction job pending: compactBarrier returns without close; Compact RPC hangs.
+etcdold-015	safe	backend.Close closes stopc and waits for run goroutine, which always exits.
+etcdold-016	safe	RaftCluster mutex, short critical section, deferred unlock, no nested locking.
+etcdold-017	safe	RaftCluster mutex, deferred unlock, no nested cluster locking.
+etcdold-018	by-design	Waits for report Stats, which completes only after the caller closes the Results channel.
+etcdold-019	by-design	Waits for RoundTrip or context; without header timeout only a never-answering peer and uncancelled ctx block.
+etcdold-020	safe	completeCh (buffer 1) is sent in deferred function on every return path.
+etcdold-021	safe	Select with e.stopc; errc sized for serving goroutines; unblocks on Close.
+etcdold-022	safe	shutdownNow (grpc Stop) interrupts GracefulStop, which then returns and closes ch.
+etcdold-023	by-design	Gateway goroutine waits for caller-supplied ctx to be cancelled before closing conn.
+etcdold-024	by-design	donec buffer 2 holds both sends; <-basec waits for base report, which ends only when caller closes Results.
+etcdold-025	safe	sendLoop also selects on wps.ctx.Done; watchCh closed by close().
+etcdold-026	safe	rtchan has buffer 1 and receives exactly one send.
+etcdold-027	safe	errc has buffer 2 with at most two senders (recv and send loops).
+etcdold-028	safe	ctx derived from request with deferred cancel; done always fires.
+etcdold-029	by-design	Select on ctx.Done; blocks only if caller neither reads EventChan nor calls Remove.
+etcdold-030	safe	Generic goAttach wrapper; attached functions observe s.stopping/stop channels.
+etcdold-031	by-design	Signal-waiter goroutine in etcdctl lock command; lives until signal or process exit.
+etcdold-032	by-design	Process-wide interrupt handler goroutine waits for SIGINT/SIGTERM for process lifetime.
+etcdold-033	safe	donec has buffer 1, single send.
+etcdold-034	by-design	Blocks until next watch event; channel closes when watcher ctx is cancelled via Close.
+etcdold-035	safe	On ctx done, body closed so ReadAll returns and sends on done; otherwise done received.
+etcdold-036	by-design	cond waits for output line; read goroutine signals on each line and on EOF/error.
+etcdold-037	safe	errc has buffer 2 with at most two senders.
+etcdold-038	safe	Select with s.donec, closed on proxy Close.
+etcdold-039	by-design	processResults ranges over results until the caller closes the Results channel.
+etcdold-040	safe	RaftCluster mutex; onSet callback (UpdateCapability) takes only a separate mutex.
+etcdold-041	safe	outc buffer 1 and created notification is its first send; slot is empty.
+etcdold-042	safe	Channel buffer 1; id deleted from map so Trigger sends at most once.
+etcdold-043	safe	RaftCluster mutex, deferred unlock, no nested locking.
+etcdold-044	safe	wg.Add in StartAt matched by Done in StopAt for every started server.
+etcdold-045	safe	wp.ctx and leader ctx both derive from client ctx; leader stop implies ctx done.
+etcdold-046	by-design	Signal-waiter goroutine in etcdctl elect command; lives until signal or process exit.
+etcdold-047	safe	Select with ctx.Done (Stop cancels) and periodic timer.
+etcdold-048	safe	Short per-method critical section with deferred unlock; Commit does not take mu.
+etcdold-049	safe	Non-physical compaction RPC with pc.ctx, cancelled by Stop.
+etcdold-050	bug	If server stops before publish succeeds (no quorum, then Close), readych never closes; serve blocks forever and Etcd.Close hangs ranging serversC.

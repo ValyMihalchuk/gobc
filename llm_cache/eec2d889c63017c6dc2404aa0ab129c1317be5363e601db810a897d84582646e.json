@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "eec2d889c63017c6dc2404aa0ab129c1317be5363e601db810a897d84582646e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2642,\n      \"op\": \"RLock\"\n    }\n  ],\n  \"waits_for\": \"wgMu.Unlock (released after server stop releases the write lock)\",\n  \"scenario\": \"A user calls EtcdServer.Stop (or similar) which acquires wgMu.Lock and then waits on the server's WaitGroup; concurrently, another goroutine calls goAttach, which tries to RLock wgMu and blocks forever because the lock is never released while the WaitGroup is waiting.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3356,
+ "completion_tokens": 1410,
+ "latency": 16.59,
+ "finish_reason": "stop"
+}

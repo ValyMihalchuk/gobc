@@ -1,0 +1,12 @@
+id	label	reason
+goredisold-001	safe	Waits for per-node fn calls; Redis commands are bounded by network read/write timeouts; errCh sends are non-blocking.
+goredisold-002	safe	mu not held by any caller of Close; other holders (MasterAddr, trySwitchMaster) do bounded network calls only.
+goredisold-003	safe	freeTurn is only called after a successful getTurn/waitTurn, so queue has a token to receive.
+goredisold-004	safe	Waits for shard pipelines, which are bounded by network timeouts; no channel interaction.
+goredisold-005	safe	Waits for per-shard fn; bounded by network timeouts; errCh send non-blocking.
+goredisold-006	safe	ch buffered 1 holding the single sticky conn; Put follows Get, so the slot is free; closed-channel panic recovered.
+goredisold-007	safe	The conn is closed first, so fn's network I/O fails and sends to errc (buffered 1).
+goredisold-008	safe	Waits for per-master fn; bounded by network timeouts; errCh send non-blocking.
+goredisold-009	safe	close() does not block.
+goredisold-010	safe	Waits for per-node workers; bounded by network timeouts; errCh send non-blocking.
+goredisold-011	safe	ch buffered 1; Remove follows Get of the single conn, so the slot is free; closed-channel panic recovered.

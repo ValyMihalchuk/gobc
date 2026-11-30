@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8f4315d021356e347d26fb6e6ed2314df6010f9ffefab696464c3f96497df007",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 69,\n      \"op\": \"receive from <-lp.ctx.Done()\"\n    }\n  ],\n  \"waits_for\": \"lp.cancel() to be called, which only happens on lp.leader.disconnectNotify()\",\n  \"scenario\": \"When leader.stopNotify fires (e.g., leader election change) but the client connection remains open, the goroutine started in NewLeaseProxy selects the disconnectNotify case, does not call cancel, and then blocks forever waiting on <-lp.ctx.Done().\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2810,
+ "completion_tokens": 3096,
+ "latency": 30.69,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,14 @@
+id	label	reason
+etcdold-t01	safe	not a blocking operation
+etcdold-t02	safe	startTransformer only creates pipes, starts the process and spawns a Wait goroutine with a buffered errc; nothing blocks here.
+etcdold-t03	safe	rebuildStoreV2 reads snapshot and WAL in read-only mode (no file locks); no channel or lock waits.
+etcdold-t04	by-design	prepareBackend waits on bch until bolt opens; blocks only while an external etcd process holds the db file lock (message printed).
+etcdold-t05	safe	backend Close stops its own run goroutine and waits on donec, which that goroutine always closes.
+etcdold-t06	safe	writer goroutine ends once writeStore finishes; default transformer drains or closes sr; CLI process exits afterwards anyway.
+etcdold-t07	by-design	Pipe writes block only if a user-provided transformer stops reading stdin without exiting; default transformer reads to EOF or closes sr (writes then fail).
+etcdold-t08	safe	Closing a pipe writer or process stdin is non-blocking.
+etcdold-t09	by-design	readKeys reads until EOF; default transformer closes dw on all paths; an external transformer must close stdout or exit.
+etcdold-t10	safe	Takes batchTx lock briefly; backend commit goroutine releases it; no cyclic wait.
+etcdold-t11	by-design	errc buffered and sent on every default-transformer path; for an external transformer, cmd.Wait returns only when the external process exits (or malformed output stalls it).
+etcdold-t12	safe	not a blocking operation
+etcdold-t13	safe	not a blocking operation

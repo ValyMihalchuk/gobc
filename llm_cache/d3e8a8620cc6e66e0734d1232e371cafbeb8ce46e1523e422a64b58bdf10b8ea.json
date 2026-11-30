@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d3e8a8620cc6e66e0734d1232e371cafbeb8ce46e1523e422a64b58bdf10b8ea",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 920, \"op\": \"WaitGroup.Wait\" },\n    { \"line\": 882, \"op\": \"WaitGroup.Wait\" },\n    { \"line\": 964, \"op\": \"WaitGroup.Wait\" }\n  ],\n  \"waits_for\": \"wg.Done (i.e., the user-provided fn returning)\",\n  \"scenario\": \"If the user-supplied fn passed to ForEachSlave, ForEachMaster, or ForEachShard blocks indefinitely, the corresponding WaitGroup.Wait will never be satisfied and block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2387,
+ "completion_tokens": 741,
+ "latency": 7.684,
+ "finish_reason": "stop"
+}

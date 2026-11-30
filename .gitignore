@@ -10,3 +10,6 @@ kernels_mod_oracle/
 kernels_ren/
 kernels_strip/
 subjects/
+gp_etcd/
+gp_goredis/
+results/llm_old_done.txt
