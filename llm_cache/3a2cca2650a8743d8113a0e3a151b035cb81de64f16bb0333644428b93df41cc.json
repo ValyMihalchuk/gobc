@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3a2cca2650a8743d8113a0e3a151b035cb81de64f16bb0333644428b93df41cc",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 14, \"op\": \"errCh <- err\" },\n    { \"line\": 16, \"op\": \"ch <- true\" }\n  ],\n  \"waits_for\": \"time.After timeout case causing the select to exit before the goroutine can receive, leaving no receiver for the channel send\",\n  \"reason\": \"If fn runs longer than the timeout, the select takes the timeout case and the goroutine's send on ch or errCh blocks forever.\"\n}",
+ "prompt_tokens": 545,
+ "completion_tokens": 472,
+ "latency": 6.635,
+ "finish_reason": "stop"
+}

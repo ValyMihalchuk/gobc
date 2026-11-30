@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2d0bb558fd74c53cc89142e74d83d1472d0554be4979444bf298feaed827db05",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 20, \"op\": \"p.activateWait.Wait()\" },\n    { \"line\": 50, \"op\": \"<-done\" }\n  ],\n  \"waits_for\": \"p.activated being set to true and a Cond.Signal/Broadcast, which never occurs\",\n  \"reason\": \"waitActive blocks on Cond.Wait because the plugin is never activated or signaled\"\n}",
+ "prompt_tokens": 736,
+ "completion_tokens": 505,
+ "latency": 5.852,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "245f12bd11c0136cbba7945827c4fa1e3ebf0f49462362e21dfe692db02acdbc",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 61,\n      \"op\": \"send on tm.addSimpleTokenCh\"\n    },\n    {\n      \"line\": 87,\n      \"op\": \"t.simpleTokensMu.Lock()\"\n    },\n    {\n      \"line\": 131,\n      \"op\": \"wg.Wait()\"\n    }\n  ],\n  \"waits_for\": \"The send at line 61 waits for the keeper goroutine to receive from addSimpleTokenCh, but that goroutine is blocked trying to lock simpleTokensMu at line 87, which is held by the sender; thus both block forever, causing wg.Wait to never return.\",\n  \"reason\": \"A deadlock arises between the channel send and mutex lock in the ticker handler.\"\n}",
+ "prompt_tokens": 1410,
+ "completion_tokens": 967,
+ "latency": 15.757,
+ "finish_reason": "stop"
+}

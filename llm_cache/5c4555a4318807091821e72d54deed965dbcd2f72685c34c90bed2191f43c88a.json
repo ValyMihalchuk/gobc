@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5c4555a4318807091821e72d54deed965dbcd2f72685c34c90bed2191f43c88a",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 319, \"op\": \"function call (reAuthFn)\" },\n    { \"line\": 304, \"op\": \"function call (reAuthFn)\" },\n    { \"line\": 312, \"op\": \"function call (reAuthFn)\" }\n  ],\n  \"waits_for\": \"the user-provided reAuthFn to return\",\n  \"scenario\": \"If the caller supplies a reAuthFn that blocks (e.g., waits on a channel that never receives), the goroutine started in OnPut will block forever at the reAuthFn call, never reaching the deferred cleanup that releases the worker slot and removes the scheduledReAuth entry.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2928,
+ "completion_tokens": 953,
+ "latency": 10.134,
+ "finish_reason": "stop"
+}

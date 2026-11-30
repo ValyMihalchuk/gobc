@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0bbe43e53a3f016406443c971d02111d4cdd67d34e3b09fe7b413384c4714a71",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations have matching receivers/senders and the select logic ensures progress; no goroutine can block forever.\"\n}",
+ "prompt_tokens": 1200,
+ "completion_tokens": 1808,
+ "latency": 22.799,
+ "finish_reason": "stop"
+}

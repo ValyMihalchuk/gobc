@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0659331c44ee26e6ba934a4d6b87665994b66614873c67924634f08aa8bc1f06",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel receives are guarded by selects with default cases, mutexes are always unlocked, and the only channel close occurs while holding the mutex, so no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 1132,
+ "completion_tokens": 1162,
+ "latency": 14.677,
+ "finish_reason": "stop"
+}

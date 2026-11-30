@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "00217e966549d40b546bb73719c8f5b3d964aa227e526e5797b9adafdc100085",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 40, \"op\": \"v5.a5.Lock()\" },\n    { \"line\": 72, \"op\": \"v11.a7.a1.Lock()\" }\n  ],\n  \"waits_for\": \"line 40 waits for the mutex locked at line 47; line 72 waits for the mutex locked at line 19\",\n  \"reason\": \"Inconsistent lock ordering (T1.a1 \u2192 T2.a5 in one goroutine, T2.a5 \u2192 T1.a1 in another) can cause a deadlock.\"\n}",
+ "prompt_tokens": 1183,
+ "completion_tokens": 981,
+ "latency": 10.886,
+ "finish_reason": "stop"
+}

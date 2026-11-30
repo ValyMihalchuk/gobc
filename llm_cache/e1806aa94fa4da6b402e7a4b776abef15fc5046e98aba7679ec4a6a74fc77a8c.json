@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e1806aa94fa4da6b402e7a4b776abef15fc5046e98aba7679ec4a6a74fc77a8c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 17,\n      \"op\": \"<-v4.Done()\"\n    }\n  ],\n  \"waits_for\": \"v4.Done() is never closed because the cancel function v5.a1() is only called after Done is closed\",\n  \"reason\": \"m2 waits on the context's Done channel, but the cancel that would close it is invoked only after Done is closed, creating a deadlock\"\n}",
+ "prompt_tokens": 503,
+ "completion_tokens": 522,
+ "latency": 6.659,
+ "finish_reason": "stop"
+}

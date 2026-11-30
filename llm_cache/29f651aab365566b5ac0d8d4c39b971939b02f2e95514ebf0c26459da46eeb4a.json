@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "29f651aab365566b5ac0d8d4c39b971939b02f2e95514ebf0c26459da46eeb4a",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 70,\n      \"op\": \"send on unbuffered channel a4\"\n    }\n  ],\n  \"waits_for\": \"receive from channel a4 in M2, but M2 may have already returned after processing the first value\",\n  \"reason\": \"A second call to M3 spawns a goroutine that sends on a4 after M2 has exited, leaving no receiver and causing the send to block forever\"\n}",
+ "prompt_tokens": 1277,
+ "completion_tokens": 1249,
+ "latency": 16.818,
+ "finish_reason": "stop"
+}

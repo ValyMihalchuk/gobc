@@ -1,0 +1,1 @@
+{"op":"main.go:16:12:lock","file":"main.go","line":16,"func":"(*gobench/goker/blocking/grpc/795_fixed.Server).GracefulStop","kind":"lock","prim":"mutex","keys":["field:main.Server.mu"],"pattern":"missing-unlock","verdict":"bug","reason":"a path returns without releasing the lock","evidence":["returns at main.go:17:3"]}

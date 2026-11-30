@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "593d7dca790ca1e56378014db07dd25db2ee59893775a0a6daa23ab3ffdaea83",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1458,\n      \"op\": \"channel send (t.controlBuf.put)\"\n    },\n    {\n      \"line\": 899,\n      \"op\": \"channel send (t.controlBuf.put)\"\n    }\n  ],\n  \"waits_for\": \"a consumer reading from t.controlBuf (the loopy writer) which may never run if the transport is drained or closed without processing the buffer\",\n  \"scenario\": \"A user triggers a graceful shutdown (headsUp true) causing outgoingGoAwayHandler to spawn a goroutine that later attempts to put a GoAway into the control buffer, or a ping is received after the transport is in a state where the writer goroutine has exited; if the control buffer is full and no goroutine drains it, the send blocks forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3095,
+ "completion_tokens": 1343,
+ "latency": 17.052,
+ "finish_reason": "stop"
+}

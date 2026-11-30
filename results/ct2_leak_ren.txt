@@ -1,0 +1,154 @@
+blocking/cockroach/10214                 leak  0/10 crash 0 lines []
+blocking/cockroach/1055                  leak  7/10 crash 0 lines [37, 45, 77, 85, 88, 93]
+blocking/cockroach/10790                 leak  3/10 crash 0 lines [49]
+blocking/cockroach/10790_fixed           leak  0/10 crash 0 lines []
+blocking/cockroach/13197                 leak 10/10 crash 0 lines [25]
+blocking/cockroach/13197_fixed           leak  0/10 crash 0 lines []
+blocking/cockroach/13755                 leak 10/10 crash 0 lines [17]
+blocking/cockroach/13755_fixed           leak  0/10 crash 0 lines []
+blocking/cockroach/1462                  leak  0/10 crash 0 lines []
+blocking/cockroach/1462_fixed            leak  0/10 crash 0 lines []
+blocking/cockroach/16167                 leak  0/10 crash 0 lines []
+blocking/cockroach/18101                 leak 10/10 crash 0 lines [13, 26]
+blocking/cockroach/2448                  leak 10/10 crash 0 lines [26, 44, 49, 53, 55, 78]
+blocking/cockroach/2448_fixed            leak  0/10 crash 0 lines []
+blocking/cockroach/24808                 leak 10/10 crash 0 lines [48, 67]
+blocking/cockroach/24808_fixed           leak  0/10 crash 0 lines []
+blocking/cockroach/25456                 leak 10/10 crash 0 lines [47, 73]
+blocking/cockroach/25456_fixed           leak  0/10 crash 0 lines []
+blocking/cockroach/35073 ERROR build: # kernel
+./main.go:68:5: v8.A1 undefined (type *T5 has no field or method A1, but does have field a1)
+./main.go:1
+blocking/cockroach/35931                 leak 10/10 crash 0 lines [21, 68, 111]
+blocking/cockroach/3710                  leak  0/10 crash 0 lines []
+blocking/cockroach/584                   leak  6/10 crash 0 lines [25, 39]
+blocking/cockroach/584_fixed             leak  0/10 crash 0 lines []
+blocking/cockroach/6181                  leak  8/10 crash 0 lines [23, 25, 30, 40, 50, 54, 56]
+blocking/cockroach/7504                  leak  0/10 crash 0 lines []
+blocking/cockroach/9935                  leak  0/10 crash 0 lines []
+blocking/cockroach/9935_fixed            leak  0/10 crash 0 lines []
+blocking/etcd/10492                      leak 10/10 crash 0 lines [18, 35, 43, 48]
+blocking/etcd/5509                       leak  0/10 crash 0 lines []
+blocking/etcd/5509_fixed                 leak  0/10 crash 0 lines []
+blocking/etcd/6708                       leak 10/10 crash 0 lines [36, 43, 48, 56, 64, 76]
+blocking/etcd/6857                       leak  4/10 crash 0 lines [13]
+blocking/etcd/6857_fixed                 leak  0/10 crash 0 lines []
+blocking/etcd/6873                       leak 10/10 crash 0 lines [23, 30, 38, 51]
+blocking/etcd/6873_fixed                 leak  0/10 crash 0 lines []
+blocking/etcd/7443                       leak  0/10 crash 0 lines []
+blocking/etcd/7492                       leak  5/10 crash 0 lines [26, 50, 61, 77, 82, 87, 128, 131]
+blocking/etcd/7902                       leak  0/10 crash 0 lines []
+blocking/grpc/1275                       leak 10/10 crash 0 lines [23, 33, 58]
+blocking/grpc/1275_fixed                 leak 10/10 crash 0 lines [23, 43, 69]
+blocking/grpc/1353                       leak  8/10 crash 2 lines [24, 31, 41, 51, 55, 68, 88, 115]
+blocking/grpc/1424                       leak 10/10 crash 0 lines [74]
+blocking/grpc/1424_fixed                 leak  0/10 crash 0 lines []
+blocking/grpc/1460                       leak  9/10 crash 0 lines [18, 26]
+blocking/grpc/3017                       leak  9/10 crash 0 lines [29, 43, 63, 90, 91, 95]
+blocking/grpc/660                        leak 10/10 crash 0 lines [16, 19]
+blocking/grpc/660_fixed                  leak  0/10 crash 0 lines []
+blocking/grpc/795                        leak  6/10 crash 0 lines [13, 22, 50, 55]
+blocking/grpc/795_fixed                  leak  6/10 crash 0 lines [13, 24, 52, 57]
+blocking/grpc/862                        leak 10/10 crash 0 lines [29, 45, 70]
+blocking/grpc/862_fixed                  leak  0/10 crash 0 lines []
+blocking/hugo/3251                       leak  0/10 crash 0 lines []
+blocking/hugo/5379 ERROR build: # kernel
+./main.go:73:6: v15.a4 undefined (type *T2 has no field or method a4)
+./main.go:74:16: unknown field A1 
+blocking/istio/16224                     leak  0/10 crash 0 lines []
+blocking/istio/17860                     leak  7/10 crash 0 lines [70]
+blocking/istio/17860_fixed               leak 10/10 crash 0 lines [91]
+blocking/istio/18454                     leak  0/10 crash 0 lines []
+blocking/kubernetes/10182                leak  4/10 crash 0 lines [15, 22, 26, 33]
+blocking/kubernetes/11298                leak  0/10 crash 0 lines []
+blocking/kubernetes/13135                leak  5/10 crash 0 lines [20, 21, 36, 47, 59, 66, 95, 100]
+blocking/kubernetes/1321                 leak  0/10 crash 0 lines []
+blocking/kubernetes/25331                leak 10/10 crash 0 lines [25]
+blocking/kubernetes/25331_fixed          leak  0/10 crash 0 lines []
+blocking/kubernetes/26980                leak  0/10 crash 0 lines []
+blocking/kubernetes/30872 ERROR build: # kernel
+./main.go:47:8: v7.a1.A1 undefined (type T4 has no field or method A1)
+./main.go:51:8: v8.a1.A1 undefine
+blocking/kubernetes/38669                leak 10/10 crash 0 lines [19, 32]
+blocking/kubernetes/38669_fixed          leak  0/10 crash 0 lines []
+blocking/kubernetes/5316                 leak 10/10 crash 0 lines [14, 16]
+blocking/kubernetes/5316_fixed           leak  0/10 crash 0 lines []
+blocking/kubernetes/58107                leak  0/10 crash 0 lines []
+blocking/kubernetes/62464                leak  2/10 crash 0 lines [25, 40, 45, 53, 61]
+blocking/kubernetes/6632                 leak  3/10 crash 0 lines [23, 38]
+blocking/kubernetes/70277                leak  0/10 crash 0 lines []
+blocking/kubernetes/70277_fixed          leak  0/10 crash 0 lines []
+blocking/moby/17176                      leak 10/10 crash 0 lines [31]
+blocking/moby/21233                      leak 10/10 crash 0 lines [37, 50, 70, 76, 119, 127]
+blocking/moby/25384                      leak 10/10 crash 0 lines [20]
+blocking/moby/27782 ERROR build: # kernel
+./main.go:118:13: v11.A3 undefined (type *T5 has no field or method A3, but does have field a3)
+
+blocking/moby/28462                      leak  8/10 crash 0 lines [38, 50, 63, 73, 79]
+blocking/moby/28462_fixed                leak  0/10 crash 0 lines []
+blocking/moby/29733                      leak  0/10 crash 0 lines []
+blocking/moby/30408                      leak 10/10 crash 0 lines [21, 34, 38, 44]
+blocking/moby/33293                      leak  6/10 crash 0 lines [18, 26]
+blocking/moby/33293_fixed                leak  0/10 crash 0 lines []
+blocking/moby/33781                      leak  5/10 crash 0 lines [19]
+blocking/moby/33781_fixed                leak  0/10 crash 0 lines []
+blocking/moby/36114                      leak  0/10 crash 0 lines []
+blocking/moby/4395                       leak 10/10 crash 0 lines [10]
+blocking/moby/4395_fixed                 leak  0/10 crash 0 lines []
+blocking/moby/4951                       leak  4/10 crash 0 lines [20, 23, 35, 42]
+blocking/moby/7559                       leak  0/10 crash 0 lines []
+blocking/serving/2137                    leak  0/10 crash 0 lines []
+blocking/syncthing/4829                  leak 10/10 crash 0 lines [23, 29, 54, 68]
+blocking/syncthing/5795                  leak 10/10 crash 0 lines [21, 46, 72, 80, 82, 87, 104, 110]
+blocking/syncthing/5795_fixed            leak  0/10 crash 0 lines []
+nonblocking/cockroach/35501 ERROR build: # kernel
+./main.go:14:13: unknown field A1 in struct literal of type T1
+./main.go:45:13: unknown field A3 in stru
+nonblocking/cockroach/4407               leak  0/10 crash 0 lines []
+nonblocking/etcd/3077                    leak  0/10 crash 0 lines []
+nonblocking/etcd/4876                    leak  0/10 crash 0 lines []
+nonblocking/etcd/8194                    leak  0/10 crash 10 lines []
+nonblocking/etcd/9446                    leak  0/10 crash 0 lines []
+nonblocking/grpc/1687                    leak  0/10 crash 10 lines []
+nonblocking/grpc/1748                    leak  0/10 crash 0 lines []
+nonblocking/grpc/2371                    leak  0/10 crash 10 lines []
+nonblocking/grpc/3090                    leak  0/10 crash 0 lines []
+nonblocking/istio/16742                  leak  0/10 crash 0 lines []
+nonblocking/istio/8144                   leak  0/10 crash 0 lines []
+nonblocking/istio/8214                   leak  0/10 crash 0 lines []
+nonblocking/istio/8967                   leak 10/10 crash 0 lines [21]
+nonblocking/kubernetes/13058             leak  0/10 crash 0 lines []
+nonblocking/kubernetes/49404             leak  0/10 crash 0 lines []
+nonblocking/kubernetes/70892             leak  0/10 crash 0 lines []
+nonblocking/kubernetes/77796             leak  0/10 crash 0 lines []
+nonblocking/kubernetes/79631             leak 10/10 crash 0 lines [91, 98, 102]
+nonblocking/kubernetes/80284             leak  0/10 crash 0 lines []
+nonblocking/kubernetes/81091             leak  0/10 crash 0 lines []
+nonblocking/kubernetes/81148             leak 10/10 crash 0 lines [91, 98, 102]
+nonblocking/kubernetes/82239 ERROR build: # kernel
+./main.go:34:5: v9.A2 undefined (type *T2 has no field or method A2)
+./main.go:34:16: v10.A2 undefined (
+nonblocking/kubernetes/82550             leak  0/10 crash 0 lines []
+nonblocking/kubernetes/88331             leak 10/10 crash 0 lines [91, 98, 102]
+nonblocking/kubernetes/89164             leak  0/10 crash 0 lines []
+nonblocking/moby/18412                   leak 10/10 crash 0 lines [36]
+nonblocking/moby/22941                   leak  0/10 crash 0 lines []
+nonblocking/moby/27037                   leak  0/10 crash 0 lines []
+nonblocking/serving/3068 ERROR build: # kernel
+./main.go:74:3: undefined: t
+
+nonblocking/serving/3148 ERROR build: # kernel
+./main.go:36:13: unknown field A1 in struct literal of type T5
+./main.go:36:21: v2.A2 undefined (type *T
+nonblocking/serving/4908 ERROR build: # kernel
+./main.go:84:12: undefined: t
+./main.go:124:6: main redeclared in this block
+	./driver.go:9:6: other dec
+nonblocking/serving/5865                 leak  0/10 crash 10 lines []
+nonblocking/serving/6171 ERROR build: # kernel
+./main.go:84:12: undefined: t
+./main.go:133:6: main redeclared in this block
+	./driver.go:9:6: other dec
+nonblocking/serving/6472 ERROR build: # kernel
+./main.go:79:6: v10.A2 undefined (type *T9 has no field or method A2)
+./main.go:84:3: unknown field A2 i

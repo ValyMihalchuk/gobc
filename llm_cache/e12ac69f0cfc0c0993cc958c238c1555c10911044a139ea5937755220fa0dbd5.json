@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e12ac69f0cfc0c0993cc958c238c1555c10911044a139ea5937755220fa0dbd5",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 95,\n      \"op\": \"w.cv.Wait()\"\n    },\n    {\n      \"line\": 65,\n      \"op\": \"w.Events <- event\"\n    }\n  ],\n  \"waits_for\": \"Condition variable never signaled and after Remove blocks there is no receiver for the Events channel, so the Cond.Wait and channel send block forever\",\n  \"reason\": \"Remove loops on a Cond that is never signaled, causing the goroutine to hang, and this prevents the file watcher from closing, leaving the readEvents goroutine with no receiver and blocking on send\"\n}",
+ "prompt_tokens": 1871,
+ "completion_tokens": 1648,
+ "latency": 18.731,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "9d843feae2a9c018172de5213199e2fb51f1afccbadbe750039578f310a039cc",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 418, \"op\": \"Mutex.Lock (r.childMu)\" },\n    { \"line\": 185, \"op\": \"Mutex.Lock (r.childMu)\" },\n    { \"line\": 399, \"op\": \"Mutex.Lock (r.mu)\" }\n  ],\n  \"waits_for\": \"the other mutex (mu or childMu) held by a concurrent goroutine, creating a circular lock dependency\",\n  \"scenario\": \"A ResolveNow call holds r.childMu and triggers the target resolver to call updateTargetResolverState, which tries to lock r.mu. Simultaneously, an update from the proxy resolver runs updateTargetResolverState, holds r.mu and spawns a goroutine that attempts to lock r.childMu. Each goroutine waits for the mutex held by the other, causing a deadlock.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2149,
+ "completion_tokens": 1996,
+ "latency": 24.879,
+ "finish_reason": "stop"
+}

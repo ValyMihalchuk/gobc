@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "eb7fd6743180ffbcb76837232b0a7a5f06e6a479527d524cd850376d1b867a8e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 36,\n      \"op\": \"send on unbuffered channel done\"\n    }\n  ],\n  \"waits_for\": \"receive from done channel in RunCommandWithOutputForDuration after timeout never occurs\",\n  \"reason\": \"When the timeout case fires, the caller returns without receiving from the done channel, causing the goroutine to block forever on the send\"\n}",
+ "prompt_tokens": 833,
+ "completion_tokens": 597,
+ "latency": 8.3,
+ "finish_reason": "stop"
+}

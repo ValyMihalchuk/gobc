@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f0a899df7db00767f6ad4384c9faafe6a1c0561c1c727bdd0038c51fa60ce05d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 20,\n      \"op\": \"q.cond.Wait()\"\n    }\n  ],\n  \"waits_for\": \"a signal on the condition variable that never arrives after HelperSignals finishes sending signals\",\n  \"reason\": \"Workers loop forever waiting on Cond.Wait, but only a finite number of signals are sent, so they can block indefinitely.\"\n}",
+ "prompt_tokens": 983,
+ "completion_tokens": 1062,
+ "latency": 14.789,
+ "finish_reason": "stop"
+}

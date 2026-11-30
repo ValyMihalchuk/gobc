@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "21cb55366ffd4a091ccf1be3f7fea544cf7462e83ad0bff6adfcb206d6f8a73d",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine synchronizations (WaitGroups, channel close, and loop sleeps) eventually complete, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 1079,
+ "completion_tokens": 1148,
+ "latency": 17.547,
+ "finish_reason": "stop"
+}

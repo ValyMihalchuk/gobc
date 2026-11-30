@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "69d8de6b1b3d90d9f3637a56af061d0fa80692fde9fdf1c0363195c33c3c76fb",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 63,\n      \"op\": \"v7.a4.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the mutex is never unlocked because the timer callback returns early when v13.a3 is true\",\n  \"reason\": \"a race can set v13.a3 before the timer fires, causing the callback to return while still holding the lock, deadlocking future lock attempts\"\n}",
+ "prompt_tokens": 1163,
+ "completion_tokens": 1505,
+ "latency": 17.243,
+ "finish_reason": "stop"
+}

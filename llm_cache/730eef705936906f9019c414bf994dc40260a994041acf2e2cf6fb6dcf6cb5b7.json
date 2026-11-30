@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "730eef705936906f9019c414bf994dc40260a994041acf2e2cf6fb6dcf6cb5b7",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 283,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"activeGoroutine Done from swap goroutine\",\n  \"scenario\": \"If a user\u2011provided balancer's Close method (called from swap's goroutine) never returns, the goroutine never calls Done, so Balancer.Close's Wait blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3065,
+ "completion_tokens": 1425,
+ "latency": 18.291,
+ "finish_reason": "stop"
+}

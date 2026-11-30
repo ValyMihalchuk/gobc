@@ -1,0 +1,1782 @@
+# Blind labelling: possible blocking operations in grpchead (source root `subjects/grpc-go-head`)
+
+For each item, decide whether the operation at the given line can block forever (a goroutine leak or deadlock)
+on a feasible execution. Read the surrounding code and whatever else in the repository you need (callers, partner
+goroutines, channel creation and buffer sizes, lock helpers). Labels:
+- `bug`: some feasible execution (one a user of the library or the program itself can cause, with documented use)
+  blocks this operation forever, or deadlocks.
+- `by-design`: it can wait indefinitely only because the caller never cancels/closes/stops something the API
+  documents the caller must cancel/close/stop, or because a remote peer never responds (normal network wait).
+- `safe`: it cannot block forever (partner guaranteed, buffered with enough capacity, select escape, etc.).
+- `unsure`: you cannot decide with reasonable effort.
+Give one line of reason (≤ 30 words). If several operations are on the line, judge the most likely blocking one.
+
+## grpchead-001
+`server.go:1104` — `case s.serverWorkerChannel <- f:`
+
+```go
+ 1089  		}
+ 1090  	}()
+ 1091  
+ 1092  	streamQuota := newHandlerQuota(s.opts.maxConcurrentStreams)
+ 1093  	st.HandleStreams(ctx, func(stream *transport.ServerStream) {
+ 1094  		s.handlersWG.Add(1)
+ 1095  		streamQuota.acquire()
+ 1096  		f := func() {
+ 1097  			defer streamQuota.release()
+ 1098  			defer s.handlersWG.Done()
+ 1099  			s.handleStream(st, stream)
+ 1100  		}
+ 1101  
+ 1102  		if s.opts.numServerWorkers > 0 {
+ 1103  			select {
+ 1104> 			case s.serverWorkerChannel <- f:
+ 1105  				return
+ 1106  			default:
+ 1107  				// If all stream workers are busy, fallback to the default code path.
+ 1108  			}
+ 1109  		}
+ 1110  		go f()
+ 1111  	})
+ 1112  }
+```
+
+## grpchead-002
+`clientconn.go:1023` — `ac.resetTransportAndUnlock()`
+
+```go
+ 1008  	if ac.state == connectivity.Shutdown {
+ 1009  		if logger.V(2) {
+ 1010  			logger.Infof("connect called on shutdown addrConn; ignoring.")
+ 1011  		}
+ 1012  		ac.mu.Unlock()
+ 1013  		return
+ 1014  	}
+ 1015  	if ac.state != connectivity.Idle {
+ 1016  		if logger.V(2) {
+ 1017  			logger.Infof("connect called on addrConn in non-idle state (%v); ignoring.", ac.state)
+ 1018  		}
+ 1019  		ac.mu.Unlock()
+ 1020  		return
+ 1021  	}
+ 1022  
+ 1023> 	ac.resetTransportAndUnlock()
+ 1024  }
+ 1025  
+ 1026  // equalAddressIgnoringBalAttributes returns true is a and b are considered equal.
+ 1027  // This is different from the Equal method on the resolver.Address type which
+ 1028  // considers all fields to determine equality. Here, we only consider fields
+ 1029  // that are meaningful to the subConn.
+ 1030  func equalAddressIgnoringBalAttributes(a, b *resolver.Address) bool {
+ 1031  	return a.Addr == b.Addr && a.ServerName == b.ServerName &&
+```
+
+## grpchead-003
+`stream.go:826` — `<-a.transportStream.Done()`
+
+```go
+  811  // the error that should be returned by the operation.  If the RPC should be
+  812  // retried, the bool indicates whether it is being retried transparently.
+  813  func (a *csAttempt) shouldRetry(err error) (bool, error) {
+  814  	cs := a.cs
+  815  
+  816  	if cs.finished || cs.committed || a.drop {
+  817  		// RPC is finished or committed or was dropped by the picker; cannot retry.
+  818  		return false, err
+  819  	}
+  820  	if a.transportStream == nil && a.allowTransparentRetry {
+  821  		return true, nil
+  822  	}
+  823  	// Wait for the trailers.
+  824  	unprocessed := false
+  825  	if a.transportStream != nil {
+  826> 		<-a.transportStream.Done()
+  827  		unprocessed = a.transportStream.Unprocessed()
+  828  	}
+  829  	if cs.firstAttempt && unprocessed {
+  830  		// First attempt, stream unprocessed: transparently retry.
+  831  		return true, nil
+  832  	}
+  833  	if cs.cc.dopts.disableRetry {
+  834  		return false, err
+```
+
+## grpchead-004
+`balancer/autosharding/internal/sharding/sharding.go:555` — `if c.onAssignmentUpdate != nil {`
+
+```go
+  540  // callback. It also stops the initial assignment timer, and sets the
+  541  // validAssignmentReported flag to true.
+  542  //
+  543  // Only invoked from the run goroutine.
+  544  func (c *autoshardingClient) reportAssignment(a *Assignment) {
+  545  	c.mu.Lock()
+  546  	defer c.mu.Unlock()
+  547  
+  548  	if c.closed {
+  549  		return
+  550  	}
+  551  	if c.logger.V(2) {
+  552  		c.logger.Infof("Reporting new assignment with generation %d, %d slices and %d endpoints", a.Generation, len(a.Slices), len(a.EndpointNames))
+  553  	}
+  554  
+  555> 	if c.onAssignmentUpdate != nil {
+  556  		c.onAssignmentUpdate(a)
+  557  	}
+  558  	c.validAssignmentReported = true
+  559  	if c.initialAssignmentTimer != nil {
+  560  		c.initialAssignmentTimer.Stop()
+  561  		c.initialAssignmentTimer = nil
+  562  	}
+  563  }
+```
+
+## grpchead-005
+`clientconn.go:460` — `<-rWrapper.serializer.Done()`
+
+```go
+  445  	conns := cc.conns
+  446  
+  447  	rWrapper := cc.resolverWrapper
+  448  	rWrapper.close()
+  449  	cc.pickerWrapper.reset()
+  450  	bWrapper := cc.balancerWrapper
+  451  	bWrapper.close()
+  452  	cc.csMgr.updateState(connectivity.Idle)
+  453  	cc.addTraceEvent("entering idle mode")
+  454  
+  455  	cc.initIdleStateLocked()
+  456  
+  457  	cc.mu.Unlock()
+  458  
+  459  	// Block until the name resolver and LB policy are closed.
+  460> 	<-rWrapper.serializer.Done()
+  461  	<-bWrapper.serializer.Done()
+  462  
+  463  	// Close all subchannels after the LB policy is closed.
+  464  	for ac := range conns {
+  465  		ac.tearDown(errConnIdling)
+  466  	}
+  467  }
+  468  
+```
+
+## grpchead-006
+`internal/xds/clients/lrsclient/lrs_stream.go:173` — `lrs.finalSendDone <- finalSendErr`
+
+```go
+  158  		case <-tick.C:
+  159  		case <-ctx.Done():
+  160  			return
+  161  		case <-lrs.finalSendRequest:
+  162  			var finalSendErr error
+  163  			if lrs.logger.V(2) {
+  164  				lrs.logger.Infof("Final send request received. Attempting final LRS report.")
+  165  			}
+  166  			if err := lrs.sendLoadStatsRequest(stream, lrs.loadStore.stats(clusterNames)); err != nil {
+  167  				lrs.logger.Warningf("Failed to send final load report. Writing to LRS stream failed: %v", err)
+  168  				finalSendErr = err
+  169  			}
+  170  			if lrs.logger.V(2) {
+  171  				lrs.logger.Infof("Successfully sent final load report.")
+  172  			}
+  173> 			lrs.finalSendDone <- finalSendErr
+  174  			return
+  175  		}
+  176  
+  177  		if err := lrs.sendLoadStatsRequest(stream, lrs.loadStore.stats(clusterNames)); err != nil {
+  178  			lrs.logger.Warningf("Failed to send periodic load report. Writing to LRS stream failed: %v", err)
+  179  			return
+  180  		}
+  181  	}
+```
+
+## grpchead-007
+`internal/transport/http2_client.go:487` — `if err = <-readerErrCh; err != nil {`
+
+```go
+  472  	}
+  473  	// Adjust the connection flow control window if needed.
+  474  	if delta := uint32(icwz - defaultWindowSize); delta > 0 {
+  475  		if err := t.framer.fr.WriteWindowUpdate(0, delta); err != nil {
+  476  			err = connectionErrorf(true, err, "transport: failed to write window update: %v", err)
+  477  			return nil, err
+  478  		}
+  479  	}
+  480  
+  481  	t.connectionID = atomic.AddUint64(&clientConnectionCounter, 1)
+  482  
+  483  	if err := t.framer.writer.Flush(); err != nil {
+  484  		return nil, err
+  485  	}
+  486  	// Block until the server preface is received successfully or an error occurs.
+  487> 	if err = <-readerErrCh; err != nil {
+  488  		return nil, err
+  489  	}
+  490  	go func() {
+  491  		t.loopy = newLoopyWriter(clientSide, t.framer, t.controlBuf, t.bdpEst, t.conn, t.logger, t.outgoingGoAwayHandler, t.bufferPool)
+  492  		if err := t.loopy.run(); !isIOError(err) {
+  493  			// Immediately close the connection, as the loopy writer returns
+  494  			// when there are no more active streams and we were draining (the
+  495  			// server sent a GOAWAY).  For I/O errors, the reader will hit it
+```
+
+## grpchead-008
+`internal/transport/handler_server.go:444` — `s.buf.put(recvMsg{buffer: mem.NewBuffer(buf, ht.bufferPool)})`
+
+```go
+  429  	s.trReader = transportReader{
+  430  		reader:        recvBufferReader{ctx: s.ctx, ctxDone: s.ctx.Done(), recv: &s.buf},
+  431  		windowHandler: s,
+  432  	}
+  433  
+  434  	// readerDone is closed when the Body.Read-ing goroutine exits.
+  435  	readerDone := make(chan struct{})
+  436  	go func() {
+  437  		defer close(readerDone)
+  438  
+  439  		for {
+  440  			buf := ht.bufferPool.Get(http2MaxFrameLen)
+  441  			n, err := req.Body.Read(*buf)
+  442  			if n > 0 {
+  443  				*buf = (*buf)[:n]
+  444> 				s.buf.put(recvMsg{buffer: mem.NewBuffer(buf, ht.bufferPool)})
+  445  			} else {
+  446  				ht.bufferPool.Put(buf)
+  447  			}
+  448  			if err != nil {
+  449  				s.buf.put(recvMsg{err: mapRecvMsgError(err)})
+  450  				return
+  451  			}
+  452  		}
+```
+
+## grpchead-009
+`internal/channelz/trace.go:114` — `go func() {`
+
+```go
+   99  func (c *ChannelTrace) copy() *ChannelTrace {
+  100  	return &ChannelTrace{
+  101  		CreationTime: c.CreationTime,
+  102  		EventNum:     c.EventNum,
+  103  		Events:       append(([]*traceEvent)(nil), c.Events...),
+  104  	}
+  105  }
+  106  
+  107  func (c *ChannelTrace) append(e *traceEvent) {
+  108  	c.mu.Lock()
+  109  	if len(c.Events) == getMaxTraceEntry() {
+  110  		del := c.Events[0]
+  111  		c.Events = c.Events[1:]
+  112  		if del.RefID != 0 {
+  113  			// start recursive cleanup in a goroutine to not block the call originated from grpc.
+  114> 			go func() {
+  115  				// need to acquire c.cm.mu lock to call the unlocked attemptCleanup func.
+  116  				c.cm.mu.Lock()
+  117  				c.cm.decrTraceRefCount(del.RefID)
+  118  				c.cm.mu.Unlock()
+  119  			}()
+  120  		}
+  121  	}
+  122  	e.Timestamp = time.Now()
+```
+
+## grpchead-010
+`internal/resolver/delegatingresolver/delegatingresolver.go:399` — `func (r *delegatingResolver) updateTargetResolverState(state resolver.State) error {`
+
+```go
+  384  				r.targetResolver.ResolveNow(resolver.ResolveNowOptions{})
+  385  			}
+  386  		}()
+  387  	}
+  388  	return err
+  389  }
+  390  
+  391  // updateTargetResolverState is the StateListener function provided to the
+  392  // target resolver via wrappingClientConn. It updates the resolver state and
+  393  // marks the target resolver as ready. If the update includes at least one TCP
+  394  // address and the proxy resolver has not yet been constructed, it initializes
+  395  // the proxy resolver. A combined state update is triggered once both resolvers
+  396  // are ready. If all addresses are non-TCP, it proceeds without waiting for the
+  397  // proxy resolver. If ClientConn.UpdateState returns a non-nil error,
+  398  // ResolveNow() is called on the proxy resolver.
+  399> func (r *delegatingResolver) updateTargetResolverState(state resolver.State) error {
+  400  	r.mu.Lock()
+  401  	defer r.mu.Unlock()
+  402  
+  403  	if logger.V(2) {
+  404  		logger.Infof("Addresses received from target resolver: %v", state.Addresses)
+  405  	}
+  406  	r.targetResolverState = &state
+  407  	// If all addresses returned by the target resolver have a non-TCP network
+```
+
+## grpchead-011
+`internal/xds/clients/internal/syncutil/callback_serializer.go:88` — `for cb := range cs.callbacks.Get() {`
+
+```go
+   73  // operations, and should return early when the context is canceled.
+   74  func (cs *CallbackSerializer) ScheduleOr(f func(ctx context.Context), onFailure func()) {
+   75  	if cs.callbacks.Put(f) != nil {
+   76  		onFailure()
+   77  	}
+   78  }
+   79  
+   80  func (cs *CallbackSerializer) run(ctx context.Context) {
+   81  	defer close(cs.done)
+   82  
+   83  	// Close the buffer when the context is canceled
+   84  	// to prevent new callbacks from being added.
+   85  	context.AfterFunc(ctx, cs.callbacks.Close)
+   86  
+   87  	// Run all callbacks.
+   88> 	for cb := range cs.callbacks.Get() {
+   89  		cs.callbacks.Load()
+   90  		cb(ctx)
+   91  	}
+   92  }
+   93  
+   94  // Done returns a channel that is closed after the context passed to
+   95  // NewCallbackSerializer is canceled and all callbacks have been executed.
+   96  func (cs *CallbackSerializer) Done() <-chan struct{} {
+```
+
+## grpchead-012
+`internal/resolver/dns/dns_resolver.go:203` — `d.wg.Wait()`
+
+```go
+  188  	enableServiceConfig bool
+  189  }
+  190  
+  191  // ResolveNow invoke an immediate resolution of the target that this
+  192  // dnsResolver watches.
+  193  func (d *dnsResolver) ResolveNow(resolver.ResolveNowOptions) {
+  194  	select {
+  195  	case d.rn <- struct{}{}:
+  196  	default:
+  197  	}
+  198  }
+  199  
+  200  // Close closes the dnsResolver.
+  201  func (d *dnsResolver) Close() {
+  202  	d.cancel()
+  203> 	d.wg.Wait()
+  204  }
+  205  
+  206  func (d *dnsResolver) watcher() {
+  207  	defer d.wg.Done()
+  208  	backoffIndex := 1
+  209  	for {
+  210  		state, err := d.lookup()
+  211  		if err != nil {
+```
+
+## grpchead-013
+`internal/transport/http2_server.go:899` — `t.controlBuf.put(pingAck)`
+
+```go
+  884  
+  885  func (t *http2Server) handlePing(f *http2.PingFrame) {
+  886  	if f.IsAck() {
+  887  		if f.Data == goAwayPing.data && t.drainEvent != nil {
+  888  			t.drainEvent.Fire()
+  889  			return
+  890  		}
+  891  		// Maybe it's a BDP ping.
+  892  		if t.bdpEst != nil {
+  893  			t.bdpEst.calculate(f.Data)
+  894  		}
+  895  		return
+  896  	}
+  897  	pingAck := &ping{ack: true}
+  898  	copy(pingAck.data[:], f.Data[:])
+  899> 	t.controlBuf.put(pingAck)
+  900  
+  901  	now := time.Now()
+  902  	defer func() {
+  903  		t.lastPingAt = now
+  904  	}()
+  905  	// A reset ping strikes means that we don't need to check for policy
+  906  	// violation for this ping and the pingStrikes counter should be set
+  907  	// to 0.
+```
+
+## grpchead-014
+`internal/resolver/delegatingresolver/delegatingresolver.go:418` — `go func() {`
+
+```go
+  403  	if logger.V(2) {
+  404  		logger.Infof("Addresses received from target resolver: %v", state.Addresses)
+  405  	}
+  406  	r.targetResolverState = &state
+  407  	// If all addresses returned by the target resolver have a non-TCP network
+  408  	// type, or are listed in the `NO_PROXY` environment variable, do not wait
+  409  	// for proxy update.
+  410  	if !needsProxyResolver(r.targetResolverState) {
+  411  		return r.cc.UpdateState(*r.targetResolverState)
+  412  	}
+  413  
+  414  	// The proxy resolver may be rebuilt multiple times, specifically each time
+  415  	// the target resolver sends an update, even if the target resolver is built
+  416  	// successfully but building the proxy resolver fails.
+  417  	if len(r.proxyAddrs) == 0 {
+  418> 		go func() {
+  419  			r.childMu.Lock()
+  420  			defer r.childMu.Unlock()
+  421  			if _, ok := r.proxyResolver.(nopResolver); !ok {
+  422  				return
+  423  			}
+  424  			proxyResolver, err := r.proxyURIResolver(resolver.BuildOptions{})
+  425  			if err != nil {
+  426  				r.cc.ReportError(fmt.Errorf("delegating_resolver: unable to build the proxy resolver: %v", err))
+```
+
+## grpchead-015
+`internal/transport/http2_client.go:986` — `<-s.done`
+
+```go
+  971  	}
+  972  	if transportDrainRequired {
+  973  		if t.logger.V(logLevel) {
+  974  			t.logger.Infof("Draining transport: t.nextID > MaxStreamID")
+  975  		}
+  976  		t.GracefulClose()
+  977  	}
+  978  	return s, nil
+  979  }
+  980  
+  981  func (t *http2Client) closeStream(s *ClientStream, err error, rst bool, rstCode http2.ErrCode, st *status.Status, mdata map[string][]string, eosReceived bool) {
+  982  	// Set stream status to done.
+  983  	if s.swapState(streamDone) == streamDone {
+  984  		// If it was already done, return.  If multiple closeStream calls
+  985  		// happen simultaneously, wait for the first to finish.
+  986> 		<-s.done
+  987  		return
+  988  	}
+  989  	// status and trailers can be updated here without any synchronization because the stream goroutine will
+  990  	// only read it after it sees an io.EOF error from read or write and we'll write those errors
+  991  	// only after updating this.
+  992  	s.status = st
+  993  	if len(mdata) > 0 {
+  994  		s.trailer = mdata
+```
+
+## grpchead-016
+`internal/transport/transport.go:320` — `m := <-r.recv.get()`
+
+```go
+  305  	case <-r.ctxDone:
+  306  		// Note that this adds the ctx error to the end of recv buffer, and
+  307  		// reads from the head. This will delay the error until recv buffer is
+  308  		// empty, thus will delay ctx cancellation in Recv().
+  309  		//
+  310  		// It's done this way to fix a race between ctx cancel and trailer. The
+  311  		// race was, stream.Recv() may return ctx error if ctxDone wins the
+  312  		// race, but stream.Trailer() may return a non-nil md because the stream
+  313  		// was not marked as done when trailer is received. This closeStream
+  314  		// call will mark stream as done, thus fix the race.
+  315  		//
+  316  		// TODO: delaying ctx error seems like a unnecessary side effect. What
+  317  		// we really want is to mark the stream as done, and return ctx error
+  318  		// faster.
+  319  		r.clientStream.Close(ContextErr(r.ctx.Err()))
+  320> 		m := <-r.recv.get()
+  321  		return r.readMessageHeaderAdditional(m, header)
+  322  	case m := <-r.recv.get():
+  323  		return r.readMessageHeaderAdditional(m, header)
+  324  	}
+  325  }
+  326  
+  327  func (r *recvBufferReader) readClient(n int) (buf mem.Buffer, err error) {
+  328  	// If the context is canceled, then closes the stream with nil metadata.
+```
+
+## grpchead-017
+`credentials/xds/xds.go:135` — `errCh <- conn.Handshake()`
+
+```go
+  120  	if err != nil {
+  121  		return nil, nil, err
+  122  	}
+  123  	if useFallback {
+  124  		return c.fallback.ClientHandshake(ctx, authority, rawConn)
+  125  	}
+  126  	defer done()
+  127  
+  128  	// Perform the TLS handshake with the tls.Config that we have. We run the
+  129  	// actual Handshake() function in a goroutine because we need to respect the
+  130  	// deadline specified on the passed in context, and we need a way to cancel
+  131  	// the handshake if the context is cancelled.
+  132  	conn := tls.Client(rawConn, cfg)
+  133  	errCh := make(chan error, 1)
+  134  	go func() {
+  135> 		errCh <- conn.Handshake()
+  136  		close(errCh)
+  137  	}()
+  138  	select {
+  139  	case err := <-errCh:
+  140  		if err != nil {
+  141  			conn.Close()
+  142  			return nil, nil, err
+  143  		}
+```
+
+## grpchead-018
+`internal/xds/balancer/outlierdetection/balancer.go:394` — `<-b.done.Done()`
+
+```go
+  379  	b.mu.Lock()
+  380  	defer b.mu.Unlock()
+  381  	scw.setLatestConnectivityState(state.ConnectivityState)
+  382  	b.scUpdateCh.Put(&scUpdate{
+  383  		scw:   scw,
+  384  		state: state,
+  385  	})
+  386  }
+  387  
+  388  func (b *outlierDetectionBalancer) UpdateSubConnState(sc balancer.SubConn, state balancer.SubConnState) {
+  389  	b.logger.Errorf("UpdateSubConnState(%v, %+v) called unexpectedly", sc, state)
+  390  }
+  391  
+  392  func (b *outlierDetectionBalancer) Close() {
+  393  	b.closed.Fire()
+  394> 	<-b.done.Done()
+  395  	b.child.closeLB()
+  396  
+  397  	b.scUpdateCh.Close()
+  398  	b.pickerUpdateCh.Close()
+  399  
+  400  	b.mu.Lock()
+  401  	defer b.mu.Unlock()
+  402  	if b.intervalTimer != nil {
+```
+
+## grpchead-019
+`resolver_wrapper.go:143` — `return ccr.cc.updateResolverStateAndUnlock(s, nil)`
+
+```go
+  128  // which includes addresses and service config.
+  129  func (ccr *ccResolverWrapper) UpdateState(s resolver.State) error {
+  130  	ccr.cc.mu.Lock()
+  131  	ccr.mu.Lock()
+  132  	if ccr.closed {
+  133  		ccr.mu.Unlock()
+  134  		ccr.cc.mu.Unlock()
+  135  		return nil
+  136  	}
+  137  	if s.Endpoints == nil {
+  138  		s.Endpoints = addressesToEndpoints(s.Addresses)
+  139  	}
+  140  	ccr.addChannelzTraceEvent(s)
+  141  	ccr.curState = s
+  142  	ccr.mu.Unlock()
+  143> 	return ccr.cc.updateResolverStateAndUnlock(s, nil)
+  144  }
+  145  
+  146  // ReportError is called by resolver implementations to report errors
+  147  // encountered during name resolution to gRPC.
+  148  func (ccr *ccResolverWrapper) ReportError(err error) {
+  149  	ccr.cc.mu.Lock()
+  150  	ccr.mu.Lock()
+  151  	if ccr.closed {
+```
+
+## grpchead-020
+`internal/channelz/trace.go:116` — `c.cm.mu.Lock()`
+
+```go
+  101  		CreationTime: c.CreationTime,
+  102  		EventNum:     c.EventNum,
+  103  		Events:       append(([]*traceEvent)(nil), c.Events...),
+  104  	}
+  105  }
+  106  
+  107  func (c *ChannelTrace) append(e *traceEvent) {
+  108  	c.mu.Lock()
+  109  	if len(c.Events) == getMaxTraceEntry() {
+  110  		del := c.Events[0]
+  111  		c.Events = c.Events[1:]
+  112  		if del.RefID != 0 {
+  113  			// start recursive cleanup in a goroutine to not block the call originated from grpc.
+  114  			go func() {
+  115  				// need to acquire c.cm.mu lock to call the unlocked attemptCleanup func.
+  116> 				c.cm.mu.Lock()
+  117  				c.cm.decrTraceRefCount(del.RefID)
+  118  				c.cm.mu.Unlock()
+  119  			}()
+  120  		}
+  121  	}
+  122  	e.Timestamp = time.Now()
+  123  	c.Events = append(c.Events, e)
+  124  	c.EventNum++
+```
+
+## grpchead-021
+`server.go:1981` — `<-q.wait`
+
+```go
+ 1966  		}
+ 1967  	}
+ 1968  	return fmt.Errorf("client does not support compressor %q", name)
+ 1969  }
+ 1970  
+ 1971  // atomicSemaphore implements a blocking, counting semaphore. acquire should be
+ 1972  // called synchronously; release may be called asynchronously.
+ 1973  type atomicSemaphore struct {
+ 1974  	n    atomic.Int64
+ 1975  	wait chan struct{}
+ 1976  }
+ 1977  
+ 1978  func (q *atomicSemaphore) acquire() {
+ 1979  	if q.n.Add(-1) < 0 {
+ 1980  		// We ran out of quota.  Block until a release happens.
+ 1981> 		<-q.wait
+ 1982  	}
+ 1983  }
+ 1984  
+ 1985  func (q *atomicSemaphore) release() {
+ 1986  	// N.B. the "<= 0" check below should allow for this to work with multiple
+ 1987  	// concurrent calls to acquire, but also note that with synchronous calls to
+ 1988  	// acquire, as our system does, n will never be less than -1.  There are
+ 1989  	// fairness issues (queuing) to consider if this was to be generalized.
+```
+
+## grpchead-022
+`server.go:1992` — `q.wait <- struct{}{}`
+
+```go
+ 1977  
+ 1978  func (q *atomicSemaphore) acquire() {
+ 1979  	if q.n.Add(-1) < 0 {
+ 1980  		// We ran out of quota.  Block until a release happens.
+ 1981  		<-q.wait
+ 1982  	}
+ 1983  }
+ 1984  
+ 1985  func (q *atomicSemaphore) release() {
+ 1986  	// N.B. the "<= 0" check below should allow for this to work with multiple
+ 1987  	// concurrent calls to acquire, but also note that with synchronous calls to
+ 1988  	// acquire, as our system does, n will never be less than -1.  There are
+ 1989  	// fairness issues (queuing) to consider if this was to be generalized.
+ 1990  	if q.n.Add(1) <= 0 {
+ 1991  		// An acquire was waiting on us.  Unblock it.
+ 1992> 		q.wait <- struct{}{}
+ 1993  	}
+ 1994  }
+ 1995  
+ 1996  func newHandlerQuota(n uint32) *atomicSemaphore {
+ 1997  	a := &atomicSemaphore{wait: make(chan struct{}, 1)}
+ 1998  	a.n.Store(int64(n))
+ 1999  	return a
+ 2000  }
+```
+
+## grpchead-023
+`internal/resolver/delegatingresolver/delegatingresolver.go:150` — `r.updateTargetResolverState(*r.targetResolverState)`
+
+```go
+  135  		logger.Infof("Proxy URL detected : %s", r.proxyURL)
+  136  	}
+  137  
+  138  	// Resolver updates from one child may trigger calls into the other. Block
+  139  	// updates until the children are initialized.
+  140  	r.childMu.Lock()
+  141  	defer r.childMu.Unlock()
+  142  	// When the scheme is 'dns' and target resolution on client is not enabled,
+  143  	// resolution should be handled by the proxy, not the client. Therefore, we
+  144  	// bypass the target resolver and store the unresolved target address.
+  145  	if target.URL.Scheme == "dns" && !targetResolutionEnabled {
+  146  		r.targetResolverState = &resolver.State{
+  147  			Addresses: []resolver.Address{{Addr: addr}},
+  148  			Endpoints: []resolver.Endpoint{{Addresses: []resolver.Address{{Addr: addr}}}},
+  149  		}
+  150> 		r.updateTargetResolverState(*r.targetResolverState)
+  151  		return r, nil
+  152  	}
+  153  	wcc := &wrappingClientConn{
+  154  		stateListener: r.updateTargetResolverState,
+  155  		parent:        r,
+  156  	}
+  157  	if r.targetResolver, err = targetResolverBuilder.Build(target, wcc, opts); err != nil {
+  158  		return nil, fmt.Errorf("delegating_resolver: unable to build the resolver for target %s: %v", target, err)
+```
+
+## grpchead-024
+`balancer/rls/balancer.go:509` — `<-b.done.Done()`
+
+```go
+  494  	b.closed.Fire()
+  495  	b.purgeTicker.Stop()
+  496  	if b.ctrlCh != nil {
+  497  		b.ctrlCh.close()
+  498  	}
+  499  	b.unregisterMetricHandler()
+  500  	b.bg.Close()
+  501  	b.stateMu.Unlock()
+  502  
+  503  	b.cacheMu.Lock()
+  504  	b.dataCache.stop()
+  505  	b.cacheMu.Unlock()
+  506  
+  507  	b.updateCh.Close()
+  508  
+  509> 	<-b.done.Done()
+  510  }
+  511  
+  512  func (b *rlsBalancer) ExitIdle() {
+  513  	b.bg.ExitIdle()
+  514  }
+  515  
+  516  // sendNewPickerLocked pushes a new picker on to the channel.
+  517  //
+```
+
+## grpchead-025
+`clientconn.go:461` — `<-bWrapper.serializer.Done()`
+
+```go
+  446  
+  447  	rWrapper := cc.resolverWrapper
+  448  	rWrapper.close()
+  449  	cc.pickerWrapper.reset()
+  450  	bWrapper := cc.balancerWrapper
+  451  	bWrapper.close()
+  452  	cc.csMgr.updateState(connectivity.Idle)
+  453  	cc.addTraceEvent("entering idle mode")
+  454  
+  455  	cc.initIdleStateLocked()
+  456  
+  457  	cc.mu.Unlock()
+  458  
+  459  	// Block until the name resolver and LB policy are closed.
+  460  	<-rWrapper.serializer.Done()
+  461> 	<-bWrapper.serializer.Done()
+  462  
+  463  	// Close all subchannels after the LB policy is closed.
+  464  	for ac := range conns {
+  465  		ac.tearDown(errConnIdling)
+  466  	}
+  467  }
+  468  
+  469  // validateTransportCredentials performs a series of checks on the configured
+```
+
+## grpchead-026
+`security/advancedtls/advancedtls.go:470` — `case err := <-errChannel:`
+
+```go
+  455  	// Use local cfg to avoid clobbering ServerName if using multiple endpoints.
+  456  	cfg := credinternal.CloneTLSConfig(c.config)
+  457  	// We return the full authority name to users without stripping the trailing
+  458  	// port.
+  459  	cfg.ServerName = authority
+  460  
+  461  	peerVerifiedChains := CertificateChains{}
+  462  	cfg.VerifyPeerCertificate, cfg.VerifyConnection = buildVerifyFunc(c, cfg.ServerName, rawConn, &peerVerifiedChains)
+  463  	conn := tls.Client(rawConn, cfg)
+  464  	errChannel := make(chan error, 1)
+  465  	go func() {
+  466  		errChannel <- conn.Handshake()
+  467  		close(errChannel)
+  468  	}()
+  469  	select {
+  470> 	case err := <-errChannel:
+  471  		if err != nil {
+  472  			conn.Close()
+  473  			return nil, nil, err
+  474  		}
+  475  	case <-ctx.Done():
+  476  		conn.Close()
+  477  		return nil, nil, ctx.Err()
+  478  	}
+```
+
+## grpchead-027
+`internal/profiling/buffer/buffer.go:254` — `wg.Wait()`
+
+```go
+  239  	cb.drainMutex.Lock()
+  240  
+  241  	qs := make([]*queue, len(cb.qp))
+  242  	for i := 0; i < len(cb.qp); i++ {
+  243  		qs[i] = cb.qp[i].switchQueues()
+  244  	}
+  245  
+  246  	var wg sync.WaitGroup
+  247  	wg.Add(len(qs))
+  248  	for i := 0; i < len(qs); i++ {
+  249  		go func(qi int) {
+  250  			qs[qi].drainWait()
+  251  			wg.Done()
+  252  		}(i)
+  253  	}
+  254> 	wg.Wait()
+  255  
+  256  	result := make([]any, 0)
+  257  	for i := 0; i < len(qs); i++ {
+  258  		if acquired := atomic.LoadUint32(&qs[i].acquired); acquired < qs[i].size {
+  259  			result = dereferenceAppend(result, qs[i].arr, 0, acquired)
+  260  		} else {
+  261  			result = dereferenceAppend(result, qs[i].arr, 0, qs[i].size)
+  262  		}
+```
+
+## grpchead-028
+`internal/grpcsync/callback_serializer.go:114` — `for cb := range cs.callbacks.Get() {`
+
+```go
+   99  		err = ErrSerializerClosed
+  100  		close(done)
+  101  	})
+  102  	<-done
+  103  	return err
+  104  }
+  105  
+  106  func (cs *CallbackSerializer) run(ctx context.Context) {
+  107  	defer close(cs.done)
+  108  
+  109  	// Close the buffer when the context is canceled
+  110  	// to prevent new callbacks from being added.
+  111  	context.AfterFunc(ctx, cs.callbacks.Close)
+  112  
+  113  	// Run all callbacks.
+  114> 	for cb := range cs.callbacks.Get() {
+  115  		cs.callbacks.Load()
+  116  		cb(ctx)
+  117  	}
+  118  }
+  119  
+  120  // Done returns a channel that is closed after the context passed to
+  121  // NewCallbackSerializer is canceled and all callbacks have been executed.
+  122  func (cs *CallbackSerializer) Done() <-chan struct{} {
+```
+
+## grpchead-029
+`internal/resolver/dns/dns_resolver.go:227` — `case <-d.rn:`
+
+```go
+  212  			// Report error to the underlying grpc.ClientConn.
+  213  			d.cc.ReportError(err)
+  214  		} else {
+  215  			err = d.cc.UpdateState(*state)
+  216  		}
+  217  
+  218  		var nextResolutionTime time.Time
+  219  		if err == nil {
+  220  			// Success resolving, wait for the next ResolveNow. However, also wait 30
+  221  			// seconds at the very least to prevent constantly re-resolving.
+  222  			backoffIndex = 1
+  223  			nextResolutionTime = internal.TimeNowFunc().Add(MinResolutionInterval)
+  224  			select {
+  225  			case <-d.ctx.Done():
+  226  				return
+  227> 			case <-d.rn:
+  228  			}
+  229  		} else {
+  230  			// Poll on an error found in DNS Resolver or an error received from
+  231  			// ClientConn.
+  232  			nextResolutionTime = internal.TimeNowFunc().Add(backoff.DefaultExponential.Backoff(backoffIndex))
+  233  			backoffIndex++
+  234  		}
+  235  		select {
+```
+
+## grpchead-030
+`balancer/rls/balancer.go:352` — `<-done`
+
+```go
+  337  	b.dataCache.updateRLSServerTarget(newCfg.lookupService)
+  338  	if resizeCache {
+  339  		// If the new config changes reduces the size of the data cache, we
+  340  		// might have to evict entries to get the cache size down to the newly
+  341  		// specified size. If we do evict an entry with valid backoff timer,
+  342  		// the new picker needs to be sent to the channel to re-process any
+  343  		// RPCs queued as a result of this backoff timer.
+  344  		b.dataCache.resize(newCfg.cacheSizeBytes)
+  345  	}
+  346  	b.cacheMu.Unlock()
+  347  	// Enqueue an event which will notify us when the above update has been
+  348  	// propagated to all child policies, and the child policies have all
+  349  	// processed their updates, and we have sent a picker update.
+  350  	done := make(chan struct{})
+  351  	b.updateCh.Put(resumePickerUpdates{done: done})
+  352> 	<-done
+  353  	return nil
+  354  }
+  355  
+  356  // handleControlChannelUpdate handles updates to service config fields which
+  357  // influence the control channel to the RLS server.
+  358  //
+  359  // Caller must hold lb.stateMu.
+  360  func (b *rlsBalancer) handleControlChannelUpdate(newCfg *lbConfig) {
+```
+
+## grpchead-031
+`internal/balancer/gracefulswitch/gracefulswitch.go:283` — `gsb.activeGoroutines.Wait()`
+
+```go
+  268  	gsb.updateSubConnState(sc, state, nil)
+  269  }
+  270  
+  271  // Close closes any active child balancers.
+  272  func (gsb *Balancer) Close() {
+  273  	gsb.mu.Lock()
+  274  	gsb.closed = true
+  275  	currentBalancerToClose := gsb.balancerCurrent
+  276  	gsb.balancerCurrent = nil
+  277  	pendingBalancerToClose := gsb.balancerPending
+  278  	gsb.balancerPending = nil
+  279  	gsb.mu.Unlock()
+  280  
+  281  	currentBalancerToClose.Close()
+  282  	pendingBalancerToClose.Close()
+  283> 	gsb.activeGoroutines.Wait()
+  284  }
+  285  
+  286  // balancerWrapper wraps a balancer.Balancer, and overrides some Balancer
+  287  // methods to help cleanup SubConns created by the wrapped balancer.
+  288  //
+  289  // It implements the balancer.ClientConn interface and is passed down in that
+  290  // capacity to the wrapped balancer. It maintains a set of subConns created by
+  291  // the wrapped balancer and calls from the latter to create/update/shutdown
+```
+
+## grpchead-032
+`internal/xds/httpfilter/extproc/ext_proc.go:1328` — `case cs.downstreamSendCh <- req:`
+
+```go
+ 1313  	// Acquire flow control window for downstream to sidestream only if request
+ 1314  	// body is present.
+ 1315  	if bodysize := len(req.GetRequestBody().GetBody()); bodysize > 0 {
+ 1316  		if !cs.acquireDownstreamToSidestreamWindow(int64(bodysize)) {
+ 1317  			if cs.requestDrainStarted.HasFired() {
+ 1318  				return cs.handleClientReqProcStreamFallback()
+ 1319  			}
+ 1320  			return nil, cs.streamError()
+ 1321  		}
+ 1322  	}
+ 1323  
+ 1324  	// downstreamSendCh is unbuffered, so req is either received by
+ 1325  	// sendToProcServerLoop or sent on the dataplane via the requestDrainStarted
+ 1326  	// case.
+ 1327  	select {
+ 1328> 	case cs.downstreamSendCh <- req:
+ 1329  		return nil, nil
+ 1330  	case <-cs.requestDrainStarted.Done():
+ 1331  		return cs.handleClientReqProcStreamFallback()
+ 1332  	case <-cs.procStreamFailed.Done():
+ 1333  		return nil, cs.streamError()
+ 1334  	case <-cs.ctx.Done():
+ 1335  		return nil, cs.streamError()
+ 1336  	}
+```
+
+## grpchead-033
+`internal/transport/http2_client.go:263` — `<-ctxMonitorDone.Done() // Wait for the goroutine below to exit.`
+
+```go
+  248  		if err != nil {
+  249  			conn.Close()
+  250  		}
+  251  	}(conn)
+  252  
+  253  	// The following defer and goroutine monitor the connectCtx for cancellation
+  254  	// and deadline.  On context expiration, the connection is hard closed and
+  255  	// this function will naturally fail as a result.  Otherwise, the defer
+  256  	// waits for the goroutine to exit to prevent the context from being
+  257  	// monitored (and to prevent the connection from ever being closed) after
+  258  	// returning from this function.
+  259  	ctxMonitorDone := grpcsync.NewEvent()
+  260  	newClientCtx, newClientDone := context.WithCancel(connectCtx)
+  261  	defer func() {
+  262  		newClientDone()         // Awaken the goroutine below if connectCtx hasn't expired.
+  263> 		<-ctxMonitorDone.Done() // Wait for the goroutine below to exit.
+  264  	}()
+  265  	go func(conn net.Conn) {
+  266  		defer ctxMonitorDone.Fire() // Signal this goroutine has exited.
+  267  		<-newClientCtx.Done()       // Block until connectCtx expires or the defer above executes.
+  268  		if err := connectCtx.Err(); err != nil {
+  269  			// connectCtx expired before exiting the function.  Hard close the connection.
+  270  			if logger.V(logLevel) {
+  271  				logger.Infof("Aborting due to connect deadline expiring: %v", err)
+```
+
+## grpchead-034
+`clientconn.go:415` — `cc.updateResolverStateAndUnlock(resolver.State{}, err)`
+
+```go
+  400  	// Set state to CONNECTING before building the name resolver
+  401  	// so the channel does not remain in IDLE.
+  402  	cc.csMgr.updateState(connectivity.Connecting)
+  403  
+  404  	// This needs to be called without cc.mu because this builds a new resolver
+  405  	// which might update state or report error inline, which would then need to
+  406  	// acquire cc.mu.
+  407  	if err := cc.resolverWrapper.start(); err != nil {
+  408  		// If resolver creation fails, treat it like an error reported by the
+  409  		// resolver before any valid updates. Set channel's state to
+  410  		// TransientFailure, and set an erroring picker with the resolver build
+  411  		// error, which will returned as part of any subsequent RPCs.
+  412  		logger.Warningf("Failed to start resolver: %v", err)
+  413  		cc.csMgr.updateState(connectivity.TransientFailure)
+  414  		cc.mu.Lock()
+  415> 		cc.updateResolverStateAndUnlock(resolver.State{}, err)
+  416  		return fmt.Errorf("failed to start resolver: %w", err)
+  417  	}
+  418  
+  419  	cc.addTraceEvent("exiting idle mode")
+  420  	return nil
+  421  }
+  422  
+  423  // initIdleStateLocked initializes common state to how it should be while idle.
+```
+
+## grpchead-035
+`xds/googledirectpath/googlec2p.go:166` — `wg.Wait()`
+
+```go
+  151  	if forceXDS {
+  152  		// If the force-xds query parameter is present, GCE metadata server
+  153  		// queries are bypassed.
+  154  		zone = ""
+  155  		ipv6Capable = true
+  156  	} else {
+  157  		// Note that the following calls to getZone() and getIPv6Capable() does I/O,
+  158  		// and has 10 seconds timeout each.
+  159  		//
+  160  		// This should be fine in most of the cases. In certain error cases, this
+  161  		// could block Dial() for up to 10 seconds (each blocking call has its own
+  162  		// goroutine).
+  163  		var wg sync.WaitGroup
+  164  		wg.Go(func() { zone = getZone(httpReqTimeout) })
+  165  		wg.Go(func() { ipv6Capable = getIPv6Capable(httpReqTimeout) })
+  166> 		wg.Wait()
+  167  	}
+  168  
+  169  	xdsServerURI := getXdsServerURI()
+  170  	nodeCfg := newNodeConfig(zone, ipv6Capable, forceXDS)
+  171  	xdsServerCfg := newXdsServerConfig(xdsServerURI)
+  172  	authoritiesCfg := newAuthoritiesConfig(xdsServerCfg)
+  173  
+  174  	cfg := map[string]any{
+```
+
+## grpchead-036
+`server.go:925` — `<-s.done.Done()`
+
+```go
+  910  	s.mu.Lock()
+  911  	s.printf("serving")
+  912  	s.serve = true
+  913  	if s.lis == nil {
+  914  		// Serve called after Stop or GracefulStop.
+  915  		s.mu.Unlock()
+  916  		lis.Close()
+  917  		return ErrServerStopped
+  918  	}
+  919  
+  920  	s.serveWG.Add(1)
+  921  	defer func() {
+  922  		s.serveWG.Done()
+  923  		if s.quit.HasFired() {
+  924  			// Stop or GracefulStop called; block until done and return nil.
+  925> 			<-s.done.Done()
+  926  		}
+  927  	}()
+  928  
+  929  	ls := &listenSocket{
+  930  		Listener: lis,
+  931  		channelz: channelz.RegisterSocket(&channelz.Socket{
+  932  			SocketType:    channelz.SocketTypeListen,
+  933  			Parent:        s.channelz,
+```
+
+## grpchead-037
+`internal/transport/http2_server.go:607` — `<-cancelUpdated`
+
+```go
+  592  		t.writeEarlyAbort(s.id, s.contentSubtype, st, http.StatusOK, !frame.StreamEnded())
+  593  		return nil
+  594  	}
+  595  
+  596  	t.activeStreams[streamID] = s
+  597  	if len(t.activeStreams) == 1 {
+  598  		t.idle = time.Time{}
+  599  	}
+  600  
+  601  	// Start a timer to close the stream on reaching the deadline.
+  602  	if timeoutSet {
+  603  		// We need to wait for s.cancel to be updated before calling
+  604  		// t.closeStream to avoid data races.
+  605  		cancelUpdated := make(chan struct{})
+  606  		timer := internal.TimeAfterFunc(timeout, func() {
+  607> 			<-cancelUpdated
+  608  			t.closeStream(s, true, http2.ErrCodeCancel, false)
+  609  		})
+  610  		oldCancel := s.cancel
+  611  		s.cancel = func() {
+  612  			oldCancel()
+  613  			timer.Stop()
+  614  		}
+  615  		close(cancelUpdated)
+```
+
+## grpchead-038
+`resolver_wrapper.go:179` — `ccr.cc.updateResolverStateAndUnlock(s, nil)`
+
+```go
+  164  	ccr.cc.mu.Lock()
+  165  	ccr.mu.Lock()
+  166  	if ccr.closed {
+  167  		ccr.mu.Unlock()
+  168  		ccr.cc.mu.Unlock()
+  169  		return
+  170  	}
+  171  	s := resolver.State{
+  172  		Addresses:     addrs,
+  173  		ServiceConfig: ccr.curState.ServiceConfig,
+  174  		Endpoints:     addressesToEndpoints(addrs),
+  175  	}
+  176  	ccr.addChannelzTraceEvent(s)
+  177  	ccr.curState = s
+  178  	ccr.mu.Unlock()
+  179> 	ccr.cc.updateResolverStateAndUnlock(s, nil)
+  180  }
+  181  
+  182  // ParseServiceConfig is called by resolver implementations to parse a JSON
+  183  // representation of the service config.
+  184  func (ccr *ccResolverWrapper) ParseServiceConfig(scJSON string) *serviceconfig.ParseResult {
+  185  	return parseServiceConfig(scJSON, ccr.cc.dopts.maxCallAttempts)
+  186  }
+  187  
+```
+
+## grpchead-039
+`internal/transport/handler_server.go:449` — `s.buf.put(recvMsg{err: mapRecvMsgError(err)})`
+
+```go
+  434  	// readerDone is closed when the Body.Read-ing goroutine exits.
+  435  	readerDone := make(chan struct{})
+  436  	go func() {
+  437  		defer close(readerDone)
+  438  
+  439  		for {
+  440  			buf := ht.bufferPool.Get(http2MaxFrameLen)
+  441  			n, err := req.Body.Read(*buf)
+  442  			if n > 0 {
+  443  				*buf = (*buf)[:n]
+  444  				s.buf.put(recvMsg{buffer: mem.NewBuffer(buf, ht.bufferPool)})
+  445  			} else {
+  446  				ht.bufferPool.Put(buf)
+  447  			}
+  448  			if err != nil {
+  449> 				s.buf.put(recvMsg{err: mapRecvMsgError(err)})
+  450  				return
+  451  			}
+  452  		}
+  453  	}()
+  454  
+  455  	// startStream is provided by the *grpc.Server's serveStreams.
+  456  	// It starts a goroutine serving s and exits immediately.
+  457  	// The goroutine that is started is the one that then calls
+```
+
+## grpchead-040
+`resolver/manual/manual.go:111` — `r.mu.Lock()`
+
+```go
+   96  
+   97  // ResolveNow is a noop for Resolver.
+   98  func (r *Resolver) ResolveNow(o resolver.ResolveNowOptions) {
+   99  	r.ResolveNowCallback(o)
+  100  }
+  101  
+  102  // Close is a noop for Resolver.
+  103  func (r *Resolver) Close() {
+  104  	r.CloseCallback()
+  105  }
+  106  
+  107  // UpdateState calls UpdateState(s) on the channel.  If the resolver has not
+  108  // been Built before, this instead sets the initial state of the resolver, like
+  109  // InitialState.
+  110  func (r *Resolver) UpdateState(s resolver.State) {
+  111> 	r.mu.Lock()
+  112  	defer r.mu.Unlock()
+  113  	r.lastSeenState = &s
+  114  	if r.cc == nil {
+  115  		return
+  116  	}
+  117  	err := r.cc.UpdateState(s)
+  118  	r.UpdateStateCallback(err)
+  119  }
+```
+
+## grpchead-041
+`credentials/xds/xds.go:138` — `select {`
+
+```go
+  123  	if useFallback {
+  124  		return c.fallback.ClientHandshake(ctx, authority, rawConn)
+  125  	}
+  126  	defer done()
+  127  
+  128  	// Perform the TLS handshake with the tls.Config that we have. We run the
+  129  	// actual Handshake() function in a goroutine because we need to respect the
+  130  	// deadline specified on the passed in context, and we need a way to cancel
+  131  	// the handshake if the context is cancelled.
+  132  	conn := tls.Client(rawConn, cfg)
+  133  	errCh := make(chan error, 1)
+  134  	go func() {
+  135  		errCh <- conn.Handshake()
+  136  		close(errCh)
+  137  	}()
+  138> 	select {
+  139  	case err := <-errCh:
+  140  		if err != nil {
+  141  			conn.Close()
+  142  			return nil, nil, err
+  143  		}
+  144  	case <-ctx.Done():
+  145  		conn.Close()
+  146  		return nil, nil, ctx.Err()
+```
+
+## grpchead-042
+`internal/transport/http2_client.go:267` — `<-newClientCtx.Done()       // Block until connectCtx expires or the defer above executes.`
+
+```go
+  252  
+  253  	// The following defer and goroutine monitor the connectCtx for cancellation
+  254  	// and deadline.  On context expiration, the connection is hard closed and
+  255  	// this function will naturally fail as a result.  Otherwise, the defer
+  256  	// waits for the goroutine to exit to prevent the context from being
+  257  	// monitored (and to prevent the connection from ever being closed) after
+  258  	// returning from this function.
+  259  	ctxMonitorDone := grpcsync.NewEvent()
+  260  	newClientCtx, newClientDone := context.WithCancel(connectCtx)
+  261  	defer func() {
+  262  		newClientDone()         // Awaken the goroutine below if connectCtx hasn't expired.
+  263  		<-ctxMonitorDone.Done() // Wait for the goroutine below to exit.
+  264  	}()
+  265  	go func(conn net.Conn) {
+  266  		defer ctxMonitorDone.Fire() // Signal this goroutine has exited.
+  267> 		<-newClientCtx.Done()       // Block until connectCtx expires or the defer above executes.
+  268  		if err := connectCtx.Err(); err != nil {
+  269  			// connectCtx expired before exiting the function.  Hard close the connection.
+  270  			if logger.V(logLevel) {
+  271  				logger.Infof("Aborting due to connect deadline expiring: %v", err)
+  272  			}
+  273  			conn.Close()
+  274  		}
+  275  	}(conn)
+```
+
+## grpchead-043
+`internal/xds/httpfilter/extproc/ext_proc.go:1800` — `case cs.controlSendCh <- nil:`
+
+```go
+ 1785  	}
+ 1786  	if err := cs.config.mutationRules.ApplyAdditions(mutation.GetSetHeaders(), md); err != nil {
+ 1787  		return err
+ 1788  	}
+ 1789  	return cs.config.mutationRules.ApplyRemovals(mutation.GetRemoveHeaders(), md)
+ 1790  }
+ 1791  
+ 1792  // halfCloseProcStream gracefully half-closes the external processor stream
+ 1793  // across the background send goroutine by pushing a nil sentinel onto
+ 1794  // controlSendCh.
+ 1795  func (cs *clientStream) halfCloseProcStream() {
+ 1796  	if !cs.procSendClosed.CompareAndSwap(false, true) {
+ 1797  		return
+ 1798  	}
+ 1799  	select {
+ 1800> 	case cs.controlSendCh <- nil:
+ 1801  	case <-cs.ctx.Done():
+ 1802  	case <-cs.procStreamFailed.Done():
+ 1803  	case <-cs.procStreamBypass.Done():
+ 1804  	}
+ 1805  }
+ 1806  
+ 1807  // maybeHalfCloseProcStream half-closes the external processor stream once both
+ 1808  // the request and response directions have completed draining or processing. Do
+```
+
+## grpchead-044
+`internal/xds/clients/xdsclient/ads_stream.go:269` — `s.streamCh <- stream`
+
+```go
+  254  			s.logger.Infof("ADS stream created")
+  255  		}
+  256  
+  257  		s.firstRequest.Store(true)
+  258  		if !s.firstStreamCreated.Load() {
+  259  			s.streamEstablished.Store(true)
+  260  			s.firstStreamCreated.Store(true)
+  261  		}
+  262  
+  263  		// Ensure that the most recently created stream is pushed on the
+  264  		// channel for the `send` goroutine to consume.
+  265  		select {
+  266  		case <-s.streamCh:
+  267  		default:
+  268  		}
+  269> 		s.streamCh <- stream
+  270  
+  271  		// Backoff state is reset upon successful receipt of at least one
+  272  		// message from the server.
+  273  		if s.recv(stream) {
+  274  			return backoff.ErrResetBackoff
+  275  		}
+  276  		return nil
+  277  	}
+```
+
+## grpchead-045
+`resolver_wrapper.go:158` — `ccr.cc.updateResolverStateAndUnlock(resolver.State{}, err)`
+
+```go
+  143  	return ccr.cc.updateResolverStateAndUnlock(s, nil)
+  144  }
+  145  
+  146  // ReportError is called by resolver implementations to report errors
+  147  // encountered during name resolution to gRPC.
+  148  func (ccr *ccResolverWrapper) ReportError(err error) {
+  149  	ccr.cc.mu.Lock()
+  150  	ccr.mu.Lock()
+  151  	if ccr.closed {
+  152  		ccr.mu.Unlock()
+  153  		ccr.cc.mu.Unlock()
+  154  		return
+  155  	}
+  156  	ccr.mu.Unlock()
+  157  	channelz.Warningf(logger, ccr.cc.channelz, "ccResolverWrapper: reporting error to cc: %v", err)
+  158> 	ccr.cc.updateResolverStateAndUnlock(resolver.State{}, err)
+  159  }
+  160  
+  161  // NewAddress is called by the resolver implementation to send addresses to
+  162  // gRPC.
+  163  func (ccr *ccResolverWrapper) NewAddress(addrs []resolver.Address) {
+  164  	ccr.cc.mu.Lock()
+  165  	ccr.mu.Lock()
+  166  	if ccr.closed {
+```
+
+## grpchead-046
+`server.go:1712` — `s.cv.Wait()`
+
+```go
+ 1697  	// Wait for serving threads to be ready to exit.  Only then can we be sure no
+ 1698  	// new conns will be created.
+ 1699  	s.mu.Unlock()
+ 1700  	s.serveWG.Wait()
+ 1701  
+ 1702  	s.mu.Lock()
+ 1703  	defer s.mu.Unlock()
+ 1704  
+ 1705  	if graceful {
+ 1706  		s.drainAllServerTransportsLocked()
+ 1707  	} else {
+ 1708  		s.closeServerTransportsLocked()
+ 1709  	}
+ 1710  
+ 1711  	for len(s.conns) != 0 {
+ 1712> 		s.cv.Wait()
+ 1713  	}
+ 1714  	s.conns = nil
+ 1715  
+ 1716  	if s.opts.numServerWorkers > 0 {
+ 1717  		// Closing the channel (only once, via sync.OnceFunc) after all the
+ 1718  		// connections have been closed above ensures that there are no
+ 1719  		// goroutines executing the callback passed to st.HandleStreams (where
+ 1720  		// the channel is written to).
+```
+
+## grpchead-047
+`internal/xds/balancer/priority/balancer.go:205` — `<-done`
+
+```go
+  190  	}
+  191  
+  192  	// This will sync the states of all children to the new updated
+  193  	// priorities. Includes starting/stopping child balancers when necessary.
+  194  	// Block picker updates until all children have had a chance to call
+  195  	// UpdateState to prevent races where, e.g., the active priority reports
+  196  	// transient failure but a higher priority may have reported something that
+  197  	// made it active, and if the transient failure update is handled first,
+  198  	// RPCs could fail.
+  199  	b.inhibitPickerUpdates = true
+  200  	// Add an item to queue to notify us when the current items in the queue
+  201  	// are done and syncPriority has been called.
+  202  	done := make(chan struct{})
+  203  	b.childBalancerStateUpdate.Put(resumePickerUpdates{done: done})
+  204  	b.mu.Unlock()
+  205> 	<-done
+  206  
+  207  	return nil
+  208  }
+  209  
+  210  func (b *priorityBalancer) ResolverError(err error) {
+  211  	if b.logger.V(2) {
+  212  		b.logger.Infof("Received error from the resolver: %v", err)
+  213  	}
+```
+
+## grpchead-048
+`balancer/autosharding/internal/sharding/sharding.go:595` — `if c.onAssignmentError != nil {`
+
+```go
+  580  
+  581  	if c.validAssignmentReported {
+  582  		return
+  583  	}
+  584  
+  585  	// If the timer fired concurrently with a non-timer error that acquired mu
+  586  	// first and already stopped initialAssignmentTimer, drop the timer error so
+  587  	// it does not overwrite the more informative error.
+  588  	if errors.Is(err, errInitialAssignmentTimeout) && c.initialAssignmentTimer == nil {
+  589  		return
+  590  	}
+  591  	if c.initialAssignmentTimer != nil {
+  592  		c.initialAssignmentTimer.Stop()
+  593  		c.initialAssignmentTimer = nil
+  594  	}
+  595> 	if c.onAssignmentError != nil {
+  596  		c.onAssignmentError(err)
+  597  	}
+  598  }
+  599  
+  600  // close closes the autosharding client, cancelling the context used for the
+  601  // streaming RPC and waiting for the run goroutine to exit.
+  602  //
+  603  // It is guaranteed that no more callbacks will be invoked once this returns.
+```
+
+## grpchead-049
+`internal/transport/http2_server.go:1458` — `t.controlBuf.put(&goAway{code: g.code, debugData: g.debugData})`
+
+```go
+ 1443  	if err := t.framer.fr.WriteGoAway(math.MaxUint32, http2.ErrCodeNo, g.debugData); err != nil {
+ 1444  		return false, err
+ 1445  	}
+ 1446  	if err := t.framer.fr.WritePing(false, goAwayPing.data); err != nil {
+ 1447  		return false, err
+ 1448  	}
+ 1449  	go func() {
+ 1450  		timer := time.NewTimer(5 * time.Second)
+ 1451  		defer timer.Stop()
+ 1452  		select {
+ 1453  		case <-t.drainEvent.Done():
+ 1454  		case <-timer.C:
+ 1455  		case <-t.done:
+ 1456  			return
+ 1457  		}
+ 1458> 		t.controlBuf.put(&goAway{code: g.code, debugData: g.debugData})
+ 1459  	}()
+ 1460  	return false, nil
+ 1461  }
+ 1462  
+ 1463  func (t *http2Server) socketMetrics() *channelz.EphemeralSocketMetrics {
+ 1464  	return &channelz.EphemeralSocketMetrics{
+ 1465  		LocalFlowControlWindow:  int64(t.fc.getSize()),
+ 1466  		RemoteFlowControlWindow: t.getOutFlowWindow(),
+```
+
+## grpchead-050
+`internal/resolver/delegatingresolver/delegatingresolver.go:185` — `r.childMu.Lock()`
+
+```go
+  170  	}
+  171  	url := *r.proxyURL
+  172  	url.Scheme = "dns"
+  173  	url.Path = "/" + r.proxyURL.Host
+  174  	url.Host = "" // Clear the Host field to conform to the "dns:///" format
+  175  
+  176  	proxyTarget := resolver.Target{URL: url}
+  177  	wcc := &wrappingClientConn{
+  178  		stateListener: r.updateProxyResolverState,
+  179  		parent:        r,
+  180  	}
+  181  	return proxyBuilder.Build(proxyTarget, wcc, opts)
+  182  }
+  183  
+  184  func (r *delegatingResolver) ResolveNow(o resolver.ResolveNowOptions) {
+  185> 	r.childMu.Lock()
+  186  	defer r.childMu.Unlock()
+  187  	r.targetResolver.ResolveNow(o)
+  188  	r.proxyResolver.ResolveNow(o)
+  189  }
+  190  
+  191  func (r *delegatingResolver) Close() {
+  192  	r.childMu.Lock()
+  193  	defer r.childMu.Unlock()
+```
+
+## grpchead-051
+`stream.go:975` — `<-a.transportStream.Done()`
+
+```go
+  960  			if cs.attempt, err = cs.newAttemptLocked(false /* isTransparent */); err != nil {
+  961  				cs.mu.Unlock()
+  962  				cs.finish(err)
+  963  				return err
+  964  			}
+  965  		}
+  966  		a := cs.attempt
+  967  		cs.mu.Unlock()
+  968  		err := op(a)
+  969  		cs.mu.Lock()
+  970  		if a != cs.attempt {
+  971  			// We started another attempt already.
+  972  			continue
+  973  		}
+  974  		if err == io.EOF {
+  975> 			<-a.transportStream.Done()
+  976  		}
+  977  		if err == nil || (err == io.EOF && a.transportStream.Status().Code() == codes.OK) {
+  978  			onSuccess()
+  979  			cs.mu.Unlock()
+  980  			return err
+  981  		}
+  982  		if err := cs.retryLocked(a, err); err != nil {
+  983  			cs.mu.Unlock()
+```
+
+## grpchead-052
+`credentials/jwt/token_file_call_creds.go:82` — `c.mu.Lock()`
+
+```go
+   67  
+   68  // GetRequestMetadata gets the current request metadata, refreshing tokens if
+   69  // required. This implementation follows the PerRPCCredentials interface.  The
+   70  // tokens will get automatically refreshed if they are about to expire or if
+   71  // they haven't been loaded successfully yet.
+   72  // If it's not possible to extract a token from the file, UNAVAILABLE is
+   73  // returned.
+   74  // If the token is extracted but invalid, then UNAUTHENTICATED is returned.
+   75  // If errors are encountered, a backoff is applied before retrying.
+   76  func (c *jwtTokenFileCallCreds) GetRequestMetadata(ctx context.Context, _ ...string) (map[string]string, error) {
+   77  	ri, _ := credentials.RequestInfoFromContext(ctx)
+   78  	if err := credentials.CheckSecurityLevel(ri.AuthInfo, credentials.PrivacyAndIntegrity); err != nil {
+   79  		return nil, fmt.Errorf("cannot send secure credentials on an insecure connection: %v", err)
+   80  	}
+   81  
+   82> 	c.mu.Lock()
+   83  	defer c.mu.Unlock()
+   84  
+   85  	if c.isTokenValidLocked() {
+   86  		needsPreemptiveRefresh := time.Until(c.cachedExpiry) < preemptiveRefreshThreshold
+   87  		if needsPreemptiveRefresh && !c.pendingRefresh {
+   88  			// Start refresh if not pending (handling the prior RPC may have
+   89  			// just spawned a goroutine).
+   90  			c.pendingRefresh = true
+```
+
+## grpchead-053
+`internal/transport/controlbuf.go:946` — `o.resp <- l.estdStreams[o.streamID]`
+
+```go
+  931  }
+  932  
+  933  func (l *loopyWriter) pingHandler(p *ping) error {
+  934  	if !p.ack {
+  935  		l.bdpEst.timesnap(p.data)
+  936  	}
+  937  	return l.framer.fr.WritePing(p.ack, p.data)
+  938  
+  939  }
+  940  
+  941  func (l *loopyWriter) outFlowControlSizeRequestHandler(o *outFlowControlSizeRequest) {
+  942  	o.resp <- l.sendQuota
+  943  }
+  944  
+  945  func (l *loopyWriter) outStreamRequestHandler(o *outStreamRequestForTesting) {
+  946> 	o.resp <- l.estdStreams[o.streamID]
+  947  }
+  948  
+  949  func (l *loopyWriter) cleanupStreamHandler(c *cleanupStream) error {
+  950  	c.onWrite()
+  951  	if str, ok := l.estdStreams[c.streamID]; ok {
+  952  		// On the server side it could be a trailers-only response or
+  953  		// a RST_STREAM before stream initialization thus the stream might
+  954  		// not be established yet.
+```
+
+## grpchead-054
+`internal/transport/client_stream.go:136` — `<-s.headerChan`
+
+```go
+  121  
+  122  // Unprocessed indicates whether the server did not process this stream --
+  123  // i.e. it sent a refused stream or GOAWAY including this stream ID.
+  124  func (s *ClientStream) Unprocessed() bool {
+  125  	return s.unprocessed.Load()
+  126  }
+  127  
+  128  func (s *ClientStream) waitOnHeader() {
+  129  	select {
+  130  	case <-s.ctx.Done():
+  131  		// Close the stream to prevent headers/trailers from changing after
+  132  		// this function returns.
+  133  		s.Close(ContextErr(s.ctx.Err()))
+  134  		// headerChan could possibly not be closed yet if closeStream raced
+  135  		// with operateHeaders; wait until it is closed explicitly here.
+  136> 		<-s.headerChan
+  137  	case <-s.headerChan:
+  138  	}
+  139  }
+  140  
+  141  // RecvCompress returns the compression algorithm applied to the inbound
+  142  // message. It is empty string if there is no compression applied.
+  143  func (s *ClientStream) RecvCompress() string {
+  144  	s.waitOnHeader()
+```
+
+## grpchead-055
+`internal/transport/transport.go:347` — `m := <-r.recv.get()`
+
+```go
+  332  	case <-r.ctxDone:
+  333  		// Note that this adds the ctx error to the end of recv buffer, and
+  334  		// reads from the head. This will delay the error until recv buffer is
+  335  		// empty, thus will delay ctx cancellation in Recv().
+  336  		//
+  337  		// It's done this way to fix a race between ctx cancel and trailer. The
+  338  		// race was, stream.Recv() may return ctx error if ctxDone wins the
+  339  		// race, but stream.Trailer() may return a non-nil md because the stream
+  340  		// was not marked as done when trailer is received. This closeStream
+  341  		// call will mark stream as done, thus fix the race.
+  342  		//
+  343  		// TODO: delaying ctx error seems like a unnecessary side effect. What
+  344  		// we really want is to mark the stream as done, and return ctx error
+  345  		// faster.
+  346  		r.clientStream.Close(ContextErr(r.ctx.Err()))
+  347> 		m := <-r.recv.get()
+  348  		return r.readAdditional(m, n)
+  349  	case m := <-r.recv.get():
+  350  		return r.readAdditional(m, n)
+  351  	}
+  352  }
+  353  
+  354  func (r *recvBufferReader) readMessageHeaderAdditional(m recvMsg, header []byte) (n int, err error) {
+  355  	r.recv.load()
+```
+
+## grpchead-056
+`balancer/grpclb/grpclb_remote_balancer.go:290` — `reply, err := s.Recv()`
+
+```go
+  275  	ccw.wg.Add(1)
+  276  	go ccw.watchRemoteBalancer()
+  277  	return nil
+  278  }
+  279  
+  280  // close closed the ClientConn to remote balancer, and waits until all
+  281  // goroutines to finish.
+  282  func (ccw *remoteBalancerCCWrapper) close() {
+  283  	close(ccw.done)
+  284  	ccw.cc.Close()
+  285  	ccw.wg.Wait()
+  286  }
+  287  
+  288  func (ccw *remoteBalancerCCWrapper) readServerList(s *balanceLoadClientStream) error {
+  289  	for {
+  290> 		reply, err := s.Recv()
+  291  		if err != nil {
+  292  			if err == io.EOF {
+  293  				return errServerTerminatedConnection
+  294  			}
+  295  			return fmt.Errorf("grpclb: failed to recv server list: %v", err)
+  296  		}
+  297  		if serverList := reply.GetServerList(); serverList != nil {
+  298  			ccw.lb.processServerList(serverList)
+```
+
+## grpchead-057
+`internal/transport/http2_client.go:1865` — `t.kpDormancyCond.Wait()`
+
+```go
+ 1850  				// between the call to Signal() from Close() and the call to
+ 1851  				// Wait() here, whereby the keepalive goroutine ends up
+ 1852  				// blocking on the condition variable which will never be
+ 1853  				// signalled again.
+ 1854  				t.mu.Unlock()
+ 1855  				return
+ 1856  			}
+ 1857  			if len(t.activeStreams) < 1 && !t.kp.PermitWithoutStream {
+ 1858  				// If a ping was sent out previously (because there were active
+ 1859  				// streams at that point) which wasn't acked and its timeout
+ 1860  				// hadn't fired, but we got here and are about to go dormant,
+ 1861  				// we should make sure that we unconditionally send a ping once
+ 1862  				// we awaken.
+ 1863  				outstandingPing = false
+ 1864  				t.kpDormant = true
+ 1865> 				t.kpDormancyCond.Wait()
+ 1866  			}
+ 1867  			t.kpDormant = false
+ 1868  			t.mu.Unlock()
+ 1869  
+ 1870  			// We get here either because we were dormant and a new stream was
+ 1871  			// created which unblocked the Wait() call, or because the
+ 1872  			// keepalive timer expired. In both cases, we need to send a ping.
+ 1873  			if !outstandingPing {
+```
+
+## grpchead-058
+`internal/profiling/buffer/buffer.go:250` — `qs[qi].drainWait()`
+
+```go
+  235  // Drain allocates and returns an array of things Pushed in to the circular
+  236  // buffer. Push order is not maintained; that is, if B was Pushed after A,
+  237  // drain may return B at a lower index than A in the returned array.
+  238  func (cb *CircularBuffer) Drain() []any {
+  239  	cb.drainMutex.Lock()
+  240  
+  241  	qs := make([]*queue, len(cb.qp))
+  242  	for i := 0; i < len(cb.qp); i++ {
+  243  		qs[i] = cb.qp[i].switchQueues()
+  244  	}
+  245  
+  246  	var wg sync.WaitGroup
+  247  	wg.Add(len(qs))
+  248  	for i := 0; i < len(qs); i++ {
+  249  		go func(qi int) {
+  250> 			qs[qi].drainWait()
+  251  			wg.Done()
+  252  		}(i)
+  253  	}
+  254  	wg.Wait()
+  255  
+  256  	result := make([]any, 0)
+  257  	for i := 0; i < len(qs); i++ {
+  258  		if acquired := atomic.LoadUint32(&qs[i].acquired); acquired < qs[i].size {
+```
+
+## grpchead-059
+`internal/transport/http2_server.go:1400` — `t.controlBuf.put(&goAway{code: http2.ErrCodeNo, debugData: []byte(debugData), headsUp: true})`
+
+```go
+ 1385  	t.controlBuf.put(&cleanupStream{
+ 1386  		streamID: s.id,
+ 1387  		rst:      rst,
+ 1388  		rstCode:  rstCode,
+ 1389  		onWrite:  func() {},
+ 1390  	})
+ 1391  }
+ 1392  
+ 1393  func (t *http2Server) Drain(debugData string) {
+ 1394  	t.mu.Lock()
+ 1395  	defer t.mu.Unlock()
+ 1396  	if t.drainEvent != nil {
+ 1397  		return
+ 1398  	}
+ 1399  	t.drainEvent = grpcsync.NewEvent()
+ 1400> 	t.controlBuf.put(&goAway{code: http2.ErrCodeNo, debugData: []byte(debugData), headsUp: true})
+ 1401  }
+ 1402  
+ 1403  var goAwayPing = &ping{data: [8]byte{1, 6, 1, 8, 0, 3, 3, 9}}
+ 1404  
+ 1405  // Handles outgoing GoAway and returns true if loopy needs to put itself
+ 1406  // in draining mode.
+ 1407  func (t *http2Server) outgoingGoAwayHandler(g *goAway) (bool, error) {
+ 1408  	t.maxStreamMu.Lock()
+```

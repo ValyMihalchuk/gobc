@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8b764a51b26678f80e69b576a17f3030fc40adc4f43d5476cc626f4b1acc5c6f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 91,\n      \"op\": \"receive from stop channel in select with no default\"\n    }\n  ],\n  \"waits_for\": \"the stop channel is never closed, so the receive never proceeds\",\n  \"reason\": \"The goroutine started by run() blocks forever waiting for a stop signal that is never sent\"\n}",
+ "prompt_tokens": 1127,
+ "completion_tokens": 746,
+ "latency": 11.353,
+ "finish_reason": "stop"
+}

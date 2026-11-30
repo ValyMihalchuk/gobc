@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "21c52fdfa255351b010f6be8ddf96cce7a724d7e24123213dc844a8c053c9331",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"No goroutine can block forever; the only problematic operation (Cond.Wait) would panic rather than deadlock.\"\n}",
+ "prompt_tokens": 1071,
+ "completion_tokens": 1865,
+ "latency": 22.933,
+ "finish_reason": "stop"
+}

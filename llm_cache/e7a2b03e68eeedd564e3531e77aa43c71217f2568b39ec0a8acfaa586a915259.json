@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e7a2b03e68eeedd564e3531e77aa43c71217f2568b39ec0a8acfaa586a915259",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutex acquisitions have matching releases and no circular wait occurs; no channel or other blocking operation can deadlock.\"\n}",
+ "prompt_tokens": 1080,
+ "completion_tokens": 753,
+ "latency": 11.751,
+ "finish_reason": "stop"
+}

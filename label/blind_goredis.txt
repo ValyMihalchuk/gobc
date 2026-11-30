@@ -1,0 +1,787 @@
+# Blind labelling: possible blocking operations in go-redis (source root `subjects/go-redis`)
+
+For each item, decide whether the operation at the given line can block forever (a goroutine leak or deadlock)
+on a feasible execution. Read the surrounding code and whatever else in the repository you need (callers, partner
+goroutines, channel creation and buffer sizes, lock helpers, WaitGroup.Go). Labels: `bug`, `by-design` (waits only because
+the caller never cancels/closes/stops something it must, or a remote peer never answers), `safe`, `unsure`.
+Give one line of reason (≤ 30 words).
+
+## goredis-001
+`internal/pool/pool_sticky.go:184` — `p.ch <- cn`
+
+```go
+  169  func (p *StickyConnPool) removeConn(ctx context.Context, cn *Conn, reason error) {
+  170  	if p.newConnOnGet {
+  171  		p.pool.RemoveWithoutTurn(ctx, cn, reason)
+  172  	} else {
+  173  		p.pool.Remove(ctx, cn, reason)
+  174  	}
+  175  }
+  176  
+  177  func (p *StickyConnPool) Remove(ctx context.Context, cn *Conn, reason error) {
+  178  	defer func() {
+  179  		if recover() != nil {
+  180  			p.removeConn(ctx, cn, ErrClosed)
+  181  		}
+  182  	}()
+  183  	p._badConnError.Store(BadConnError{wrapped: reason})
+  184> 	p.ch <- cn
+  185  }
+  186  
+  187  // RemoveWithoutTurn has the same behavior as Remove for StickyConnPool
+  188  // since StickyConnPool doesn't use a turn-based queue system.
+  189  func (p *StickyConnPool) RemoveWithoutTurn(ctx context.Context, cn *Conn, reason error) {
+  190  	p.Remove(ctx, cn, reason)
+  191  }
+  192  
+```
+
+## goredis-002
+`multidb_fd.go:256` — `<-fut.batch.done`
+
+```go
+  241  	for attempt := 0; ; attempt++ {
+  242  		want, token, reject := r.target()
+  243  		if !reject && want == nil {
+  244  			want, reject = r.hdLaneLocked()
+  245  			token = fdOutcomeToken{}
+  246  		}
+  247  		if reject {
+  248  			return r.rejectClosed(cmd)
+  249  		}
+  250  		if want == nil || attempt >= fdLaneAttempts {
+  251  			// Drain first, then wait for the diverted command itself while
+  252  			// laneSem is held: the async divert runs on its own goroutine, and a
+  253  			// later command must not reach a new lane before it completes.
+  254  			r.drainLaneLocked()
+  255  			fut := r.divert(ctx, cmd)
+  256> 			<-fut.batch.done
+  257  			return fut
+  258  		}
+  259  		if r.lane.Load() != want {
+  260  			r.drainLaneLocked()
+  261  			r.lane.Store(want)
+  262  		}
+  263  		fut := want.submitToken(ctx, cmd, token)
+  264  		if fut.batch != completedBatch || !errors.Is(cmd.Err(), ErrClosed) {
+```
+
+## goredis-003
+`multidb_core.go:2201` — `<-c.stopCh`
+
+```go
+ 2186  
+ 2187  		// Start the fallback clock now, not at the zero time: otherwise the
+ 2188  		// first tick's time.Since is effectively infinite and always runs
+ 2189  		// fallback immediately (before any member has had a chance to settle).
+ 2190  		lastFallbackCheck := time.Now()
+ 2191  
+ 2192  		// Bind the probe context to shutdown: close() closes stopCh, so
+ 2193  		// canceling here interrupts an in-flight probe for members whose clients
+ 2194  		// honor context (ContextTimeoutEnabled, or bounded by a finite
+ 2195  		// ReadTimeout), keeping close() from waiting a full probe pass. A member
+ 2196  		// with no socket timeout and no ContextTimeoutEnabled can still block a
+ 2197  		// raw read past the cancel — that remains a documented misconfiguration.
+ 2198  		ctx, cancel := context.WithCancel(context.Background())
+ 2199  		defer cancel()
+ 2200  		go func() {
+ 2201> 			<-c.stopCh
+ 2202  			cancel()
+ 2203  		}()
+ 2204  
+ 2205  		for {
+ 2206  			select {
+ 2207  			case <-c.stopCh:
+ 2208  				return
+ 2209  			case <-ticker.C:
+```
+
+## goredis-004
+`ring.go:1043` — `errs <- err`
+
+```go
+ 1028  
+ 1029  			// TODO: retry?
+ 1030  			shard, err := c.sharding.GetByName(hash)
+ 1031  			if err != nil {
+ 1032  				setCmdsErr(cmds, err)
+ 1033  				return
+ 1034  			}
+ 1035  
+ 1036  			hook := shard.Client.processPipelineHook
+ 1037  			if tx {
+ 1038  				cmds = wrapMultiExec(ctx, cmds)
+ 1039  				hook = shard.Client.processTxPipelineHook
+ 1040  			}
+ 1041  
+ 1042  			if err = hook(ctx, cmds); err != nil {
+ 1043> 				errs <- err
+ 1044  			}
+ 1045  		}(hash, cmds)
+ 1046  	}
+ 1047  
+ 1048  	wg.Wait()
+ 1049  	close(errs)
+ 1050  
+ 1051  	if err := <-errs; err != nil {
+```
+
+## goredis-005
+`osscluster_router.go:601` — `results <- nodeResult{cmdCopy, err}`
+
+```go
+  586  	results := make(chan nodeResult, len(nodes))
+  587  	var wg sync.WaitGroup
+  588  
+  589  	for _, node := range nodes {
+  590  		wg.Add(1)
+  591  		go func(n *clusterNode) {
+  592  			defer wg.Done()
+  593  			cmdCopy := cmd.Clone()
+  594  			targetSlot := -1
+  595  			if targetSlots != nil {
+  596  				if slot, ok := targetSlots[n]; ok {
+  597  					targetSlot = slot
+  598  				}
+  599  			}
+  600  			err := c.executeParallelTarget(ctx, n, targetSlot, cmdCopy)
+  601> 			results <- nodeResult{cmdCopy, err}
+  602  		}(node)
+  603  	}
+  604  
+  605  	go func() {
+  606  		wg.Wait()
+  607  		close(results)
+  608  	}()
+  609  
+```
+
+## goredis-006
+`command.go:582` — `<-b.done`
+
+```go
+  567  	}
+  568  	select {
+  569  	case <-b.done:
+  570  		return
+  571  	default:
+  572  	}
+  573  	if b.isExecutorGoroutine() {
+  574  		// A hook on one of the batch's own executor goroutines (the
+  575  		// dispatcher, or a cluster per-node executor) is reading this
+  576  		// command's result BEFORE next() has executed it. Blocking would
+  577  		// self-deadlock (the batch completes only after that goroutine
+  578  		// returns); return the not-yet-executed state instead — the same
+  579  		// view a plain pipeline hook has before next().
+  580  		return
+  581  	}
+  582> 	<-b.done
+  583  }
+  584  
+  585  // rawErr returns the command error WITHOUT awaiting. The internal
+  586  // execution/serialization path (setCmdsErr, cmdsFirstErr, and the cmdString
+  587  // formatter — public String methods await before calling it) uses it so that
+  588  // reading errors while a batch is being executed does not deadlock on the
+  589  // batch's own completion signal.
+  590  func (cmd *baseCmd) rawErr() error { return cmd.err }
+```
+
+## goredis-007
+`autopipeline_fullduplex.go:1152` — `<-hookDone // reply landed (or the command was failed)`
+
+```go
+ 1137  				// panic recovery for a custom Cmder whose SetErr panicked (the normal
+ 1138  				// assignment below), so a second unguarded call here would panic again
+ 1139  				// mid-unwind — unrecovered, since this defer's own recover() has already
+ 1140  				// fired — and kill the hostHook goroutine before b.close() wakes the
+ 1141  				// waiter.
+ 1142  				fdSetErrSafe(cmd, fmt.Errorf("redis: autopipeline: panic in full-duplex process hook: %v", r))
+ 1143  			}
+ 1144  			internal.Logger.Printf(ctx, "autopipeline: recovered full-duplex hook panic: %v\n%s", r, debug.Stack())
+ 1145  			if b.fdOutcomeOwed {
+ 1146  				fd.reportOutcome(ctx, cmd, nil, b.fdOutcomeGroup, token)
+ 1147  			}
+ 1148  			b.close()
+ 1149  		}
+ 1150  	}()
+ 1151  	err := fd.ap.pipeliner.withProcessHook(ctx, cmd, func(context.Context, Cmder) error {
+ 1152> 		<-hookDone // reply landed (or the command was failed)
+ 1153  		awaited = true
+ 1154  		return cmd.rawErr() // direct read: cmd.Err() would await batch.done, which
+ 1155  		//                     this goroutine itself closes below → self-deadlock.
+ 1156  	})
+ 1157  	// A hook that SHORT-CIRCUITS (returns without calling next) never received
+ 1158  	// hookDone, but the command is already on the wire and the reader will still
+ 1159  	// write into cmd: await that before releasing the caller. The command still
+ 1160  	// executed; the hook's error is honored anyway (see the FullDuplex GoDoc).
+```
+
+## goredis-008
+`sentinel.go:1213` — `for err := range errCh {`
+
+```go
+ 1198  				cancel()
+ 1199  			})
+ 1200  
+ 1201  			if sentinelCli != c.sentinel {
+ 1202  				_ = sentinelCli.Close()
+ 1203  			}
+ 1204  		}(i, sentinelAddr)
+ 1205  	}
+ 1206  
+ 1207  	wg.Wait()
+ 1208  	close(errCh)
+ 1209  	if masterAddr != "" {
+ 1210  		return masterAddr, nil
+ 1211  	}
+ 1212  	errs := make([]error, 0, len(errCh))
+ 1213> 	for err := range errCh {
+ 1214  		errs = append(errs, err)
+ 1215  	}
+ 1216  	return "", fmt.Errorf("redis: all sentinels specified in configuration are unreachable: %w", errors.Join(errs...))
+ 1217  }
+ 1218  
+ 1219  func (c *sentinelFailover) replicaAddrs(ctx context.Context, useDisconnected bool) ([]string, error) {
+ 1220  	c.mu.RLock()
+ 1221  	sentinel := c.sentinel
+```
+
+## goredis-009
+`autopipeline_fullduplex.go:1133` — `<-hookDone`
+
+```go
+ 1118  	// crash the process (and leave the caller blocked on b). Recover, fail the
+ 1119  	// command, and close the batch so the waiter always wakes — mirroring the
+ 1120  	// dispatch path's recoverDispatchPanic.
+ 1121  	// awaited tracks whether hookDone has already been received, so no path awaits
+ 1122  	// it twice. hookDone is closed (not sent) by complete(), so a second receive is
+ 1123  	// harmless in practice, but tracking it keeps the recover path unambiguously
+ 1124  	// free of a redundant await regardless of where a panic lands.
+ 1125  	awaited := false
+ 1126  	defer func() {
+ 1127  		if r := recover(); r != nil {
+ 1128  			// The command was already streamed, so the reader still owns cmd and will
+ 1129  			// write its reply into it. If hookDone was not yet awaited (a panic before
+ 1130  			// next(), or before the short-circuit await below), await it here so the
+ 1131  			// reader's writes happen-before the caller's reads.
+ 1132  			if !awaited {
+ 1133> 				<-hookDone
+ 1134  			}
+ 1135  			if cmd.rawErr() == nil {
+ 1136  				// fdSetErrSafe, not a raw SetErr: this call itself is already inside a
+ 1137  				// panic recovery for a custom Cmder whose SetErr panicked (the normal
+ 1138  				// assignment below), so a second unguarded call here would panic again
+ 1139  				// mid-unwind — unrecovered, since this defer's own recover() has already
+ 1140  				// fired — and kill the hostHook goroutine before b.close() wakes the
+ 1141  				// waiter.
+```
+
+## goredis-010
+`csc_miss_coalesce.go:484` — `req.done <- err`
+
+```go
+  469  	if mc.wireBytes.Add(delta) > cscMissWireBudgetBytes {
+  470  		mc.wireBytes.Add(-delta) // roll back; reserved stays the estimate for the defer release
+  471  		return false
+  472  	}
+  473  	req.reserved = actual
+  474  	return true
+  475  }
+  476  
+  477  // settle releases req's wire-budget reservation and wakes its caller, exactly
+  478  // once. Every path that finishes a QUEUED request (applyAndSettle, settleErr, and
+  479  // the shutdown drain) funnels through here, so the budget a request holds while its
+  480  // wire sits in mc.ch/inflight is returned precisely when that wire is done. Requests
+  481  // that never reach the queue release their reservation in fetch instead.
+  482  func (mc *cscMissCoalescer) settle(req *cscMissReq, err error) {
+  483  	mc.releaseWireBytes(req.reserved)
+  484> 	req.done <- err
+  485  }
+  486  
+  487  // emitReplyErr records the native error metric for a settled REPLY error (e.g.
+  488  // redis.Nil, WRONGTYPE) at the point the caller consumes it — the single
+  489  // emission site for coalesced reply errors, giving parity with processWithRetry
+  490  // on the uncoalesced path while staying exactly-once per operation. Excluded:
+  491  // session errors and shed retries (processCached re-runs those through
+  492  // processWithRetry, which emits its own outcome) and the cancellation branch (a
+```
+
+## goredis-011
+`multidb/healthcheck_lag_aware.go:474` — `wg.Wait()`
+
+```go
+  459  				return
+  460  			}
+  461  			healthy, err := h.checkLagHealth(checkCtx, t.host, t.port)
+  462  			if healthy {
+  463  				return
+  464  			}
+  465  			if err == nil {
+  466  				err = fmt.Errorf("multidb: master %s did not pass the lag check", t.addr)
+  467  			}
+  468  			once.Do(func() {
+  469  				firstErr = err
+  470  				cancel()
+  471  			})
+  472  		}(t)
+  473  	}
+  474> 	wg.Wait()
+  475  	// Only the first failure cancels checkCtx, so firstErr is never a check
+  476  	// canceled by it. With no failure the parent context may still be done.
+  477  	if firstErr != nil {
+  478  		return false, firstErr
+  479  	}
+  480  	if err := ctx.Err(); err != nil {
+  481  		return false, err
+  482  	}
+```
+
+## goredis-012
+`multidb_core.go:703` — `results <- verdict{id: id, healthy: healthy}`
+
+```go
+  688  	// could otherwise settle after a later pass declared its member healthy
+  689  	// (a slow probe that a deadline stopped waiting for), and open the
+  690  	// breaker of the member just selected active. Each pass also has its own
+  691  	// context, so a probe the pass no longer waits for is stopped instead of
+  692  	// left running.
+  693  	runPass := func() (int, error) {
+  694  		probeHealthy = make(map[int]bool, len(c.dbs))
+  695  		passCtx, cancelPass := context.WithCancel(ctx)
+  696  		defer cancelPass()
+  697  		results := make(chan verdict, len(c.dbs))
+  698  		for id, db := range c.dbs {
+  699  			go func(id int, db *multidbDatabase) {
+  700  				start := time.Now()
+  701  				healthy := db.checkHealthyNoRecord(passCtx, c.opts.HealthCheckTimeout, db.checks)
+  702  				c.recorder().RecordMultiDBHealthCheck(passCtx, db.fqdn, healthy, time.Since(start))
+  703> 				results <- verdict{id: id, healthy: healthy}
+  704  			}(id, db)
+  705  		}
+  706  		healthy := 0
+  707  		for seen := 0; seen < len(c.dbs); {
+  708  			// ctx before verdicts: select picks among ready cases at random,
+  709  			// so a verdict sent as ctx ended (from the probe whose check
+  710  			// canceled it, or one that noticed the cancellation late) could
+  711  			// otherwise be counted, and a canceled construction could meet
+```
+
+## goredis-013
+`ring.go:1051` — `if err := <-errs; err != nil {`
+
+```go
+ 1036  			hook := shard.Client.processPipelineHook
+ 1037  			if tx {
+ 1038  				cmds = wrapMultiExec(ctx, cmds)
+ 1039  				hook = shard.Client.processTxPipelineHook
+ 1040  			}
+ 1041  
+ 1042  			if err = hook(ctx, cmds); err != nil {
+ 1043  				errs <- err
+ 1044  			}
+ 1045  		}(hash, cmds)
+ 1046  	}
+ 1047  
+ 1048  	wg.Wait()
+ 1049  	close(errs)
+ 1050  
+ 1051> 	if err := <-errs; err != nil {
+ 1052  		return err
+ 1053  	}
+ 1054  	return cmdsFirstErr(cmds)
+ 1055  }
+ 1056  
+ 1057  func (c *Ring) Watch(ctx context.Context, fn func(*Tx) error, keys ...string) error {
+ 1058  	if len(keys) == 0 {
+ 1059  		return fmt.Errorf("redis: Watch requires at least one key")
+```
+
+## goredis-014
+`csc_miss_coalesce.go:425` — `<-mc.serializeSem`
+
+```go
+  410  		mc.noteSerializing()
+  411  		return true
+  412  	case <-t.C:
+  413  		return false
+  414  	case <-mc.stop:
+  415  		return false
+  416  	}
+  417  }
+  418  
+  419  // releaseSerialize returns a slot taken by a successful acquireSerialize.
+  420  func (mc *cscMissCoalescer) releaseSerialize() {
+  421  	if mc.serializeSem == nil {
+  422  		return
+  423  	}
+  424  	mc.serializing.Add(-1)
+  425> 	<-mc.serializeSem
+  426  }
+  427  
+  428  // noteSerializing records the peak concurrent serialization count for the
+  429  // admission-bound test; called only under a freshly taken slot.
+  430  func (mc *cscMissCoalescer) noteSerializing() {
+  431  	n := uint64(mc.serializing.Add(1))
+  432  	for {
+  433  		m := mc.maxSerializing.Load()
+```
+
+## goredis-015
+`internal/pool/pool_sticky.go:156` — `p.ch <- cn`
+
+```go
+  141  
+  142  func (p *StickyConnPool) Put(ctx context.Context, cn *Conn) {
+  143  	defer func() {
+  144  		if recover() != nil {
+  145  			p.freeConn(ctx, cn)
+  146  		}
+  147  	}()
+  148  	// A connection marked for removal on release (it may hold unread
+  149  	// replies) must not be served to the next Get: record it as a bad
+  150  	// connection — exactly like Remove — so Get refuses and the underlying
+  151  	// connection is removed from the parent pool when the sticky pool
+  152  	// unwinds (the parent's Put honors the same mark).
+  153  	if reason := cn.CloseOnPutReason(); reason != "" {
+  154  		p._badConnError.Store(BadConnError{wrapped: errors.New(reason)})
+  155  	}
+  156> 	p.ch <- cn
+  157  }
+  158  
+  159  func (p *StickyConnPool) freeConn(ctx context.Context, cn *Conn) {
+  160  	if err := p.badConnError(); err != nil {
+  161  		p.removeConn(ctx, cn, err)
+  162  	} else if p.discardOnClose || p.newConnOnGet {
+  163  		p.removeConn(ctx, cn, ErrClosed)
+  164  	} else {
+```
+
+## goredis-016
+`autopipeline.go:1976` — `<-f.batch.done`
+
+```go
+ 1961  		if f.cmd != nil {
+ 1962  			return f.cmd.Err()
+ 1963  		}
+ 1964  		return errZeroAutoFuture
+ 1965  	}
+ 1966  	select {
+ 1967  	case <-f.batch.done:
+ 1968  	default:
+ 1969  		// Same self-deadlock guard as baseCmd.await(): a pipeline hook on
+ 1970  		// the batch's own dispatch goroutine waiting a future pre-next()
+ 1971  		// would block a channel only its goroutine can close. Give it the
+ 1972  		// not-yet-executed view instead.
+ 1973  		if f.batch.isExecutorGoroutine() {
+ 1974  			return f.cmd.rawErr()
+ 1975  		}
+ 1976> 		<-f.batch.done
+ 1977  	}
+ 1978  	return f.cmd.Err()
+ 1979  }
+ 1980  
+ 1981  // WaitContext is like Wait but stops waiting when ctx is done. The command
+ 1982  // still executes and its result remains readable once its batch completes —
+ 1983  // ctx abandons only this wait, it does not cancel the command (per-command
+ 1984  // contexts are not honored after enqueue; see the AutoPipeliner doc).
+```
+
+## goredis-017
+`internal/pool/conn_state.go:331` — `w.done <- nil`
+
+```go
+  316  	// atomic would let a fast goroutine's Transition(StateIdle) leak into our
+  317  	// view, causing us to wake multiple waiters at once and breaking FIFO
+  318  	// execution ordering.
+  319  	currentState := sm.GetState()
+  320  
+  321  	for {
+  322  		processed := false
+  323  
+  324  		for elem := sm.waiters.Front(); elem != nil; elem = elem.Next() {
+  325  			w := elem.Value.(*waiter)
+  326  
+  327  			if _, valid := w.validStates[currentState]; valid {
+  328  				if sm.state.CompareAndSwap(uint32(currentState), uint32(w.targetState)) {
+  329  					sm.waiters.Remove(elem)
+  330  					sm.waiterCount.Add(-1)
+  331> 					w.done <- nil
+  332  					currentState = w.targetState
+  333  				} else {
+  334  					// State changed concurrently. Keep the waiter where it is:
+  335  					// AwaitAndTransition holds elem and removes it on timeout.
+  336  					currentState = sm.GetState()
+  337  				}
+  338  				processed = true
+  339  				break
+```
+
+## goredis-018
+`sentinel.go:1188` — `errCh <- err`
+
+```go
+ 1173  	)
+ 1174  
+ 1175  	ctx, cancel := context.WithCancel(ctx)
+ 1176  	defer cancel()
+ 1177  
+ 1178  	for i, sentinelAddr := range c.sentinelAddrs {
+ 1179  		wg.Add(1)
+ 1180  		go func(i int, addr string) {
+ 1181  			defer wg.Done()
+ 1182  			sentinelCli := NewSentinelClient(c.opt.sentinelOptions(addr))
+ 1183  			addrVal, err := sentinelCli.GetMasterAddrByName(ctx, c.opt.MasterName).Result()
+ 1184  			if err != nil {
+ 1185  				internal.Logger.Printf(ctx, "sentinel: GetMasterAddrByName addr=%s, master=%q failed: %s",
+ 1186  					addr, c.opt.MasterName, err)
+ 1187  				_ = sentinelCli.Close()
+ 1188> 				errCh <- err
+ 1189  				return
+ 1190  			}
+ 1191  
+ 1192  			once.Do(func() {
+ 1193  				masterAddr = net.JoinHostPort(addrVal[0], addrVal[1])
+ 1194  				// Push working sentinel to the top
+ 1195  				c.sentinelAddrs[0], c.sentinelAddrs[i] = c.sentinelAddrs[i], c.sentinelAddrs[0]
+ 1196  				c.setSentinel(ctx, sentinelCli)
+```
+
+## goredis-019
+`autopipeline_fullduplex.go:1162` — `<-hookDone`
+
+```go
+ 1147  			}
+ 1148  			b.close()
+ 1149  		}
+ 1150  	}()
+ 1151  	err := fd.ap.pipeliner.withProcessHook(ctx, cmd, func(context.Context, Cmder) error {
+ 1152  		<-hookDone // reply landed (or the command was failed)
+ 1153  		awaited = true
+ 1154  		return cmd.rawErr() // direct read: cmd.Err() would await batch.done, which
+ 1155  		//                     this goroutine itself closes below → self-deadlock.
+ 1156  	})
+ 1157  	// A hook that SHORT-CIRCUITS (returns without calling next) never received
+ 1158  	// hookDone, but the command is already on the wire and the reader will still
+ 1159  	// write into cmd: await that before releasing the caller. The command still
+ 1160  	// executed; the hook's error is honored anyway (see the FullDuplex GoDoc).
+ 1161  	if !awaited {
+ 1162> 		<-hookDone
+ 1163  		awaited = true
+ 1164  	}
+ 1165  	// fdSetErrSafe: a panicking custom Cmder here must not escape unrecovered —
+ 1166  	// the recover above only guards its OWN callers, not this line, and an
+ 1167  	// escaping panic would skip b.close() and leave the waiter blocked forever.
+ 1168  	fdSetErrSafe(cmd, err) // honor a hook that rewrote / short-circuited the result
+ 1169  	if b.fdOutcomeOwed {
+ 1170  		// The owner's report, on the chain's final result (see finish).
+```
+
+## goredis-020
+`osscluster.go:2517` — `wg.Wait()`
+
+```go
+ 2502  
+ 2503  	for _, slave := range state.Slaves {
+ 2504  		wg.Add(1)
+ 2505  		go func(node *clusterNode) {
+ 2506  			defer wg.Done()
+ 2507  			err := fn(ctx, node.Client)
+ 2508  			if err != nil {
+ 2509  				select {
+ 2510  				case errCh <- err:
+ 2511  				default:
+ 2512  				}
+ 2513  			}
+ 2514  		}(slave)
+ 2515  	}
+ 2516  
+ 2517> 	wg.Wait()
+ 2518  
+ 2519  	select {
+ 2520  	case err := <-errCh:
+ 2521  		return err
+ 2522  	default:
+ 2523  		return nil
+ 2524  	}
+ 2525  }
+```
+
+## goredis-021
+`multidb/healthcheck_lag_aware.go:457` — `defer func() { <-sem }()`
+
+```go
+  442  
+  443  	checkCtx, cancel := context.WithCancel(ctx)
+  444  	defer cancel()
+  445  	var (
+  446  		wg       sync.WaitGroup
+  447  		once     sync.Once
+  448  		firstErr error
+  449  	)
+  450  	sem := make(chan struct{}, maxConcurrentMasterChecks)
+  451  	for _, t := range targets {
+  452  		wg.Add(1)
+  453  		go func(t target) {
+  454  			defer wg.Done()
+  455  			select {
+  456  			case sem <- struct{}{}:
+  457> 				defer func() { <-sem }()
+  458  			case <-checkCtx.Done():
+  459  				return
+  460  			}
+  461  			healthy, err := h.checkLagHealth(checkCtx, t.host, t.port)
+  462  			if healthy {
+  463  				return
+  464  			}
+  465  			if err == nil {
+```
+
+## goredis-022
+`multidb_fd.go:502` — `total += ch.Len()`
+
+```go
+  487  		return nil, err
+  488  	}
+  489  	if child.fd == nil && child.clusterFD == nil {
+  490  		_ = child.Close()
+  491  		return nil, nil
+  492  	}
+  493  	return child, nil
+  494  }
+  495  
+  496  // len sums the backlog of the children and of the half-duplex lane, for
+  497  // AutoPipeliner.Len. hd is never one of the children.
+  498  func (r *multidbFDRouter) len() int {
+  499  	r.mu.RLock()
+  500  	total := 0
+  501  	for _, ch := range r.children {
+  502> 		total += ch.Len()
+  503  	}
+  504  	r.mu.RUnlock()
+  505  	if hd := r.hd.Load(); hd != nil {
+  506  		total += hd.Len()
+  507  	}
+  508  	return total
+  509  }
+  510  
+```
+
+## goredis-023
+`autopipeline_cluster_fd.go:467` — `total += ch.Len()`
+
+```go
+  452  			r.evictHooks = make(map[*Client]struct{})
+  453  		}
+  454  		r.evictHooks[nc] = struct{}{}
+  455  		r.children[nc] = child
+  456  	}
+  457  	r.mu.Unlock()
+  458  	return child, false
+  459  }
+  460  
+  461  // len sums the pending backlog across all node children, for AutoPipeliner.Len.
+  462  func (r *clusterFDRouter) len() int {
+  463  	r.mu.RLock()
+  464  	defer r.mu.RUnlock()
+  465  	total := 0
+  466  	for _, ch := range r.children {
+  467> 		total += ch.Len()
+  468  	}
+  469  	return total
+  470  }
+  471  
+  472  // close closes every node child and waits for each drain to finish. Called from
+  473  // the parent's drain before the parent's own (empty) shard sweep, and before
+  474  // clusterNodes closes the node clients — so each child flushes its accepted
+  475  // commands on the still-open node connection. A child may already have been
+```
+
+## goredis-024
+`multidb_core.go:2252` — `defer passives.Wait()`
+
+```go
+ 2237  	// HealthCheckTimeout each) before it could switch.
+ 2238  	if active, _ := c.activeSnapshot(); active != nil {
+ 2239  		for i, db := range dbs {
+ 2240  			if db == active {
+ 2241  				dbs[0], dbs[i] = dbs[i], dbs[0]
+ 2242  				break
+ 2243  			}
+ 2244  		}
+ 2245  	}
+ 2246  
+ 2247  	// Passives are probed concurrently, after the active: one slow or
+ 2248  	// unreachable passive (up to HealthCheckTimeout each) must not push back the
+ 2249  	// next pass, and with it the active's next probe, by the sum of all their
+ 2250  	// timeouts. Each passive's probe touches only its own member.
+ 2251  	var passives sync.WaitGroup
+ 2252> 	defer passives.Wait()
+ 2253  	for _, db := range dbs {
+ 2254  		select {
+ 2255  		case <-c.stopCh:
+ 2256  			return
+ 2257  		default:
+ 2258  		}
+ 2259  		// Re-read the active each iteration, not once before the loop: a
+ 2260  		// concurrent failover during the (up to HealthCheckTimeout per member)
+```
+
+## goredis-025
+`internal/multidb/healthprobe.go:51` — `results <- runCheckSafely(ctx, i, check)`
+
+```go
+   36  // counts as failed. The first failure cancels the others.
+   37  func RunChecks(ctx context.Context, n int, check func(ctx context.Context, i int) bool) bool {
+   38  	if n == 0 {
+   39  		return true
+   40  	}
+   41  	ctx, cancel := context.WithCancel(ctx)
+   42  	defer cancel()
+   43  
+   44  	// Buffered so a worker never blocks on send after an early return.
+   45  	results := make(chan bool, n)
+   46  	var wg sync.WaitGroup
+   47  	for i := 0; i < n; i++ {
+   48  		wg.Add(1)
+   49  		go func(i int) {
+   50  			defer wg.Done()
+   51> 			results <- runCheckSafely(ctx, i, check)
+   52  		}(i)
+   53  	}
+   54  	go func() { wg.Wait(); close(results) }()
+   55  
+   56  	for ok := range results {
+   57  		if !ok {
+   58  			return false
+   59  		}
+```
+
+## goredis-026
+`multidb_core.go:2386` — `probes.Wait()`
+
+```go
+ 2371  	// "closed", so CheckState alone would fall back onto it. Concurrent, like
+ 2372  	// the passive probes: this runs on the background loop, and serial probes
+ 2373  	// would delay the active's next probe by up to N x HealthCheckTimeout.
+ 2374  	// The highest-weight candidate that passes wins, so a laggy top-weight
+ 2375  	// member cannot shadow a healthy lower-weight one; recording nothing means
+ 2376  	// the probe never evicts a member from failover.
+ 2377  	passed := make([]bool, len(cands))
+ 2378  	var probes sync.WaitGroup
+ 2379  	for i, cand := range cands {
+ 2380  		probes.Add(1)
+ 2381  		go func(i int, db *multidbDatabase) {
+ 2382  			defer probes.Done()
+ 2383  			passed[i] = db.checkHealthyNoRecord(ctx, c.opts.HealthCheckTimeout, db.checks)
+ 2384  		}(i, cand.db)
+ 2385  	}
+ 2386> 	probes.Wait()
+ 2387  	if ctx.Err() != nil {
+ 2388  		return
+ 2389  	}
+ 2390  	top := -1
+ 2391  	for i, cand := range cands {
+ 2392  		if !passed[i] {
+ 2393  			continue
+ 2394  		}
+```

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ca9c66978f62423330953c6df998e8abb10ee0ccbe0f4256ba5497372a4fb78d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 79,\n      \"op\": \"<-doneCh\"\n    }\n  ],\n  \"waits_for\": \"stopCh is never closed because defer close(stopCh) executes only after main returns, but main blocks waiting for it\",\n  \"reason\": \"main blocks on receiving from stopCh, preventing the deferred close from ever running\"\n}",
+ "prompt_tokens": 922,
+ "completion_tokens": 556,
+ "latency": 6.82,
+ "finish_reason": "stop"
+}

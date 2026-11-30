@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "796f121546aaa7dadbdb38e9bbac56ad6ac0e4d568357179ab7d9fad2b306e81",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 63,\n      \"op\": \"send on unbuffered channel s.stop\"\n    }\n  ],\n  \"waits_for\": \"receive from s.stop in monitor goroutine, which cannot happen because monitor is blocked trying to lock the same Container mutex held by StateChanged\",\n  \"reason\": \"StateChanged holds the Container lock while sending on the stop channel, and monitor's default case also tries to lock the Container, causing a deadlock\"\n}",
+ "prompt_tokens": 1018,
+ "completion_tokens": 885,
+ "latency": 10.413,
+ "finish_reason": "stop"
+}

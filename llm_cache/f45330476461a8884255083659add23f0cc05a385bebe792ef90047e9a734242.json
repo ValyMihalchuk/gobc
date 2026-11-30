@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f45330476461a8884255083659add23f0cc05a385bebe792ef90047e9a734242",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The only potentially blocking send is on a channel that is closed by another goroutine, causing a panic rather than a permanent block.\"\n}",
+ "prompt_tokens": 661,
+ "completion_tokens": 938,
+ "latency": 7.769,
+ "finish_reason": "stop"
+}

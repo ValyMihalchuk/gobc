@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e324e0b685d9521aee8611f8317915e3b9aa42ea270264c5a1a96d8c74af65e0",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 267,\n      \"op\": \"<-newClientCtx.Done()\"\n    },\n    {\n      \"line\": 487,\n      \"op\": \"<-readerErrCh\"\n    }\n  ],\n  \"waits_for\": \"newClientCtx cancellation (which occurs in the deferred cleanup) and a value/error on readerErrCh (sent when the server preface is received or an error occurs)\",\n  \"scenario\": \"The caller supplies a context without deadline/cancellation and connects to a server that never sends the HTTP/2 connection preface. The reader goroutine blocks on the network read, never sends on readerErrCh, and the ctx\u2011monitor goroutine blocks waiting for newClientCtx to be cancelled, which never happens because the function is stuck at the receive on line 487.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3918,
+ "completion_tokens": 1116,
+ "latency": 14.17,
+ "finish_reason": "stop"
+}

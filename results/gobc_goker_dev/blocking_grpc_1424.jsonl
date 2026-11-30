@@ -1,0 +1,2 @@
+{"op":"main.go:48:2:recv","file":"main.go","line":48,"func":"(*gobench/goker/blocking/grpc/1424.ClientConn).lbWatcher","kind":"recv","prim":"chan","keys":["ret:*t1#0"],"pattern":"chan-partner","verdict":"unknown","reason":"primitive identity unresolved"}
+{"op":"main.go:85:4:recv","file":"main.go","line":85,"func":"gobench/goker/blocking/grpc/1424.DialContext$1","kind":"recv","prim":"chan","keys":["chan@main.go:83:20"],"pattern":"chan-partner","verdict":"bug","reason":"no partner operation (send/close) on this primitive"}

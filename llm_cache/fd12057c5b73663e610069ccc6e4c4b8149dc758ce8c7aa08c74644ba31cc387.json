@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "fd12057c5b73663e610069ccc6e4c4b8149dc758ce8c7aa08c74644ba31cc387",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 331,\n      \"op\": \"send on wps.watchCh\"\n    }\n  ],\n  \"waits_for\": \"a receive from wps.watchCh in sendLoop, which may be blocked on stream.Send because the client stopped reading\",\n  \"scenario\": \"The client stops reading from the watch stream, causing sendLoop to block on stream.Send and fill the watchCh buffer. The client then sends a CancelRequest, invoking wps.delete which tries to send a cancellation response on the already\u2011full watchCh, blocking forever while holding the mutex.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2727,
+ "completion_tokens": 1771,
+ "latency": 22.912,
+ "finish_reason": "stop"
+}

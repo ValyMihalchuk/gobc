@@ -1,0 +1,12 @@
+# GoKer development / held-out split (committed 2026-11-25, before any [A]/[C] code exists)
+
+Split by project (bugs of one project never straddle the split):
+- **Development (30 annotated blocking kernels):** cockroach (16), etcd (7), grpc (7) — plus their `_fixed` variants.
+- **Held-out (30):** kubernetes (11), moby (11), istio (3), hugo (2), syncthing (2), serving (1) — plus `_fixed`.
+
+Rules: [A]/[C] and every LLM prompt/role are designed, debugged and tuned only on development kernels and on
+development real projects (grpc-go v1.41/HEAD, etcd HEAD). Held-out kernels are run once per frozen configuration;
+any change after seeing held-out results is an amendment and the earlier numbers stay reported.
+Already seen on held-out kernels (disclosed): CT1 LLM diagnosis, GCatch and the oracle-model run were scored on all
+60 kernels before this split; those numbers are reported as such, and no design decision of [A]/[C] uses per-kernel
+held-out outcomes.

@@ -1,0 +1,1 @@
+{"op":"main.go:28:2:recv","file":"main.go","line":28,"func":"(*gobench/goker/blocking/cockroach/13755_fixed.Rows).awaitDone","kind":"recv","prim":"ctx","keys":["ctx@main.go:23:37"],"pattern":"ctx-cancel","verdict":"safe","reason":"partner on every path of close","evidence":["main.go:33"]}

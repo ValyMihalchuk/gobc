@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "65d30954b758ebfdacdb3d40f4e4682e33eda43fbf9b16a56978b820183778ad",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations have corresponding sends or receives, and the stopper is always closed before any goroutine could block waiting on it.\"\n}",
+ "prompt_tokens": 999,
+ "completion_tokens": 1374,
+ "latency": 17.942,
+ "finish_reason": "stop"
+}

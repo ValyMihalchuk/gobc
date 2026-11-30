@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "29bf520e958e1d0452d8d22903ea671f80a4899cc1ec3355873193d231459a30",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 59,\n      \"op\": \"pl.lock.Lock()\"\n    }\n  ],\n  \"waits_for\": \"pop() holds pl.lock (acquired at line 23) forever due to an infinite loop that never unlocks\",\n  \"reason\": \"pop() locks the mutex and never releases it, so the goroutine trying to lock at line 59 blocks forever\"\n}",
+ "prompt_tokens": 755,
+ "completion_tokens": 1441,
+ "latency": 21.528,
+ "finish_reason": "stop"
+}

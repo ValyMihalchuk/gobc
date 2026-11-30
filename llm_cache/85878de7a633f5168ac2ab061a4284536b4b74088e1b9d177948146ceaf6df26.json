@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "85878de7a633f5168ac2ab061a4284536b4b74088e1b9d177948146ceaf6df26",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 177,\n      \"op\": \"receive from result channel\"\n    }\n  ],\n  \"waits_for\": \"a value sent on the result channel by the goroutine performing s.tr.pipelineRt.RoundTrip and reading the response body\",\n  \"scenario\": \"If a user provides a custom RoundTripper (or underlying transport) whose RoundTrip call never returns, the goroutine never sends on the result channel, causing the select in post to wait forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 1624,
+ "completion_tokens": 1207,
+ "latency": 14.148,
+ "finish_reason": "stop"
+}

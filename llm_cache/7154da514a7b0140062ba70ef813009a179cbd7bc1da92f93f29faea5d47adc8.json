@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7154da514a7b0140062ba70ef813009a179cbd7bc1da92f93f29faea5d47adc8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 25,\n      \"op\": \"receive from v5.a2.Done()\"\n    }\n  ],\n  \"waits_for\": \"the cancel function stored in a1 (v5.a1()) is never called, so the context's Done channel never closes\",\n  \"reason\": \"The goroutine started in m1 blocks forever waiting for the context to be cancelled, which never happens.\"\n}",
+ "prompt_tokens": 620,
+ "completion_tokens": 616,
+ "latency": 7.264,
+ "finish_reason": "stop"
+}

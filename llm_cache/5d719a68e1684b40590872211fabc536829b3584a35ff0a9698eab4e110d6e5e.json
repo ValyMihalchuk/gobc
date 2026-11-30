@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5d719a68e1684b40590872211fabc536829b3584a35ff0a9698eab4e110d6e5e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 10,\n      \"op\": \"send on unbuffered channel\"\n    }\n  ],\n  \"waits_for\": \"receive from channel v2 which is never performed\",\n  \"reason\": \"the goroutine sends on an unbuffered channel that is never read, causing it to block forever\"\n}",
+ "prompt_tokens": 398,
+ "completion_tokens": 363,
+ "latency": 4.838,
+ "finish_reason": "stop"
+}

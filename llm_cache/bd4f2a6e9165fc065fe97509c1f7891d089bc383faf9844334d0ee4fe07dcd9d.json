@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bd4f2a6e9165fc065fe97509c1f7891d089bc383faf9844334d0ee4fe07dcd9d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 91,\n      \"op\": \"receive from channel v10 (a3) with no sender\"\n    }\n  ],\n  \"waits_for\": \"a value sent on channel a3, which is never sent\",\n  \"reason\": \"F5 blocks on a receive from a3 that no goroutine ever sends to, causing the spawned goroutine to hang forever\"\n}",
+ "prompt_tokens": 1153,
+ "completion_tokens": 1242,
+ "latency": 16.684,
+ "finish_reason": "stop"
+}

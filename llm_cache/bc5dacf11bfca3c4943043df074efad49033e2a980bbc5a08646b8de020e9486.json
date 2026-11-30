@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bc5dacf11bfca3c4943043df074efad49033e2a980bbc5a08646b8de020e9486",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutexes are unlocked before returning and WaitGroup Done is always called after m2 returns, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 678,
+ "completion_tokens": 694,
+ "latency": 9.103,
+ "finish_reason": "stop"
+}

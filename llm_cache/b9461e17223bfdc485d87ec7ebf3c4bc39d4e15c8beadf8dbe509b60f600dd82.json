@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b9461e17223bfdc485d87ec7ebf3c4bc39d4e15c8beadf8dbe509b60f600dd82",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The goroutine waiting on the context's Done channel is always unblocked because the cancel function is invoked via M1 before the program exits.\"\n}",
+ "prompt_tokens": 628,
+ "completion_tokens": 363,
+ "latency": 4.35,
+ "finish_reason": "stop"
+}

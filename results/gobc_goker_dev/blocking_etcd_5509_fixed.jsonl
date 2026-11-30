@@ -1,0 +1,1 @@
+{"op":"main.go:108:2:recv","file":"main.go","line":108,"func":"gobench/goker/blocking/etcd/5509_fixed.main","kind":"recv","prim":"chan","keys":["chan@main.go:97:15"],"pattern":"chan-partner","verdict":"safe","reason":"a partner is deferred in main$1","evidence":["main.go:99"]}

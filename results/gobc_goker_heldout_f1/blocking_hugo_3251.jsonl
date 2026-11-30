@@ -1,0 +1,1 @@
+{"op":"main.go:59:10:wgwait","file":"main.go","line":59,"func":"gobench/goker/blocking/hugo/3251.main","kind":"wgwait","prim":"wg","keys":["alloc@main.go:45:7"],"pattern":"wg","verdict":"safe","reason":"a partner is deferred in main$1","evidence":["main.go:49"]}

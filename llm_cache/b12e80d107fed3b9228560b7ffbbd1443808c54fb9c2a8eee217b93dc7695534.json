@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b12e80d107fed3b9228560b7ffbbd1443808c54fb9c2a8eee217b93dc7695534",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 287,\n      \"op\": \"receive from channel\"\n    }\n  ],\n  \"waits_for\": \"a ServiceConfig value to be sent on cc.dopts.scChan\",\n  \"scenario\": \"User provides a non-nil scChan but never sends a ServiceConfig and does not cancel or timeout the context, causing DialContext to block forever at the select waiting for the service config.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3162,
+ "completion_tokens": 911,
+ "latency": 15.224,
+ "finish_reason": "stop"
+}

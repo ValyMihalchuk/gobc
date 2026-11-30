@@ -1,0 +1,1 @@
+{"op":"main.go:15:12:lock","file":"main.go","line":15,"func":"(*gobench/goker/blocking/grpc/795.Server).GracefulStop","kind":"lock","prim":"mutex","keys":["field:main.Server.mu"],"pattern":"double-lock","verdict":"bug","reason":"lock acquired while already held (W) on this path"}

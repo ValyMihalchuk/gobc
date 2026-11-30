@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f5d6b6ead8e7205a805a68546681a960b54eb6f883d7671c73ce3a5447c46dec",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines eventually finish; the nil channel is used only in a select with a default case, so it never blocks.\"\n}",
+ "prompt_tokens": 1107,
+ "completion_tokens": 836,
+ "latency": 11.24,
+ "finish_reason": "stop"
+}

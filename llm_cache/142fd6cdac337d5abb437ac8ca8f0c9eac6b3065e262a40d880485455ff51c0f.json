@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "142fd6cdac337d5abb437ac8ca8f0c9eac6b3065e262a40d880485455ff51c0f",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations have matching partners; the program terminates without any goroutine remaining blocked indefinitely.\"\n}",
+ "prompt_tokens": 865,
+ "completion_tokens": 2509,
+ "latency": 31.413,
+ "finish_reason": "stop"
+}

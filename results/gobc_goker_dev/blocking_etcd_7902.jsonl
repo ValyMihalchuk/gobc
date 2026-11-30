@@ -1,0 +1,2 @@
+{"op":"main.go:49:4:recv","file":"main.go","line":49,"func":"gobench/goker/blocking/etcd/7902.runElectionFunc$4","kind":"recv","prim":"chan","keys":["alloc@main.go:36:7"],"pattern":"chan-partner","verdict":"bug","reason":"no partner operation (send/close) on this primitive"}
+{"op":"main.go:75:9:wgwait","file":"main.go","line":75,"func":"gobench/goker/blocking/etcd/7902.doRounds","kind":"wgwait","prim":"wg","keys":["alloc@main.go:56:6"],"pattern":"wg","verdict":"safe","reason":"a partner is deferred in doRounds$1","evidence":["main.go:60"]}

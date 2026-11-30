@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ea4aecf59e80323ba3824f4ad4a77eddbbfd98b844207cac2ce3736d59a20b83",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines finish: channel v7 is closed after sending, workers read until drained, select has a default preventing blocking on the never\u2011closed context channel.\"\n}",
+ "prompt_tokens": 827,
+ "completion_tokens": 562,
+ "latency": 7.54,
+ "finish_reason": "stop"
+}

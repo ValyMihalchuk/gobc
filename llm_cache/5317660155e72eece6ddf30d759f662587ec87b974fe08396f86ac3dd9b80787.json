@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5317660155e72eece6ddf30d759f662587ec87b974fe08396f86ac3dd9b80787",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 352,\n      \"op\": \"receive from channel\"\n    }\n  ],\n  \"waits_for\": \"close of the done channel sent in the resumePickerUpdates case (line 263)\",\n  \"scenario\": \"If Close() is called concurrently after UpdateClientConnState enqueues a resumePickerUpdates event but before the run goroutine processes it, the run loop may exit on the closed signal without handling the queued event, leaving the done channel never closed and causing the caller to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3320,
+ "completion_tokens": 1066,
+ "latency": 14.266,
+ "finish_reason": "stop"
+}

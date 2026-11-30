@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "55bc7baafdc8d4cb42bcaafc17cb9cf3c69ab23a4f8dab698121b50303f42a55",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines eventually call wg.Done(), so WaitGroup.Wait will not block forever; there are no channel, mutex, or other blocking operations.\"\n}",
+ "prompt_tokens": 721,
+ "completion_tokens": 581,
+ "latency": 8.784,
+ "finish_reason": "stop"
+}

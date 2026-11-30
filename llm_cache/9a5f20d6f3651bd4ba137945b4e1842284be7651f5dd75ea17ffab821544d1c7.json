@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "9a5f20d6f3651bd4ba137945b4e1842284be7651f5dd75ea17ffab821544d1c7",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 778,\n      \"op\": \"mutex Lock\"\n    }\n  ],\n  \"waits_for\": \"mutex unlock held by beginParentSourceChange (line 891) which never releases the lock\",\n  \"scenario\": \"A user calls beginParentSourceChange, which locks s.mu and does not unlock it; later the library's onServerHello tries to lock s.mu and blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2763,
+ "completion_tokens": 1085,
+ "latency": 12.292,
+ "finish_reason": "stop"
+}

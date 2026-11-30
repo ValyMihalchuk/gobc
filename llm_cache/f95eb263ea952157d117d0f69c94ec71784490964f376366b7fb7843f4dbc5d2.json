@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f95eb263ea952157d117d0f69c94ec71784490964f376366b7fb7843f4dbc5d2",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 20,\n      \"op\": \"v2.Wait()\"\n    }\n  ],\n  \"waits_for\": \"the second v2.Done() that never occurs because the loop is blocked before launching the second goroutine\",\n  \"reason\": \"Wait is called inside the loop, so it waits for all goroutine completions before the next iteration can start, causing a deadlock\"\n}",
+ "prompt_tokens": 512,
+ "completion_tokens": 758,
+ "latency": 8.534,
+ "finish_reason": "stop"
+}

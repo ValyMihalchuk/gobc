@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bbc5cfa3b27f6ccbdcd069a9850e0f2cbdbd36b2e3f9735d2a9a33c2fa3f707f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 456,\n      \"op\": \"send on sem channel\"\n    }\n  ],\n  \"waits_for\": \"a receive from the unbuffered sem channel (no goroutine ever receives)\",\n  \"scenario\": \"If maxConcurrentMasterChecks is zero, sem is an unbuffered channel; each goroutine blocks on the send at line 456, never proceeding to release the WaitGroup, causing CheckMasters to hang.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2172,
+ "completion_tokens": 728,
+ "latency": 7.579,
+ "finish_reason": "stop"
+}

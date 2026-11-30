@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "470529bde9b174ba039bf170061f9ee7f6131e2431cace8f4becf0b550045674",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 51, \"op\": \"receive\" },\n    { \"line\": 53, \"op\": \"receive\" },\n    { \"line\": 77, \"op\": \"send\" }\n  ],\n  \"waits_for\": \"wr.report.Stats() to send a Stats value (for line 51), wr.baseReport.Run() to send a string (for line 53), and a receiver on baseReport.Results() to accept the forwarded Result (for line 77)\",\n  \"scenario\": \"If the underlying baseReport's Run() never yields a string, or the wrapped report's Stats() never yields a Stats, or the baseReport's Results() channel is not being read, the goroutine started in Run() or processResults() will block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1068,
+ "completion_tokens": 1251,
+ "latency": 15.528,
+ "finish_reason": "stop"
+}

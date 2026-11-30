@@ -1,0 +1,1 @@
+{"model": "qwen3-coder-next", "temperature": 0, "max_tokens": 8192, "note": "client default only; every script in this artifact passes model gpt-oss-120b explicitly (temperature 0)"}

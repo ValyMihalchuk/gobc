@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "9d0e58e253fe6170fe3a3589ba33e6a13467eefd6251d347015505e76cdafab5",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 98,\n      \"op\": \"select\"\n    }\n  ],\n  \"waits_for\": \"receive from errc channel or stream.Context().Done()\",\n  \"scenario\": \"A client opens a LeaseKeepAlive stream, sends no keep\u2011alive messages and never cancels or closes the stream; ls.leaseKeepAlive blocks waiting for input and never returns, so errc is never written and the context is never done, causing the select to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 528,
+ "completion_tokens": 712,
+ "latency": 9.198,
+ "finish_reason": "stop"
+}

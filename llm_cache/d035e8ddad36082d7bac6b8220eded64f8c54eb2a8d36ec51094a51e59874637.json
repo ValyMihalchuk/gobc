@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d035e8ddad36082d7bac6b8220eded64f8c54eb2a8d36ec51094a51e59874637",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"svm.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the mutex already held by the same goroutine (locked at line 12)\",\n  \"reason\": \"hotAddVHDsAtStart holds the mutex and calls hotRemoveVHDsAtStart, which tries to lock the same non\u2011reentrant mutex, causing a deadlock\"\n}",
+ "prompt_tokens": 459,
+ "completion_tokens": 435,
+ "latency": 4.98,
+ "finish_reason": "stop"
+}

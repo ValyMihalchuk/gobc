@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b5dea414f5d1d4d9c07e3023c928f5a75c281a66a6e8ed99d1255672f43c6715",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines eventually terminate; channels are closed before any senders block indefinitely and WaitGroup counters are balanced.\"\n}",
+ "prompt_tokens": 1489,
+ "completion_tokens": 1890,
+ "latency": 21.807,
+ "finish_reason": "stop"
+}

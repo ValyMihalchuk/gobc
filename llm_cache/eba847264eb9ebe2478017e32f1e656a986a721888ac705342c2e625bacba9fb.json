@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "eba847264eb9ebe2478017e32f1e656a986a721888ac705342c2e625bacba9fb",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\"line\": 32, \"op\": \"<-v5.a3\"},\n    {\"line\": 20, \"op\": \"<-v3.a1\"}\n  ],\n  \"waits_for\": \"a3 is never closed because m1 never receives from a2, and after the first exchange a1 and a2 have no pending sends\",\n  \"reason\": \"M2 can select the receive from a3, blocking forever and preventing m1 from receiving on a2 to close a3, leading to a deadlock\"\n}",
+ "prompt_tokens": 692,
+ "completion_tokens": 2171,
+ "latency": 31.239,
+ "finish_reason": "stop"
+}

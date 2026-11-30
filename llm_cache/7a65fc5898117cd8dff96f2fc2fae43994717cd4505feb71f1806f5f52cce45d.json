@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7a65fc5898117cd8dff96f2fc2fae43994717cd4505feb71f1806f5f52cce45d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 25,\n      \"op\": \"v2.a3 <- v4\"\n    }\n  ],\n  \"waits_for\": \"a receiver on channel a3 (v2.a3) which never exists\",\n  \"reason\": \"m1 sends on an unbuffered channel a3 that is never read, causing it to block forever\"\n}",
+ "prompt_tokens": 636,
+ "completion_tokens": 859,
+ "latency": 10.127,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "14b0a4d323f68d3a59508e1e927c262893be4e928095a60bfe08db03d5c746ba",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 355, \"op\": \"WaitGroup.Wait\" },\n    { \"line\": 360, \"op\": \"WaitGroup.Wait\" }\n  ],\n  \"waits_for\": \"the read() goroutine to finish (wg.Done), which only occurs after the PTY read loop exits and readCloseCh is closed\",\n  \"scenario\": \"A user calls ExpectProcess.Wait() or Close() while the underlying process is still running and its PTY reader is blocked waiting for a newline or EOF, so the WaitGroup never reaches zero.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2583,
+ "completion_tokens": 765,
+ "latency": 9.267,
+ "finish_reason": "stop"
+}

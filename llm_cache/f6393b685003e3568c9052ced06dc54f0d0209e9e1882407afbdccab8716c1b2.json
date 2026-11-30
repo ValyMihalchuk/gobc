@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f6393b685003e3568c9052ced06dc54f0d0209e9e1882407afbdccab8716c1b2",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1400,\n      \"op\": \"controlBuf.put (channel send)\"\n    }\n  ],\n  \"waits_for\": \"loopy writer goroutine reading from controlBuf\",\n  \"scenario\": \"If Drain is called after the loopy writer goroutine has exited (e.g., due to a prior transport error or closure), the control buffer is no longer being drained, causing the put operation to block forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3454,
+ "completion_tokens": 540,
+ "latency": 6.857,
+ "finish_reason": "stop"
+}

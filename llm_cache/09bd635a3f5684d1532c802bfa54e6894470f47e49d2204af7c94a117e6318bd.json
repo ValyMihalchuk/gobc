@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "09bd635a3f5684d1532c802bfa54e6894470f47e49d2204af7c94a117e6318bd",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1898,\n      \"op\": \"receive from call.done channel\"\n    },\n    {\n      \"line\": 3133,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"call.done to be closed (reload completion) or all launched goroutine to call wg.Done\",\n  \"scenario\": \"If c.reload(ctx) never returns (e.g., network hang) the first Reload caller never closes call.done, causing any concurrent Reload call to block forever at line 1898. Similarly, if processPipelineNode blocks (e.g., a client request hangs) the goroutine never calls wg.Done, causing wg.Wait at line 3133 to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2850,
+ "completion_tokens": 1117,
+ "latency": 10.917,
+ "finish_reason": "stop"
+}

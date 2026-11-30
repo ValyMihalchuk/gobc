@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e35ca684779e3fe190a21cdbd46ba71d42f90a9c14942a6ba94b0a2f7d840470",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 15,\n      \"op\": \"proxy.connTrackLock.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the mutex lock acquired in the previous iteration that was never released because the continue bypasses Unlock()\",\n  \"reason\": \"A continue statement skips the Unlock, causing the goroutine to deadlock on the next Lock call\"\n}",
+ "prompt_tokens": 492,
+ "completion_tokens": 481,
+ "latency": 6.035,
+ "finish_reason": "stop"
+}

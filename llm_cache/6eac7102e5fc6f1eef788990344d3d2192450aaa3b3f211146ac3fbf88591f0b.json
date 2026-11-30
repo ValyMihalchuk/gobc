@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6eac7102e5fc6f1eef788990344d3d2192450aaa3b3f211146ac3fbf88591f0b",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All synchronization primitives are correctly paired and the goroutine eventually exits after Close sets the cancel function to nil.\"\n}",
+ "prompt_tokens": 1187,
+ "completion_tokens": 1359,
+ "latency": 22.016,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f7529130e3a38f49b0769718bbd40db7745404ac5c8894462008d1afc34870de",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 227,\n      \"op\": \"receive from channel d.rn\"\n    },\n    {\n      \"line\": 203,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"a send on d.rn triggered by ResolveNow (or context cancellation)\",\n  \"scenario\": \"After a successful DNS lookup, the watcher goroutine blocks waiting for a ResolveNow signal; if the user never calls ResolveNow and does not close the resolver, the goroutine never proceeds, causing Close to block forever on wg.Wait.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1170,
+ "completion_tokens": 700,
+ "latency": 8.666,
+ "finish_reason": "stop"
+}

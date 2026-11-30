@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "329d0c0ecb542e9443543af3fef4b6338695c01713b60afa289cd4503f1300c9",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 125,\n      \"op\": \"send on unbuffered channel lt.Events\"\n    }\n  ],\n  \"waits_for\": \"a receiver on lt.Events (processEventsUntil) that may never start because Stop can be called before the receiver goroutine is scheduled\",\n  \"reason\": \"If the send blocks before the receiver runs, Quiesce waits for the task count to drop, but the blocked send never calls FinishTask, causing a deadlock.\"\n}",
+ "prompt_tokens": 1476,
+ "completion_tokens": 1469,
+ "latency": 21.18,
+ "finish_reason": "stop"
+}

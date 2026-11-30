@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "49305e21d2ba1fca088199b265fa6035437275bd1c31f5ebd27228a66e0e5c5c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\"line\": 20, \"op\": \"Cond.Wait\"},\n    {\"line\": 46, \"op\": \"v5.m1()\"},\n    {\"line\": 50, \"op\": \"<-v6 receive\"}\n  ],\n  \"waits_for\": \"Cond.Signal/Broadcast on v5.a2 that never occurs\",\n  \"reason\": \"m1 waits for a1 to become true but no goroutine ever signals the condition, so the goroutine blocks in Wait and the main goroutine blocks waiting for its completion.\"\n}",
+ "prompt_tokens": 757,
+ "completion_tokens": 661,
+ "latency": 8.511,
+ "finish_reason": "stop"
+}

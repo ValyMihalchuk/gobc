@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "507e21550519aba0317a3d268d9c313360b167edbad9d0ccff4849f1299a0d4f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 37,\n      \"op\": \"send on channel v15 (v2 <- v3) may block forever\"\n    },\n    {\n      \"line\": 50,\n      \"op\": \"receive from channel v5.a5 may block forever\"\n    },\n    {\n      \"line\": 123,\n      \"op\": \"receive from channel v16 may block forever\"\n    }\n  ],\n  \"waits_for\": \"the send on v15 (line 37) waits for a receive in the goroutine that reads from v15, but that goroutine can exit early (line 103) and never close v16, so the receive on v16 (line 123) and the receive on a5 (line 50) never happen\",\n  \"reason\": \"random early termination of the v15\u2011reading goroutine can leave sends blocked and prevent required channel closures\"\n}",
+ "prompt_tokens": 1379,
+ "completion_tokens": 2055,
+ "latency": 25.082,
+ "finish_reason": "stop"
+}

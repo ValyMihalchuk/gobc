@@ -1,0 +1,42 @@
+diff --git a/client/v3/kv.go b/client/v3/kv.go
+index c0d3ace31..724e46f2e 100644
+--- a/client/v3/kv.go
++++ b/client/v3/kv.go
+@@ -179,11 +179,18 @@ func (kv *kv) GetStream(ctx context.Context, key string, opts ...OpOption) (GetS
+ 			resp, err := c.Recv()
+ 			if err != nil {
+ 				if !errors.Is(err, io.EOF) {
+-					respCh <- RangeStreamResponse{closeErr: ContextError(ctx, err)}
++					select {
++					case respCh <- RangeStreamResponse{closeErr: ContextError(ctx, err)}:
++					case <-ctx.Done():
++					}
+ 				}
+ 				return
+ 			}
+-			respCh <- RangeStreamResponse{RangeResponse: resp.RangeResponse}
++			select {
++			case respCh <- RangeStreamResponse{RangeResponse: resp.RangeResponse}:
++			case <-ctx.Done():
++				return
++			}
+ 		}
+ 	}()
+ 	return respCh, nil
+diff --git a/client/v3/naming/endpoints/endpoints_impl.go b/client/v3/naming/endpoints/endpoints_impl.go
+index 5193d9867..af1e6c506 100644
+--- a/client/v3/naming/endpoints/endpoints_impl.go
++++ b/client/v3/naming/endpoints/endpoints_impl.go
+@@ -166,7 +166,11 @@ func (m *endpointManager) watch(ctx context.Context, rev int64, upch chan []*Upd
+ 				deltaUps = append(deltaUps, up)
+ 			}
+ 			if len(deltaUps) > 0 {
+-				upch <- deltaUps
++				select {
++				case upch <- deltaUps:
++				case <-ctx.Done():
++					return
++				}
+ 			}
+ 		}
+ 	}

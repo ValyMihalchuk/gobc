@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5a667ee09922cdaaca086b33194b48a65fe0936036f5f88dcc8c9bc009243eec",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 290, \"op\": \"wg.Wait\" },\n    { \"line\": 606, \"op\": \"wg.Wait\" }\n  ],\n  \"waits_for\": \"WaitGroup.Wait waiting for all launched goroutines to call Done, which may never happen if a sub\u2011command blocks indefinitely\",\n  \"scenario\": \"A user\u2011provided command causes c.executeMultiSlotCommand (or c.executeParallelTarget) to block (e.g., network hang), so the goroutine never reaches its defer wg.Done(), leaving the WaitGroup stuck and the result\u2011aggregation loops waiting forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2334,
+ "completion_tokens": 998,
+ "latency": 10.376,
+ "finish_reason": "stop"
+}

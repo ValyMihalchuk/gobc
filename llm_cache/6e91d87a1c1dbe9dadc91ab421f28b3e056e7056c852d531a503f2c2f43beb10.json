@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6e91d87a1c1dbe9dadc91ab421f28b3e056e7056c852d531a503f2c2f43beb10",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The program contains no channel operations, mutexes, WaitGroups, or other blocking primitives; concurrent calls only cause a data race, not a deadlock.\"\n}",
+ "prompt_tokens": 532,
+ "completion_tokens": 305,
+ "latency": 4.127,
+ "finish_reason": "stop"
+}

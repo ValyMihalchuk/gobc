@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "858a9e64862e107a55cf13f74b3b0c597bcda73226e6f832a047503457626408",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The program contains no channel operations, mutexes, WaitGroups, or other blocking primitives that could cause a goroutine to block forever.\"\n}",
+ "prompt_tokens": 540,
+ "completion_tokens": 214,
+ "latency": 3.651,
+ "finish_reason": "stop"
+}

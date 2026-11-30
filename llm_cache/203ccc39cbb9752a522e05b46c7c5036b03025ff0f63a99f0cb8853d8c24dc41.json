@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "203ccc39cbb9752a522e05b46c7c5036b03025ff0f63a99f0cb8853d8c24dc41",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 42,\n      \"op\": \"net.Dial\"\n    }\n  ],\n  \"waits_for\": \"the TCP connection attempt to succeed or fail (net.Dial to return)\",\n  \"scenario\": \"If a remote endpoint is unreachable, the monitor goroutine calls tryReactivate, which dials the address without a timeout; the dial can block indefinitely, holding the remote's mutex and causing any later calls to remote.isActive (e.g., in pick) to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1771,
+ "completion_tokens": 1306,
+ "latency": 16.838,
+ "finish_reason": "stop"
+}

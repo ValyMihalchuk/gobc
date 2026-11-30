@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "87813da641c641f101c769509bee861e9d8482986025a9f10e7e738f66c302f8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 26,\n      \"op\": \"send on readyForImportCh\"\n    }\n  ],\n  \"waits_for\": \"a receiver to read from readyForImportCh, but restore exits after the first value\",\n  \"reason\": \"restore stops receiving after the first value, so splitAndScatter blocks forever on a send\"\n}",
+ "prompt_tokens": 562,
+ "completion_tokens": 1497,
+ "latency": 21.283,
+ "finish_reason": "stop"
+}

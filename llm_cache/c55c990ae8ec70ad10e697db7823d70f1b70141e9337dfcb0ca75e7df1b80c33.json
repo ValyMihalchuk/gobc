@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c55c990ae8ec70ad10e697db7823d70f1b70141e9337dfcb0ca75e7df1b80c33",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 269,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"receive on s.streamCh in send goroutine (line 292)\",\n  \"scenario\": \"If a user calls Stop, the context is cancelled causing the send goroutine to exit. The runner may still attempt to send a newly created stream on s.streamCh, but no goroutine is receiving, so it blocks forever and prevents runnerDoneCh from closing, causing Stop to hang.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3222,
+ "completion_tokens": 1297,
+ "latency": 16.179,
+ "finish_reason": "stop"
+}

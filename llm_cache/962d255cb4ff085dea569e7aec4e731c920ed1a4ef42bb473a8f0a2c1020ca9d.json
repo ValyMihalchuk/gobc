@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "962d255cb4ff085dea569e7aec4e731c920ed1a4ef42bb473a8f0a2c1020ca9d",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"No goroutine can block indefinitely on mutexes or other synchronization primitives; all locks are released and program may exit before completion but not deadlock.\"\n}",
+ "prompt_tokens": 877,
+ "completion_tokens": 1144,
+ "latency": 14.662,
+ "finish_reason": "stop"
+}

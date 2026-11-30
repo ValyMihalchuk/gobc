@@ -1,0 +1,1 @@
+{"op":"main.go:32:13:wgwait","file":"main.go","line":32,"func":"(*gobench/goker/blocking/moby/25384.Manager).init","kind":"wgwait","prim":"wg","keys":["alloc@main.go:26:6"],"pattern":"wg","verdict":"safe","reason":"a partner is deferred in init$1","evidence":["main.go:30"]}

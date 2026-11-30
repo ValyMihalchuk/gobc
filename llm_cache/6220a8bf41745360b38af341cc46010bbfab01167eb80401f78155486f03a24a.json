@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6220a8bf41745360b38af341cc46010bbfab01167eb80401f78155486f03a24a",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel sends have matching receives and mutex locks are always released, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 650,
+ "completion_tokens": 1635,
+ "latency": 21.441,
+ "finish_reason": "stop"
+}

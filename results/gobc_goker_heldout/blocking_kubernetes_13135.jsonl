@@ -1,0 +1,2 @@
+{"op":"main.go:21:3:recv","file":"main.go","line":21,"func":"gobench/goker/blocking/kubernetes/13135.Util","kind":"recv","prim":"chan","keys":["global:gobench/goker/blocking/kubernetes/13135.StopChannel"],"pattern":"chan","verdict":"safe","reason":"select with default"}
+{"op":"main.go:133:25:wgwait","file":"main.go","line":133,"func":"gobench/goker/blocking/kubernetes/13135.NewCacher","kind":"wgwait","prim":"wg","keys":["field:main.Cacher.initialized"],"pattern":"wg","verdict":"safe","reason":"partner on every path of NewCacher$1$1","evidence":["main.go:127"]}

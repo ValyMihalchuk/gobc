@@ -1,0 +1,794 @@
+[
+ {
+  "kernel": "blocking/cockroach/10790",
+  "ann": [
+   61
+  ],
+  "ann_strip": [
+   49
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/13197",
+  "ann": [
+   34
+  ],
+  "ann_strip": [
+   25
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/13755",
+  "ann": [
+   28
+  ],
+  "ann_strip": [
+   17
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/1462",
+  "ann": [
+   88,
+   124
+  ],
+  "ann_strip": [
+   87,
+   123
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/16167",
+  "ann": [
+   50,
+   73
+  ],
+  "ann_strip": [
+   33,
+   56
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/cockroach/18101",
+  "ann": [
+   39
+  ],
+  "ann_strip": [
+   26
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/2448",
+  "ann": [
+   28
+  ],
+  "ann_strip": [
+   26
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/24808",
+  "ann": [
+   48
+  ],
+  "ann_strip": [
+   48
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/25456",
+  "ann": [
+   47
+  ],
+  "ann_strip": [
+   47
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/35073",
+  "ann": [
+   50
+  ],
+  "ann_strip": [
+   48
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/35931",
+  "ann": [
+   23
+  ],
+  "ann_strip": [
+   21
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/3710",
+  "ann": [
+   37,
+   45
+  ],
+  "ann_strip": [
+   26,
+   34
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/cockroach/584",
+  "ann": [
+   25
+  ],
+  "ann_strip": [
+   25
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/6181",
+  "ann": [
+   28
+  ],
+  "ann_strip": [
+   21
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/cockroach/7504",
+  "ann": [
+   87,
+   96
+  ],
+  "ann_strip": [
+   76,
+   83
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/cockroach/9935",
+  "ann": [
+   36
+  ],
+  "ann_strip": [
+   27
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/etcd/10492",
+  "ann": [
+   18
+  ],
+  "ann_strip": [
+   18
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/etcd/5509",
+  "ann": [
+   29
+  ],
+  "ann_strip": [
+   28
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/etcd/6708",
+  "ann": [
+   48
+  ],
+  "ann_strip": [
+   48
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/etcd/6873",
+  "ann": [
+   37,
+   45
+  ],
+  "ann_strip": [
+   30,
+   38
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/etcd/7443",
+  "ann": [
+   143,
+   160,
+   171,
+   212
+  ],
+  "ann_strip": [
+   143,
+   160,
+   171,
+   210
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/etcd/7492",
+  "ann": [
+   108
+  ],
+  "ann_strip": [
+   101
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/etcd/7902",
+  "ann": [
+   69
+  ],
+  "ann_strip": [
+   52
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/grpc/1353",
+  "ann": [
+   66,
+   76,
+   80
+  ],
+  "ann_strip": [
+   41,
+   51,
+   55
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/grpc/1424",
+  "ann": [
+   85
+  ],
+  "ann_strip": [
+   74
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/grpc/1460",
+  "ann": [
+   32,
+   40
+  ],
+  "ann_strip": [
+   18,
+   26
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/grpc/3017",
+  "ann": [
+   29
+  ],
+  "ann_strip": [
+   29
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/grpc/660",
+  "ann": [
+   25,
+   28
+  ],
+  "ann_strip": [
+   16,
+   19
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/grpc/795",
+  "ann": [
+   15,
+   22
+  ],
+  "ann_strip": [
+   15,
+   22
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/grpc/862",
+  "ann": [
+   56
+  ],
+  "ann_strip": [
+   45
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/hugo/3251",
+  "ann": [
+   28
+  ],
+  "ann_strip": [
+   28
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/hugo/5379",
+  "ann": [
+   66
+  ],
+  "ann_strip": [
+   66
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/istio/16224",
+  "ann": [
+   29,
+   96,
+   104
+  ],
+  "ann_strip": [
+   27,
+   94,
+   102
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/istio/17860",
+  "ann": [
+   71
+  ],
+  "ann_strip": [
+   70
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/istio/18454",
+  "ann": [
+   59
+  ],
+  "ann_strip": [
+   59
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/kubernetes/10182",
+  "ann": [
+   37,
+   44
+  ],
+  "ann_strip": [
+   26,
+   33
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/kubernetes/11298",
+  "ann": [
+   57,
+   62,
+   100
+  ],
+  "ann_strip": [
+   56,
+   61,
+   98
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/kubernetes/13135",
+  "ann": [
+   66,
+   111
+  ],
+  "ann_strip": [
+   59,
+   104
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/1321",
+  "ann": [
+   68,
+   73
+  ],
+  "ann_strip": [
+   50,
+   55
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/25331",
+  "ann": [
+   37
+  ],
+  "ann_strip": [
+   25
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/26980",
+  "ann": [
+   39,
+   61,
+   64
+  ],
+  "ann_strip": [
+   37,
+   59,
+   62
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/30872",
+  "ann": [
+   91,
+   104,
+   156
+  ],
+  "ann_strip": [
+   91,
+   104,
+   156
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/38669",
+  "ann": [
+   32
+  ],
+  "ann_strip": [
+   32
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/58107",
+  "ann": [
+   46,
+   61,
+   82
+  ],
+  "ann_strip": [
+   20,
+   35,
+   56
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/62464",
+  "ann": [
+   44,
+   59
+  ],
+  "ann_strip": [
+   30,
+   45
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/kubernetes/6632",
+  "ann": [
+   35,
+   50
+  ],
+  "ann_strip": [
+   23,
+   38
+  ],
+  "gcatch_hit": true,
+  "llm_hit": false,
+  "llm_bug": false
+ },
+ {
+  "kernel": "blocking/moby/17176",
+  "ann": [
+   49
+  ],
+  "ann_strip": [
+   31
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/21233",
+  "ann": [
+   54,
+   67
+  ],
+  "ann_strip": [
+   37,
+   50
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/27782",
+  "ann": [
+   71,
+   102
+  ],
+  "ann_strip": [
+   64,
+   95
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/28462",
+  "ann": [
+   76,
+   92
+  ],
+  "ann_strip": [
+   63,
+   79
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/29733",
+  "ann": [
+   20,
+   50
+  ],
+  "ann_strip": [
+   20,
+   50
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/30408",
+  "ann": [
+   21,
+   38
+  ],
+  "ann_strip": [
+   21,
+   38
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/33293",
+  "ann": [
+   25
+  ],
+  "ann_strip": [
+   18
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/33781",
+  "ann": [
+   32
+  ],
+  "ann_strip": [
+   19
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/36114",
+  "ann": [
+   29
+  ],
+  "ann_strip": [
+   18
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/4951",
+  "ann": [
+   35,
+   57
+  ],
+  "ann_strip": [
+   20,
+   42
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/moby/7559",
+  "ann": [
+   22
+  ],
+  "ann_strip": [
+   15
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/serving/2137",
+  "ann": [
+   39,
+   60,
+   89
+  ],
+  "ann_strip": [
+   31,
+   52,
+   79
+  ],
+  "gcatch_hit": false,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/syncthing/4829",
+  "ann": [
+   29
+  ],
+  "ann_strip": [
+   29
+  ],
+  "gcatch_hit": true,
+  "llm_hit": true,
+  "llm_bug": true
+ },
+ {
+  "kernel": "blocking/syncthing/5795",
+  "ann": [
+   118
+  ],
+  "ann_strip": [
+   110
+  ],
+  "gcatch_hit": false,
+  "llm_hit": false,
+  "llm_bug": true
+ }
+]

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2543d150bc8f5c521cb9ab98dfff543e54e3d5986ea9cf4d4d8292b5de0b5116",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 37, \"op\": \"a5.Wait()\" },\n    { \"line\": 77, \"op\": \"<-v10.M2() receive\" }\n  ],\n  \"waits_for\": \"WaitGroup a5.Wait() is waiting for a Done that is never called (no goroutine calls a5.Done()), so the Wait never returns and the channel is never closed.\",\n  \"reason\": \"M6 adds to a5 but nothing ever calls Done, causing M4 (and the subsequent receive) to block forever.\"\n}",
+ "prompt_tokens": 1091,
+ "completion_tokens": 1809,
+ "latency": 20.15,
+ "finish_reason": "stop"
+}

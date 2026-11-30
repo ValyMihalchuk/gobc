@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "104b918e608a889d2771a15798ba5335884177fd9e99baea839303aea20a6b07",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 232, \"op\": \"send on r.applyc (unbuffered channel) without timeout\" },\n    { \"line\": 317, \"op\": \"send on notifyc (buffered size 1) that may already be full\" }\n  ],\n  \"waits_for\": \"a receiver on r.applyc (or notifyc) to read the value; if the application never reads from these channels, the send blocks forever\",\n  \"scenario\": \"If a user of the etcd library starts a raftNode but never reads from the node's applyc channel (or the notifyc channel used for snapshot/apply coordination), the goroutine started in raftNode.start will block on the send at line 232 (and possibly on line 317) because there is no timeout or stop signal to unblock it.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3214,
+ "completion_tokens": 831,
+ "latency": 10.238,
+ "finish_reason": "stop"
+}

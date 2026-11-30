@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "67957ea282d43b36da10aa54544a6450755addca148df5e5cf55ac4d55120d98",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 30, \"op\": \"wbs.mu.Lock()\" },\n    { \"line\": 38, \"op\": \"<-wbs.donec>\" }\n  ],\n  \"waits_for\": \"the mutex locked at line 35 in stop() prevents the worker goroutine from acquiring it in coalesce, so donec is never closed\",\n  \"reason\": \"stop holds the mutex while closing the channel, causing the worker goroutine to block on the same mutex and never close donec\"\n}",
+ "prompt_tokens": 705,
+ "completion_tokens": 924,
+ "latency": 15.283,
+ "finish_reason": "stop"
+}

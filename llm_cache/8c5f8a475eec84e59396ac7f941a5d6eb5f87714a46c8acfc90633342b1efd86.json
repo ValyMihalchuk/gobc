@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8c5f8a475eec84e59396ac7f941a5d6eb5f87714a46c8acfc90633342b1efd86",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 38,\n      \"op\": \"send on unbuffered channel v3.a2\"\n    },\n    {\n      \"line\": 23,\n      \"op\": \"mutex Lock v1.a3\"\n    }\n  ],\n  \"waits_for\": \"line 38 waits for a receive on v3.a2 that never occurs; line 23 waits for the mutex to be unlocked, but M1 holds it while blocked on the send\",\n  \"reason\": \"M1 can send on a2 before it is closed, but no goroutine receives from a2, causing a deadlock with m1 trying to acquire the same mutex.\"\n}",
+ "prompt_tokens": 722,
+ "completion_tokens": 915,
+ "latency": 12.144,
+ "finish_reason": "stop"
+}

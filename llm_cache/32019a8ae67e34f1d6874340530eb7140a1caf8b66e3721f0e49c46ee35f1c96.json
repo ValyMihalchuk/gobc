@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "32019a8ae67e34f1d6874340530eb7140a1caf8b66e3721f0e49c46ee35f1c96",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 29,\n      \"op\": \"v5.a1.RLock()\"\n    }\n  ],\n  \"waits_for\": \"the write lock held by the same goroutine (v1.a1.Lock()) is never released while waiting for a read lock\",\n  \"reason\": \"m1 holds a write lock and calls m2, which attempts to acquire a read lock on the same RWMutex, causing a self\u2011deadlock\"\n}",
+ "prompt_tokens": 881,
+ "completion_tokens": 423,
+ "latency": 5.313,
+ "finish_reason": "stop"
+}

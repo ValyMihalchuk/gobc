@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2bb314358c85e7baf1548822f0d7777846ac2118422422c172d56dcf90cfd7d4",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations are either on nil channels in disabled select cases or are non-blocking; no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 853,
+ "completion_tokens": 842,
+ "latency": 12.478,
+ "finish_reason": "stop"
+}

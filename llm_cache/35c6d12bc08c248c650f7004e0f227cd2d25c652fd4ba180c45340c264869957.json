@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "35c6d12bc08c248c650f7004e0f227cd2d25c652fd4ba180c45340c264869957",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 537,\n      \"op\": \"receive from w.closingc\"\n    }\n  ],\n  \"waits_for\": \"a message on w.closingc from the substream goroutine\",\n  \"scenario\": \"A watch substream is marked for closing (e.g., due to cancellation) and added to the 'closing' map, then the watchGRPCStream.run exits (e.g., context cancellation) before the substream goroutine sends its closure notification on w.closingc, causing the defer loop to block forever waiting on w.closingc.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3132,
+ "completion_tokens": 1383,
+ "latency": 17.073,
+ "finish_reason": "stop"
+}

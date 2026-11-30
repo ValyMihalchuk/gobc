@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d7cfb1fff9fd1dd51b454365ac713dd02c8d484d776f125e2162fee45207958f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 361,\n      \"op\": \"stream.Send (blocking send on unbuffered channel to client)\"\n    }\n  ],\n  \"waits_for\": \"the client to read from the LeaseKeepAlive gRPC stream (receive the response)\",\n  \"scenario\": \"A client opens a LeaseKeepAlive stream but never reads from it; the server's sendLoop blocks on stream.Send, preventing stopc from being signaled and causing LeaseKeepAlive to never return.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2815,
+ "completion_tokens": 1951,
+ "latency": 23.75,
+ "finish_reason": "stop"
+}

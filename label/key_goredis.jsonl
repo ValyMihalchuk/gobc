@@ -1,0 +1,49 @@
+{"id": "goredis-001", "project": "goredis", "file": "internal/pool/pool_sticky.go", "line": 184, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-002", "project": "goredis", "file": "multidb_fd.go", "line": 256, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-003", "project": "goredis", "file": "multidb_core.go", "line": 2201, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-004", "project": "goredis", "file": "ring.go", "line": 1043, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-005", "project": "goredis", "file": "osscluster_router.go", "line": 601, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-006", "project": "goredis", "file": "command.go", "line": 582, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-007", "project": "goredis", "file": "autopipeline_fullduplex.go", "line": 1152, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-008", "project": "goredis", "file": "sentinel.go", "line": 1213, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-009", "project": "goredis", "file": "autopipeline_fullduplex.go", "line": 1133, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-010", "project": "goredis", "file": "csc_miss_coalesce.go", "line": 484, "sources": ["gobc", "llm", "llm_filtered"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-011", "project": "goredis", "file": "multidb/healthcheck_lag_aware.go", "line": 474, "sources": ["gobc"], "notes": {"gobc": "wg: no partner operation (wgdone) on this primitive"}}
+{"id": "goredis-012", "project": "goredis", "file": "multidb_core.go", "line": 703, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-013", "project": "goredis", "file": "ring.go", "line": 1051, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-014", "project": "goredis", "file": "csc_miss_coalesce.go", "line": 425, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-015", "project": "goredis", "file": "internal/pool/pool_sticky.go", "line": 156, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-016", "project": "goredis", "file": "autopipeline.go", "line": 1976, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-017", "project": "goredis", "file": "internal/pool/conn_state.go", "line": 331, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-018", "project": "goredis", "file": "sentinel.go", "line": 1188, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-019", "project": "goredis", "file": "autopipeline_fullduplex.go", "line": 1162, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-020", "project": "goredis", "file": "osscluster.go", "line": 2517, "sources": ["gobc", "llm", "llm_filtered"], "notes": {"gobc": "wg: no partner operation (wgdone) on this primitive"}}
+{"id": "goredis-021", "project": "goredis", "file": "multidb/healthcheck_lag_aware.go", "line": 457, "sources": ["gobc"], "notes": {"gobc": "chan-partner: no partner operation (send/close) on this primitive"}}
+{"id": "goredis-022", "project": "goredis", "file": "multidb_fd.go", "line": 502, "sources": ["gobc"], "notes": {"gobc": "rwr: call re-acquires a read lock already held (deadlocks with a pending writer)"}}
+{"id": "goredis-023", "project": "goredis", "file": "autopipeline_cluster_fd.go", "line": 467, "sources": ["gobc"], "notes": {"gobc": "rwr: call re-acquires a read lock already held (deadlocks with a pending writer)"}}
+{"id": "goredis-024", "project": "goredis", "file": "multidb_core.go", "line": 2252, "sources": ["gobc"], "notes": {"gobc": "wg: no partner operation (wgdone) on this primitive"}}
+{"id": "goredis-025", "project": "goredis", "file": "internal/multidb/healthprobe.go", "line": 51, "sources": ["gobc"], "notes": {"gobc": "chan-partner: every partner function can exit without the partner operation"}}
+{"id": "goredis-026", "project": "goredis", "file": "multidb_core.go", "line": 2386, "sources": ["gobc"], "notes": {"gobc": "wg: no partner operation (wgdone) on this primitive"}}
+{"id": "goredis-027", "project": "goredis", "file": "ring.go", "line": 857, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-028", "project": "goredis", "file": "multidb_core.go", "line": 396, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-029", "project": "goredis", "file": "autopipeline_fullduplex.go", "line": 1490, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-030", "project": "goredis", "file": "command.go", "line": 9770, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-031", "project": "goredis", "file": "csc_integration.go", "line": 451, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-032", "project": "goredis", "file": "osscluster.go", "line": 3133, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-033", "project": "goredis", "file": "osscluster.go", "line": 2479, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-034", "project": "goredis", "file": "internal/auth/streaming/pool_hook.go", "line": 275, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-035", "project": "goredis", "file": "internal/callbackqueue/callback_queue.go", "line": 50, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-036", "project": "goredis", "file": "multidb/healthcheck_lag_aware.go", "line": 456, "sources": ["llm"], "notes": {}}
+{"id": "goredis-037", "project": "goredis", "file": "csc_miss_coalesce_modes.go", "line": 68, "sources": ["llm"], "notes": {}}
+{"id": "goredis-038", "project": "goredis", "file": "internal/auth/streaming/pool_hook.go", "line": 312, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-039", "project": "goredis", "file": "autopipeline.go", "line": 2821, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-040", "project": "goredis", "file": "internal/auth/streaming/pool_hook.go", "line": 304, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-041", "project": "goredis", "file": "osscluster_router.go", "line": 290, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-042", "project": "goredis", "file": "osscluster_router.go", "line": 606, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-043", "project": "goredis", "file": "command_metadata.go", "line": 778, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-044", "project": "goredis", "file": "osscluster.go", "line": 1898, "sources": ["llm"], "notes": {}}
+{"id": "goredis-045", "project": "goredis", "file": "internal/multidb/healthprobe.go", "line": 54, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-046", "project": "goredis", "file": "autopipeline.go", "line": 2833, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-047", "project": "goredis", "file": "osscluster.go", "line": 2561, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-048", "project": "goredis", "file": "internal/auth/streaming/pool_hook.go", "line": 319, "sources": ["llm", "llm_filtered"], "notes": {}}
+{"id": "goredis-049", "project": "goredis", "file": "osscluster.go", "line": 857, "sources": ["llm", "llm_filtered"], "notes": {}}

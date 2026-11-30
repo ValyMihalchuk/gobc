@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c9895cedc32e14bbb75348fc433901baab5271b3edc0f2ec66399212b442cdc7",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 80,\n      \"op\": \"receive from keepAlive channel (range loop)\"\n    }\n  ],\n  \"waits_for\": \"keepAlive channel to be closed or to deliver a value\",\n  \"scenario\": \"If client.KeepAlive returns a channel that never receives any keep\u2011alive responses and never closes (e.g., due to a misbehaving client or network issue), the goroutine blocks forever on the receive at line 80, preventing donec from being closed and causing Orphan to wait indefinitely.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 893,
+ "completion_tokens": 957,
+ "latency": 12.451,
+ "finish_reason": "stop"
+}

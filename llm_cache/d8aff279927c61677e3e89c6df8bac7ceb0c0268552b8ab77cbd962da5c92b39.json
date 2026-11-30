@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d8aff279927c61677e3e89c6df8bac7ceb0c0268552b8ab77cbd962da5c92b39",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations are non-blocking; the goroutine returns without waiting on the channel.\"\n}",
+ "prompt_tokens": 499,
+ "completion_tokens": 378,
+ "latency": 5.214,
+ "finish_reason": "stop"
+}

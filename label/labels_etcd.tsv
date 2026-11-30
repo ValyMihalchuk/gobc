@@ -1,0 +1,98 @@
+id	label	reason
+etcd-001	safe	revMu held briefly by readers/writers; no inverse ordering, unlocked a few lines later.
+etcd-002	by-design	Goroutine waits for caller ctx cancellation, documented: conn closes when ctx done.
+etcd-003	by-design	processResults ranges Results() until caller closes it, required usage.
+etcd-004	safe	Select also on lps.ctx.Done, cancelled when stream ends.
+etcd-005	bug	Physc never closed if store Restore/Close runs while compaction pending (compactBarrier returns on stopc); RPC waits without ctx.
+etcd-006	safe	Select on ctx.Done escape.
+etcd-007	bug	Unguarded send on cap-1 channel; if consumer stops reading (e.g. after cancel) goroutine leaks, no ctx select.
+etcd-008	safe	sendLoop exits on closec (closed just before), gRPC Send unblocks when stream ctx ends.
+etcd-009	unsure	Stop drops pendings without Broadcast or finished++; concurrent WaitFinish may hang, but only test callers.
+etcd-010	bug	Unguarded send to 1024-buffer under wps.mu; if buffer full and sendLoop exited (post timeout cancels ctx), recvLoop blocks forever.
+etcd-011	safe	wg counts servers; StopAt calls Done for each started server.
+etcd-012	safe	revc buffered 1, single send.
+etcd-013	by-design	Waits for caller ctx cancellation as documented.
+etcd-014	safe	Select on ws.donec, closed when substream goroutine exits.
+etcd-015	safe	errc buffered len(eps); every goroutine sends once; wg.Wait completes.
+etcd-016	safe	Select with ctx and internalCtx escape.
+etcd-017	by-design	Waits for child process exit; documented to wait for the process.
+etcd-018	safe	Each closing substream sends to closingc in its deferred exit; counts match.
+etcd-019	safe	conn.Close does not block indefinitely.
+etcd-020	safe	Restore closes rkvc after streaming keys; range terminates.
+etcd-021	safe	retc buffered 1 and set nil after one send; closeSubstream uses non-blocking send.
+etcd-022	safe	errc buffered len(eps), one send per goroutine.
+etcd-023	safe	Read txns hold txWg briefly and Done on finish.
+etcd-024	safe	donec buffered 1, single send.
+etcd-025	safe	Pairwise locking serialized under wbs.mu; no inverse ordering elsewhere.
+etcd-026	safe	outc buffered 1; goroutine always sends once (commit errors panic->recovered send).
+etcd-027	safe	Select with ctx/internalCtx escape.
+etcd-028	by-design	Waits for caller ctx cancellation as documented.
+etcd-029	by-design	Waits for report.Stats, which ends only when caller closes Results().
+etcd-030	by-design	basec filled when base report finishes after caller closes Results(); donec cap 2.
+etcd-031	safe	Select on ws.donec escape.
+etcd-032	safe	Raft goroutine always sends notifyc (cap 1) after applyc send.
+etcd-033	safe	result buffered 1, goroutine always sends; also select on stopc.
+etcd-034	safe	Select on donec escape.
+etcd-035	by-design	monitorLease bounded by lkv.ctx; ends when leasing KV is closed.
+etcd-036	safe	Registered channel buffered 1, triggered once (deleted from map).
+etcd-037	by-design	<-rc waits for caller to close Results(); donec cap 2.
+etcd-038	safe	serversC buffered 2, at most two sends.
+etcd-039	safe	Select on ctx.Done and timer.
+etcd-040	safe	Select with donec escape.
+etcd-041	safe	basec buffered 1; inner Stats completes once results closed.
+etcd-042	safe	donec buffered 2, two sends.
+etcd-043	safe	rc buffered 1.
+etcd-044	safe	errc buffered len(eps).
+etcd-045	safe	GracefulStop interrupted by Stop on ctx timeout.
+etcd-046	bug	Unguarded send on cap-1 channel; abandoned consumer with full buffer leaks goroutine after Recv error.
+etcd-047	by-design	Waits for caller ctx cancellation as documented.
+etcd-048	safe	RLock only blocks during short Stop critical section.
+etcd-049	safe	Select on r.stopped escape.
+etcd-050	bug	trailerc cap 1; second SetTrailer (allowed by grpc.ServerStream) blocks forever if client never reads Trailer.
+etcd-051	safe	Slot in c was filled before goroutine started; receive always succeeds.
+etcd-052	safe	Select with timer and ctx escape.
+etcd-053	safe	Select with donec escape.
+etcd-054	bug	Unguarded send to respchan; if consumer stops reading or cancels ctx with full buffer, goroutine leaks.
+etcd-055	bug	upch <- unguarded by ctx; resolver closes ctx and stops reading, watch goroutine blocks forever.
+etcd-056	by-design	gRPC Send blocks only on remote flow control; ends with stream ctx.
+etcd-057	safe	stopc closed after openWatchClient returns.
+etcd-058	by-design	Waits for child process to exit, as documented.
+etcd-059	safe	Short critical section, unlocked on all paths.
+etcd-060	safe	Select with donec escape.
+etcd-061	safe	errc buffered len(eps).
+etcd-062	safe	errc buffered 2, two possible senders.
+etcd-063	safe	serversC buffered 2.
+etcd-064	safe	Each per-stream goroutine returns on ctx done or stopc, which is closed.
+etcd-065	safe	Fresh channel buffered 100, single send.
+etcd-066	by-design	KeepAlive channel closes on ctx cancel or client close (Session.Close).
+etcd-067	safe	Receiver always receives (second receive at line 99).
+etcd-068	safe	Raft always sends notifyc (cap 1).
+etcd-069	safe	Stop interrupts GracefulStop, closing ch.
+etcd-070	safe	Each goroutine sends exactly once to errc.
+etcd-071	safe	errchan buffered 1, single send then return.
+etcd-072	by-design	Dial waits on remote/OS TCP timeout only.
+etcd-073	safe	Select on r.stopped.
+etcd-074	by-design	processResults waits for caller to close Results().
+etcd-075	safe	Select on ch or ctx; Stop then frees ch.
+etcd-076	safe	Either ctx done already or cancel() just called on lp.ctx.
+etcd-077	safe	Select with ctx and stopc escape.
+etcd-078	by-design	Waits for serve ctx cancellation on Etcd close.
+etcd-079	by-design	Ranges until caller closes Results().
+etcd-080	safe	Either ctx done already or cancel() just called.
+etcd-081	by-design	Waits for bolt open; blocks only while another process holds the flock.
+etcd-082	safe	Not a blocking op; enclosing select has timer and ctx escape.
+etcd-083	by-design	Waits for caller ctx cancellation as documented.
+etcd-084	bug	If raft stops at confChanged select (r.stopped) after apply, raftAdvancedC never sent; receive has no stopping/ctx escape.
+etcd-085	safe	Select with donec escape.
+etcd-086	safe	errc buffered 16, first send in constructor.
+etcd-087	safe	Select with lkv.ctx and ctx escape.
+etcd-088	safe	Base report's processResults drains its results channel.
+etcd-089	by-design	basec filled only after caller closes Results().
+etcd-090	safe	errc buffered 2.
+etcd-091	by-design	Waits for caller ctx cancellation as documented.
+etcd-092	safe	Select on stream ctx.
+etcd-093	by-design	Process-lifetime goroutine waiting for SIGINT/SIGTERM.
+etcd-094	safe	Same as notifyc receive: raft always sends after applyc.
+etcd-095	safe	[pre-label] single send on cap-1 errchan then return
+etcd-096	safe	[pre-label] first send into empty cap-1 channel
+etcd-097	safe	[pre-label] fresh cap-1 channel per iteration, one send

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "64208f5d197798d4285691471bc9a644af7b41899685d0f0ea48a86d62951c01",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All WaitGroups are correctly paired with Add/Done, and no channel or mutex operations can block indefinitely.\"\n}",
+ "prompt_tokens": 1657,
+ "completion_tokens": 1343,
+ "latency": 11.199,
+ "finish_reason": "stop"
+}

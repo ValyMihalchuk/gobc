@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "738ee3948f29c6804bb3c7d17ffa5814555f06bb9ad9553eddb59a80f29faf9f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 271,\n      \"op\": \"Recv on stream (blocking receive)\"\n    }\n  ],\n  \"waits_for\": \"a LoadBalanceResponse from the remote balancer (or stream closure)\",\n  \"scenario\": \"After establishing the RPC to the remote balancer, the remote server never sends a response, so readServerList blocks on s.Recv(), preventing watchRemoteBalancer from returning and causing remoteBalancerCCWrapper.close to wait forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3130,
+ "completion_tokens": 1026,
+ "latency": 19.305,
+ "finish_reason": "stop"
+}

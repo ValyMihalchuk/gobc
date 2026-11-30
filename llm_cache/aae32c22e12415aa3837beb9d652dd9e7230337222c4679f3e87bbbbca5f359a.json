@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "aae32c22e12415aa3837beb9d652dd9e7230337222c4679f3e87bbbbca5f359a",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutex locks are always unlocked before any break, and the goroutine finishes without waiting indefinitely.\"\n}",
+ "prompt_tokens": 570,
+ "completion_tokens": 235,
+ "latency": 3.884,
+ "finish_reason": "stop"
+}

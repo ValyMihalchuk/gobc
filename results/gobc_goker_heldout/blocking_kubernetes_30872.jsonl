@@ -1,0 +1,2 @@
+{"op":"main.go:17:3:recv","file":"main.go","line":17,"func":"gobench/goker/blocking/kubernetes/30872.JitterUntil","kind":"recv","prim":"chan","keys":["field:main.informer.stopChan"],"pattern":"chan","verdict":"safe","reason":"select with default"}
+{"op":"main.go:143:3:recv","file":"main.go","line":143,"func":"(*gobench/goker/blocking/kubernetes/30872.NamespaceController).Run$1","kind":"recv","prim":"chan","keys":["chan@main.go:197:14"],"pattern":"chan-partner","verdict":"safe","reason":"partner on every path of main","evidence":["main.go:199"]}

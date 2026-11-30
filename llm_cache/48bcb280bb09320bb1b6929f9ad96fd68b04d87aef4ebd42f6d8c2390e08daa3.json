@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "48bcb280bb09320bb1b6929f9ad96fd68b04d87aef4ebd42f6d8c2390e08daa3",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"send on unbuffered channel errC\"\n    }\n  ],\n  \"waits_for\": \"a receive from errC that never occurs because the caller only checks the channel for nil and never reads from it\",\n  \"reason\": \"containerWait blocks on sending an error when MayReturnError returns an error, but the caller never receives from the returned channel\"\n}",
+ "prompt_tokens": 493,
+ "completion_tokens": 465,
+ "latency": 6.0,
+ "finish_reason": "stop"
+}

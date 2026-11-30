@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "385788f5dad896278c3a6a5f01292d4f189c7b1b4cb5e5556b9297281e8edb60",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"scenario\": \"\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3501,
+ "completion_tokens": 848,
+ "latency": 8.446,
+ "finish_reason": "stop"
+}

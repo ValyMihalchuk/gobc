@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7d67c09813cdb6650ec5b51ad4c4dbef41e9a365645ff63b294f56381dd17cfc",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 389,\n      \"op\": \"select\"\n    }\n  ],\n  \"waits_for\": \"handshake completion (errChannel send) or context cancellation\",\n  \"scenario\": \"A caller provides a context that is never cancelled and the underlying TLS handshake never returns, causing the select to wait forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 709,
+ "completion_tokens": 578,
+ "latency": 10.153,
+ "finish_reason": "stop"
+}

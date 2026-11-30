@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f0bca9ccfac4e7be4957908642a5ab5aa6d30751fd895d0e5ea9591d40a08253",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 23,\n      \"op\": \"receive from channel v2.a2.m1()\"\n    }\n  ],\n  \"waits_for\": \"a send or close on the channel created at line 46 (a1), which never occurs\",\n  \"reason\": \"T2.Read blocks on an unbuffered channel that is never signaled, causing the spawned goroutine to hang forever\"\n}",
+ "prompt_tokens": 879,
+ "completion_tokens": 918,
+ "latency": 12.293,
+ "finish_reason": "stop"
+}

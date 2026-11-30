@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0f818e5580fdace02a7a872f8f67b73b5f1fa24fdcbd8bff45b420a42de0ff6d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"le.mu.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the exclusive lock held by the same goroutine in Renew, which is never released\",\n  \"reason\": \"Renew holds le.mu and invokes the checkpointer, which calls Checkpoint that tries to lock le.mu again, causing a deadlock\"\n}",
+ "prompt_tokens": 667,
+ "completion_tokens": 405,
+ "latency": 5.774,
+ "finish_reason": "stop"
+}

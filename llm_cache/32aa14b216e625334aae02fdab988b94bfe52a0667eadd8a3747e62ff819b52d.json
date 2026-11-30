@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "32aa14b216e625334aae02fdab988b94bfe52a0667eadd8a3747e62ff819b52d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 48,\n      \"op\": \"send on buffered channel v7.a1\"\n    }\n  ],\n  \"waits_for\": \"receive from v7.a1 in the goroutine started by v9.M1, which never starts because the send blocks\",\n  \"reason\": \"M4 sends on a full buffered channel before launching the goroutine that would receive, causing a permanent block\"\n}",
+ "prompt_tokens": 836,
+ "completion_tokens": 1088,
+ "latency": 12.235,
+ "finish_reason": "stop"
+}

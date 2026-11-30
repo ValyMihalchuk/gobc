@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b7591cb38cf1be24a56fda1bca9850185ae6a55e26cc61f517b9e2661ebdcc3c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\"line\": 52, \"op\": \"v5.a1.Lock()\"},\n    {\"line\": 79, \"op\": \"<-v14.a2\"}\n  ],\n  \"waits_for\": \"the mutex v5.a1 is already locked by the parent goroutine, so the lock at line 52 never succeeds; consequently the goroutine never reaches the send to v14.a2, causing the receive at line 79 to block forever\",\n  \"reason\": \"the closure passed to M1 attempts to lock a mutex that the caller still holds, creating a deadlock.\"\n}",
+ "prompt_tokens": 1073,
+ "completion_tokens": 2515,
+ "latency": 31.801,
+ "finish_reason": "stop"
+}

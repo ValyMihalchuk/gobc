@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0f2b89a26ab2e02544d994d9d11ff4f8a152ec137dccf47f4516ffca48a6a5ac",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 19,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"RLock held by the goroutine in T2.m1 (acquired at line 38) that returns without calling RUnlock, preventing Close() from acquiring the exclusive lock\",\n  \"reason\": \"T2.m1 returns while still holding a read lock, causing Close() to block forever on acquiring the write lock\"\n}",
+ "prompt_tokens": 1178,
+ "completion_tokens": 1229,
+ "latency": 20.388,
+ "finish_reason": "stop"
+}

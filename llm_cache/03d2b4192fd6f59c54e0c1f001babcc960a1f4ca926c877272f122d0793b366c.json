@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "03d2b4192fd6f59c54e0c1f001babcc960a1f4ca926c877272f122d0793b366c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 116,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"c.cm.mu to be unlocked\",\n  \"scenario\": \"A user holds c.cm.mu (e.g., by calling another method that locks it) and then invokes ChannelTrace.append, which spawns a goroutine that attempts to lock c.cm.mu and blocks forever because the user never releases the lock.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 657,
+ "completion_tokens": 1082,
+ "latency": 13.552,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,16 @@
+HELDOUT KERNELS (n=30 buggy, 10 fixed)
+  FULL   gobc 13  gobc∪LLM 22  LLM adds  9 | fixed flagged gobc 5 / union 5
+  CHAN   gobc  7  gobc∪LLM 21  LLM adds 14 | fixed flagged gobc 5 / union 5
+  LOCK   gobc  3  gobc∪LLM 21  LLM adds 18 | fixed flagged gobc 0 / union 1
+  INTRA  gobc 11  gobc∪LLM 21  LLM adds 10 | fixed flagged gobc 5 / union 5
+  MIN    gobc  7  gobc∪LLM 21  LLM adds 14 | fixed flagged gobc 5 / union 5
+
+[heldout] annotated buggy 30, fixed 10
+  H0: hit 13/30  fixed flagged 5/10  claim lines on buggy 29
+  L: hit 20/30  fixed flagged 1/10  claim lines on buggy 35
+  H1: hit 15/30  fixed flagged 0/10  claim lines on buggy 26
+  H2: hit 18/30  fixed flagged 5/10  claim lines on buggy 44
+  H3: hit 14/30  fixed flagged 5/10  claim lines on buggy 30
+  U: hit 22/30  fixed flagged 5/10  claim lines on buggy 52
+  H4: hit 22/30  fixed flagged 5/10  claim lines on buggy 52
+  H5: hit 20/30  fixed flagged 1/10  claim lines on buggy 35

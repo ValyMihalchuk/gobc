@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "659ae3c2eeea91acc6be856c80b266a0a4aed0d54066ee144eda030aae0bfd4b",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 68,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"a receive from the buffered channel a2 of the *T3 instance, which never occurs\",\n  \"reason\": \"the channel buffer is size 1 and already contains a value from an earlier send, so the second send blocks forever\"\n}",
+ "prompt_tokens": 1228,
+ "completion_tokens": 913,
+ "latency": 14.418,
+ "finish_reason": "stop"
+}

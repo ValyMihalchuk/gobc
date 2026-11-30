@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "66484d00a07bef2a16ecae422a6d1f2da77078bcdd13cfe77ec2c6b91b449cbf",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 87,\n      \"op\": \"s.stop.Wait()\"\n    }\n  ],\n  \"waits_for\": \"WaitGroup Done from workers that never call SetStopped because they keep looping after stopper is closed\",\n  \"reason\": \"Select with a default case in the workers can keep choosing the default branch, so they never observe the closed stop channel and never exit, leaving the WaitGroup waiting forever\"\n}",
+ "prompt_tokens": 1444,
+ "completion_tokens": 1441,
+ "latency": 21.123,
+ "finish_reason": "stop"
+}

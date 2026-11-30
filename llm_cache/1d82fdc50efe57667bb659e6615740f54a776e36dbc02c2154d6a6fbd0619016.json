@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "1d82fdc50efe57667bb659e6615740f54a776e36dbc02c2154d6a6fbd0619016",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 74,\n      \"op\": \"<-doneChan\"\n    }\n  ],\n  \"waits_for\": \"a send or close on doneChan that never happens\",\n  \"reason\": \"lbWatcher never signals doneChan, causing the goroutine to block forever on receive\"\n}",
+ "prompt_tokens": 919,
+ "completion_tokens": 433,
+ "latency": 6.757,
+ "finish_reason": "stop"
+}

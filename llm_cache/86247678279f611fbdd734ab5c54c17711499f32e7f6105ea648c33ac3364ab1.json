@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "86247678279f611fbdd734ab5c54c17711499f32e7f6105ea648c33ac3364ab1",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 82,\n      \"op\": \"<-c.dispatcherLoopStopped\"\n    }\n  ],\n  \"waits_for\": \"dispatcherLoop to close dispatcherLoopStopped, but Close is called from within dispatcherLoop itself, preventing the defer from running\",\n  \"reason\": \"Close blocks waiting for dispatcherLoopStopped while dispatcherLoop is still running, causing a deadlock\"\n}",
+ "prompt_tokens": 1088,
+ "completion_tokens": 750,
+ "latency": 9.621,
+ "finish_reason": "stop"
+}

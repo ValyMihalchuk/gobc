@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "23e299747542214377e4e39b3c926c7b7b97a7002aea4b71636929d824fd28eb",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutexes, WaitGroups, and other synchronization primitives are correctly paired and no deadlock scenario exists.\"\n}",
+ "prompt_tokens": 816,
+ "completion_tokens": 843,
+ "latency": 10.963,
+ "finish_reason": "stop"
+}

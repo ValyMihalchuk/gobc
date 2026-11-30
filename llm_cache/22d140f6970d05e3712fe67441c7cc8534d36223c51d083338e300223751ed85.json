@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "22d140f6970d05e3712fe67441c7cc8534d36223c51d083338e300223751ed85",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 748, \"op\": \"send on ws.recvc channel\" },\n    { \"line\": 762, \"op\": \"send on ws.recvc channel\" }\n  ],\n  \"waits_for\": \"a receive on the watcher's response channel (ws.recvc) which the user never performs\",\n  \"scenario\": \"A user calls Watch, obtains a WatchChan, and never reads from it. When the server sends a watch response (e.g., a progress or event), broadcastResponse/unicastResponse tries to forward it to ws.recvc and blocks forever, preventing the stream goroutine from exiting and causing Close to hang.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2904,
+ "completion_tokens": 1110,
+ "latency": 13.829,
+ "finish_reason": "stop"
+}

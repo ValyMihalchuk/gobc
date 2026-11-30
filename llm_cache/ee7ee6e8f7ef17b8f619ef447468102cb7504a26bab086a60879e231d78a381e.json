@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ee7ee6e8f7ef17b8f619ef447468102cb7504a26bab086a60879e231d78a381e",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations are bounded and the WaitGroup is always released; no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 804,
+ "completion_tokens": 671,
+ "latency": 10.172,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2aa7129be637226113be16fc753df5c9a591faf63572a8bce7f0514040c6a018",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 31,\n      \"op\": \"v2.Lock()\"\n    }\n  ],\n  \"waits_for\": \"v2.Unlock() that never occurs because m1 returns while holding the mutex\",\n  \"reason\": \"m1 returns without unlocking when a1 == 0, causing a subsequent Lock to block forever\"\n}",
+ "prompt_tokens": 577,
+ "completion_tokens": 384,
+ "latency": 5.152,
+ "finish_reason": "stop"
+}

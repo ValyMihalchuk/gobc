@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d5a093e6cd071053f7e883453263411b103af37c598d833f165f02220e9d215d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 296, \"op\": \"receive from pausec in select\" },\n    { \"line\": 320, \"op\": \"send to s.errc\" },\n    { \"line\": 363, \"op\": \"send to s.errc\" }\n  ],\n  \"waits_for\": \"pausec to be closed (for line 296) or space in s.errc buffer (for lines 320 and 363)\",\n  \"scenario\": \"If a user calls PauseAccept, pauseAcceptc is replaced with an open channel that is never closed, causing the accept loop to block at line 296. Additionally, if the user never reads from the Error() channel, the buffered errc can fill up, causing sends at lines 320 and 363 to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2674,
+ "completion_tokens": 1188,
+ "latency": 13.823,
+ "finish_reason": "stop"
+}

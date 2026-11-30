@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b353f5c75abc238c5f77e4ae2cfb40869bdbe0865d861ba9ed10f6c0cd7b9cfb",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 85,\n      \"op\": \"s.drain.Wait()\"\n    }\n  ],\n  \"waits_for\": \"s.drain.Done() is never called, so the WaitGroup count never reaches zero\",\n  \"reason\": \"The workers increment the drain WaitGroup but never decrement it, causing Quiesce (and later Stop) to block forever\"\n}",
+ "prompt_tokens": 1044,
+ "completion_tokens": 972,
+ "latency": 12.66,
+ "finish_reason": "stop"
+}

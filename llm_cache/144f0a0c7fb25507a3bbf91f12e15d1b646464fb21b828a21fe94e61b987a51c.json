@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "144f0a0c7fb25507a3bbf91f12e15d1b646464fb21b828a21fe94e61b987a51c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 172, \"op\": \"send on unbuffered channel (responseChan)\" },\n    { \"line\": 181, \"op\": \"send on unbuffered channel (responseChan)\" }\n  ],\n  \"waits_for\": \"a receive from the Watch response channel returned to the caller\",\n  \"scenario\": \"The caller invokes Cache.Watch and either discards the returned channel or never reads from it; the internal goroutine blocks forever when trying to send a WatchResponse.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2468,
+ "completion_tokens": 871,
+ "latency": 10.535,
+ "finish_reason": "stop"
+}

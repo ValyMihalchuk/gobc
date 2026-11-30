@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ccda74bc808087dac84e13483b2d7257f708e09b23e94f99cbea70b958f55d8a",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 51, \"op\": \"send on unbuffered channel v6.a2\" },\n    { \"line\": 41, \"op\": \"mutex lock v5.a1\" }\n  ],\n  \"waits_for\": \"the send at line 51 waits for a receiver, but Close at line 41 holds the same mutex, creating a circular wait\",\n  \"reason\": \"Close locks the mutex before closing the channel, which can deadlock with a goroutine blocked on send while holding that mutex\"\n}",
+ "prompt_tokens": 1259,
+ "completion_tokens": 1737,
+ "latency": 19.218,
+ "finish_reason": "stop"
+}

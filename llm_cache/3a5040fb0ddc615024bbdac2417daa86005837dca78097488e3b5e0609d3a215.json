@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3a5040fb0ddc615024bbdac2417daa86005837dca78097488e3b5e0609d3a215",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 460, \"op\": \"receive from rWrapper.serializer.Done()\" },\n    { \"line\": 461, \"op\": \"receive from bWrapper.serializer.Done()\" }\n  ],\n  \"waits_for\": \"the Done channels of the resolver and balancer serializers to be closed\",\n  \"scenario\": \"A user supplies a custom resolver or balancer whose Close method never signals completion, so the serializer's Done channel is never closed; when the client enters idle mode, it blocks forever on the receives at lines 460\u2011461.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3031,
+ "completion_tokens": 925,
+ "latency": 12.17,
+ "finish_reason": "stop"
+}

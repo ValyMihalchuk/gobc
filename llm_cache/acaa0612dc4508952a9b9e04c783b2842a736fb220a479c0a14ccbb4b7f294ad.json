@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "acaa0612dc4508952a9b9e04c783b2842a736fb220a479c0a14ccbb4b7f294ad",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 32,\n      \"op\": \"send on unbuffered channel c.result\"\n    }\n  ],\n  \"waits_for\": \"a receiver on c.result, which is never created\",\n  \"reason\": \"process sends init events to an unbuffered result channel without any goroutine receiving, causing the send to block forever\"\n}",
+ "prompt_tokens": 787,
+ "completion_tokens": 315,
+ "latency": 4.916,
+ "finish_reason": "stop"
+}

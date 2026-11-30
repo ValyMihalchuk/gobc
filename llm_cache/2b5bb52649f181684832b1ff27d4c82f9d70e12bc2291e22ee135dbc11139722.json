@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2b5bb52649f181684832b1ff27d4c82f9d70e12bc2291e22ee135dbc11139722",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 14, \"op\": \"v4 <- v5\" },\n    { \"line\": 16, \"op\": \"v3 <- true\" }\n  ],\n  \"waits_for\": \"a receiver on v3 or v4 that may never be selected if the timeout case fires first\",\n  \"reason\": \"If v2 runs longer than the timeout, the select takes the time.After case and f1 returns, leaving the goroutine's send on v3 or v4 without a receiver, causing it to block forever.\"\n}",
+ "prompt_tokens": 556,
+ "completion_tokens": 533,
+ "latency": 6.359,
+ "finish_reason": "stop"
+}

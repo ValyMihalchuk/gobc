@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "00f7e16512d361cceac5e61a9db1fac3f8c59599a463c798e4e346f657b395a0",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 25,\n      \"op\": \"wc.resultChan <- errResult\"\n    }\n  ],\n  \"waits_for\": \"a receive from wc.resultChan that never occurs\",\n  \"reason\": \"run() sends on an unbuffered resultChan without any goroutine receiving from it, causing a permanent block\"\n}",
+ "prompt_tokens": 621,
+ "completion_tokens": 516,
+ "latency": 6.246,
+ "finish_reason": "stop"
+}

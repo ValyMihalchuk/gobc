@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bbcf9da37d1ca10e045050056578cd14d9bbe07721c581686074133078081188",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 396,\n      \"op\": \"receive\"\n    }\n  ],\n  \"waits_for\": \"close of c.ready channel\",\n  \"scenario\": \"A user creates a MultiDB instance with a non\u2011nil ready channel but never invokes markReady (or the code path that closes the channel). Subsequent calls to awaitReady block forever waiting for the channel to be closed.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3693,
+ "completion_tokens": 1634,
+ "latency": 16.525,
+ "finish_reason": "stop"
+}

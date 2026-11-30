@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6c846faf2108052a412c6ed49ebd37c70757b63c768ebf22c8d88e3e32a8e65c",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine synchronizations are correctly paired; the background goroutine blocks on stop channel but main does not wait for it, so program exits normally.\"\n}",
+ "prompt_tokens": 1125,
+ "completion_tokens": 555,
+ "latency": 8.572,
+ "finish_reason": "stop"
+}

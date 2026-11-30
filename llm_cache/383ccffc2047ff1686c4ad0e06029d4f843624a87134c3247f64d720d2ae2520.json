@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "383ccffc2047ff1686c4ad0e06029d4f843624a87134c3247f64d720d2ae2520",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 21,\n      \"op\": \"p.activateWait.Wait()\"\n    }\n  ],\n  \"waits_for\": \"p.Manifest is never set and no Cond.Signal/Broadcast is called, so the condition never becomes true and Wait never returns\",\n  \"reason\": \"waitActive loops on !p.activated() but the plugin is never activated, causing the goroutine to block forever\"\n}",
+ "prompt_tokens": 612,
+ "completion_tokens": 312,
+ "latency": 3.839,
+ "finish_reason": "stop"
+}

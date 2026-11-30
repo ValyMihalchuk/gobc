@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5902b568e62c897549c1d63c4706fd569a1517b66e49b960fe3adcc3bbf9eb46",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 275,\n      \"op\": \"workers.AcquireBlocking\"\n    }\n  ],\n  \"waits_for\": \"workers.Release() that is deferred after reAuthFn returns\",\n  \"scenario\": \"A user-supplied reAuthFn blocks (e.g., waits on a channel) in the goroutine started by OnPut, preventing the deferred workers.Release() from executing. Subsequent re-auth attempts call workers.AcquireBlocking and block forever because the semaphore slot is never released.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2932,
+ "completion_tokens": 993,
+ "latency": 11.133,
+ "finish_reason": "stop"
+}

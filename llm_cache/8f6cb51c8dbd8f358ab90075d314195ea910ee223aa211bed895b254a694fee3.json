@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8f6cb51c8dbd8f358ab90075d314195ea910ee223aa211bed895b254a694fee3",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 49,\n      \"op\": \"<-ch\"\n    }\n  ],\n  \"waits_for\": \"a send on the channel that never occurs because multiple goroutines spawned by the ctxDone case each try to receive from the same unbuffered channels, exceeding the number of sends\",\n  \"reason\": \"When the context is cancelled, beginCmds may start a goroutine for each channel that receives from all channels, creating more receives than the two sends performed, causing some receives to block forever\"\n}",
+ "prompt_tokens": 963,
+ "completion_tokens": 1378,
+ "latency": 18.258,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f565d7bcc17559a9d509093326962e163a7586f086c7c086c45b7148fe6d353f",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutex locks are properly paired with unlocks; no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 543,
+ "completion_tokens": 422,
+ "latency": 5.649,
+ "finish_reason": "stop"
+}

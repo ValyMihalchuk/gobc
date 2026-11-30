@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "745a79e08e7a965ffeb4755aeddee34c1ec50b8f61e0e6053d799f887f821e8e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 444, \"op\": \"send on s.buf channel (s.buf.put)\" },\n    { \"line\": 449, \"op\": \"send on s.buf channel (s.buf.put)\" }\n  ],\n  \"waits_for\": \"the ServerStream read side to consume messages from s.buf\",\n  \"scenario\": \"If the RPC handler never reads from the stream (e.g., does not call RecvMsg), the internal buffer fills and the goroutine reading the HTTP request body blocks on s.buf.put, causing HandleStreams to wait forever at <-readerDone.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 2516,
+ "completion_tokens": 1316,
+ "latency": 16.169,
+ "finish_reason": "stop"
+}

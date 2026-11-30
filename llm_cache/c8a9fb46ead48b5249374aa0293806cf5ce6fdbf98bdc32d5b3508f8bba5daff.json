@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c8a9fb46ead48b5249374aa0293806cf5ce6fdbf98bdc32d5b3508f8bba5daff",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 332,\n      \"op\": \"select on cc.ctx.Done() and ctx.Done()\"\n    },\n    {\n      \"line\": 561,\n      \"op\": \"receive from cs.attempt.s.Done()\"\n    }\n  ],\n  \"waits_for\": \"the client connection to be closed (cc.ctx.Done()) or the stream context to be cancelled (ctx.Done()), and the stream's transport Done channel to be closed respectively\",\n  \"scenario\": \"If a user creates a client stream and never cancels its context and never closes the underlying ClientConn, the goroutine started at line 332 will block forever; similarly, if a stream encounters an error but the transport never signals completion (e.g., the user never reads or closes the stream), the receive at line 561 will block indefinitely, preventing retry logic from proceeding.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3181,
+ "completion_tokens": 893,
+ "latency": 15.765,
+ "finish_reason": "stop"
+}

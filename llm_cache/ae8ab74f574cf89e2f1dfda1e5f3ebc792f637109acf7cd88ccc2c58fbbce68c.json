@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ae8ab74f574cf89e2f1dfda1e5f3ebc792f637109acf7cd88ccc2c58fbbce68c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 79,\n      \"op\": \"<-v21\"\n    }\n  ],\n  \"waits_for\": \"v21 (which is v19) to be closed or receive a value, but it is never closed before the receive\",\n  \"reason\": \"main blocks waiting on a receive from a channel that is only closed after main returns, causing a deadlock\"\n}",
+ "prompt_tokens": 956,
+ "completion_tokens": 1279,
+ "latency": 16.652,
+ "finish_reason": "stop"
+}

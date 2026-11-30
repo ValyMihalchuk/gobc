@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6f1ea50101b3ae8e2937b0f749515544051283c69021a606353798b6379d3857",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 99,\n      \"op\": \"p.contentInitMu.Lock()\"\n    },\n    {\n      \"line\": 92,\n      \"op\": \"p.contentInit.Do(...)\"\n    }\n  ],\n  \"waits_for\": \"the same goroutine already holds p.contentInitMu (and also the sync.Once) and never releases it due to recursive calls, so the lock/once wait never completes\",\n  \"reason\": \"Recursive calls to initContent cause a non\u2011recursive mutex (and sync.Once) to be locked again, leading to a permanent block.\"\n}",
+ "prompt_tokens": 2676,
+ "completion_tokens": 2247,
+ "latency": 29.363,
+ "finish_reason": "stop"
+}

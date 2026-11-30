@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "44423f274bb6a1a739d9210085ed38362f0900d4cecc0b4bf8473a4a3f4d08ed",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 16,\n      \"op\": \"done <- false\"\n    }\n  ],\n  \"waits_for\": \"receive from done channel in the select (case <-done) which never occurs after bc.stop is received\",\n  \"reason\": \"If the select chooses the bc.stop case before the spawned goroutine sends, the send on the unbuffered done channel blocks forever.\"\n}",
+ "prompt_tokens": 527,
+ "completion_tokens": 734,
+ "latency": 10.875,
+ "finish_reason": "stop"
+}

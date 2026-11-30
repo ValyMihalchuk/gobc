@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "78168253b5f35ed059894f2b13d27d0cb0b76b8e7b36c19e64f729348f296812",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 17,\n      \"op\": \"<-ctx.Done()\"\n    }\n  ],\n  \"waits_for\": \"the context's CancelFunc (rs.cancel) to be called, which never happens\",\n  \"reason\": \"awaitDone blocks on ctx.Done() that is never closed because cancel is never invoked\"\n}",
+ "prompt_tokens": 478,
+ "completion_tokens": 480,
+ "latency": 6.922,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c02173b64d02f79a3c12ad9fc9223fcf70a725ac0230c8c7c1194995607ba984",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\"line\": 32, \"op\": \"<-v4\"},\n    {\"line\": 52, \"op\": \"v8.Lock()\"}\n  ],\n  \"waits_for\": \"a goroutine holds v8 while blocked on the receive at line 32; another goroutine needs the lock to close v2 and unblock the receive\",\n  \"reason\": \"Mutex is held during a channel receive, allowing a deadlock between goroutines\"\n}",
+ "prompt_tokens": 811,
+ "completion_tokens": 3369,
+ "latency": 40.553,
+ "finish_reason": "stop"
+}

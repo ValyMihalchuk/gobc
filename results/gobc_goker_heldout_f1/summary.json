@@ -1,0 +1,354 @@
+[
+ {
+  "kernel": "blocking/hugo/3251",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 9 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/hugo/5379",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 51 functions in scope, 12 blocking ops, 5 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/istio/16224",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 12 functions in scope, 12 blocking ops, 6 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/istio/17860",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 11 functions in scope, 10 blocking ops, 5 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/istio/17860_fixed",
+  "fixed": true,
+  "bugs": 3,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 16 functions in scope, 18 blocking ops, 9 findings (3 bug)"
+ },
+ {
+  "kernel": "blocking/istio/18454",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 16 functions in scope, 12 blocking ops, 8 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/10182",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 6 blocking ops, 2 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/11298",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 14 functions in scope, 18 blocking ops, 10 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/13135",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 18 functions in scope, 16 blocking ops, 2 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/1321",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 6 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/25331",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 6 blocking ops, 4 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/25331_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 7 blocking ops, 5 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/26980",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 5 functions in scope, 13 blocking ops, 4 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/30872",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 32 functions in scope, 16 blocking ops, 2 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/38669",
+  "fixed": false,
+  "bugs": 2,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 6 blocking ops, 2 findings (2 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/38669_fixed",
+  "fixed": true,
+  "bugs": 1,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 8 blocking ops, 3 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/5316",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 4 functions in scope, 5 blocking ops, 5 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/5316_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": false,
+  "err": "gobc: 4 functions in scope, 5 blocking ops, 5 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/58107",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 10 functions in scope, 6 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/62464",
+  "fixed": false,
+  "bugs": 2,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 10 blocking ops, 2 findings (2 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/6632",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 5 functions in scope, 8 blocking ops, 3 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/70277",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 7 functions in scope, 8 blocking ops, 6 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/kubernetes/70277_fixed",
+  "fixed": true,
+  "bugs": 1,
+  "hit": null,
+  "annotated": false,
+  "err": "gobc: 7 functions in scope, 10 blocking ops, 7 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/17176",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 7 blocking ops, 4 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/21233",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 13 functions in scope, 18 blocking ops, 6 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/25384",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 3 functions in scope, 3 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/moby/27782",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 34 functions in scope, 14 blocking ops, 6 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/28462",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 12 functions in scope, 6 blocking ops, 2 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/moby/28462_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 12 functions in scope, 7 blocking ops, 2 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/moby/29733",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 5 functions in scope, 5 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/30408",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 5 functions in scope, 3 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/33293",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 1 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/33293_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 1 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/moby/33781",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 12 blocking ops, 8 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/33781_fixed",
+  "fixed": true,
+  "bugs": 1,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 13 blocking ops, 9 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/36114",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 3 functions in scope, 5 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/4395",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 4 functions in scope, 1 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/4395_fixed",
+  "fixed": true,
+  "bugs": 1,
+  "hit": null,
+  "annotated": false,
+  "err": "gobc: 4 functions in scope, 1 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/moby/4951",
+  "fixed": false,
+  "bugs": 3,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 7 blocking ops, 3 findings (3 bug)"
+ },
+ {
+  "kernel": "blocking/moby/7559",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 2 functions in scope, 2 blocking ops, 0 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/serving/2137",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 10 functions in scope, 14 blocking ops, 8 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/syncthing/4829",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 8 blocking ops, 0 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/syncthing/5795",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 12 functions in scope, 8 blocking ops, 6 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/syncthing/5795_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 12 functions in scope, 8 blocking ops, 6 findings (0 bug)"
+ }
+]

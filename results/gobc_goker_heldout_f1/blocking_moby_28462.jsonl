@@ -1,0 +1,2 @@
+{"op":"main.go:76:10:send","file":"main.go","line":76,"func":"(*gobench/goker/blocking/moby/28462.Health).CloseMonitorChannel","kind":"send","prim":"chan","keys":["chan@main.go:98:29","field:main.Health.stop"],"pattern":"chan-partner","verdict":"safe","reason":"partner on every path of monitor","evidence":["main.go:82"]}
+{"op":"main.go:82:3:recv","file":"main.go","line":82,"func":"gobench/goker/blocking/moby/28462.monitor","kind":"recv","prim":"chan","keys":["field:main.Health.stop"],"pattern":"chan","verdict":"safe","reason":"select with default"}

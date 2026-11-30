@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e920e4238116f2b65952a0556403f34fd8909e6a8b3348d3668025ab6021ab22",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The program uses no channel operations, mutexes, or WaitGroup.Wait that could block indefinitely.\"\n}",
+ "prompt_tokens": 1359,
+ "completion_tokens": 251,
+ "latency": 3.944,
+ "finish_reason": "stop"
+}

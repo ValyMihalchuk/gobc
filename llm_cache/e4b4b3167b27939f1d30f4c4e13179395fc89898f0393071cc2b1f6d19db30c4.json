@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e4b4b3167b27939f1d30f4c4e13179395fc89898f0393071cc2b1f6d19db30c4",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 163, \"op\": \"send on xdsS.reqChan via Send()\" },\n    { \"line\": 174, \"op\": \"receive from xdsS.respChan\" },\n    { \"line\": 190, \"op\": \"receive from errCh\" }\n  ],\n  \"waits_for\": \"a receiver on xdsS.reqChan, a sender on xdsS.respChan, and a value on errCh (which is only sent when one of the goroutines exits)\",\n  \"scenario\": \"If the test code never reads from the server's request channel and never sends a response on the response channel, both goroutines block on the channel operations, so errCh never receives a value and StreamAggregatedResources blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 973,
+ "completion_tokens": 1112,
+ "latency": 22.448,
+ "finish_reason": "stop"
+}

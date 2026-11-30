@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a55bf41aff2fd5acf4d3f2264820514de6cc682a84217939c1943b11f6d9b0de",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 258,\n      \"op\": \"receive from goodUpdateCh\"\n    }\n  ],\n  \"waits_for\": \"a good LDS response that triggers the goodUpdateCh, which never arrives\",\n  \"scenario\": \"A user calls Serve with an xDS configuration where the Listener Discovery Service never provides a valid update, and the user never stops the server, causing Serve to block forever waiting on goodUpdateCh.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1897,
+ "completion_tokens": 696,
+ "latency": 16.416,
+ "finish_reason": "stop"
+}

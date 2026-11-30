@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f0271b1dc3bb052146aa3318baf69b599d1539fe71ca33a077fe3f205c97ab22",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 25,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"the mutex a1 locked in m1 at line 14, which is never unlocked because the code breaks out of the loop without calling Unlock\",\n  \"reason\": \"missing Unlock after break leaves the mutex permanently locked, causing the subsequent Lock in m2 to block forever\"\n}",
+ "prompt_tokens": 558,
+ "completion_tokens": 507,
+ "latency": 7.825,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b9ad7b9b392a28a871c467f88f530dd5ba0c24421cd75e5bc74dd90f6c0d4e77",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2374,\n      \"op\": \"receive from ctx.Done() channel\"\n    }\n  ],\n  \"waits_for\": \"ctx.Done() never becomes closed (context never cancelled)\",\n  \"scenario\": \"A user calls RegisterLeaseHandlerFromEndpoint (or similar) with a context that is never cancelled, such as context.Background(), causing the spawned goroutine to block forever on <-ctx.Done().\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1749,
+ "completion_tokens": 557,
+ "latency": 7.707,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,410 @@
+[
+ {
+  "kernel": "blocking/cockroach/10214",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 10 functions in scope, 10 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/1055",
+  "fixed": false,
+  "bugs": 3,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 10 functions in scope, 16 blocking ops, 5 findings (3 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/10790",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 8 blocking ops, 5 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/10790_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 9 blocking ops, 6 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/13197",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 2 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/13197_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 2 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/13755",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 2 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/13755_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 2 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/1462",
+  "fixed": false,
+  "bugs": 2,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 19 functions in scope, 19 blocking ops, 6 findings (2 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/1462_fixed",
+  "fixed": true,
+  "bugs": 1,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 19 functions in scope, 19 blocking ops, 6 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/16167",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 13 functions in scope, 4 blocking ops, 0 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/18101",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 4 blocking ops, 3 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/2448",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 10 functions in scope, 8 blocking ops, 8 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/2448_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 10 functions in scope, 7 blocking ops, 7 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/24808",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 9 functions in scope, 7 blocking ops, 4 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/24808_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 9 functions in scope, 7 blocking ops, 4 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/25456",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 10 functions in scope, 1 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/25456_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 10 functions in scope, 1 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/35073",
+  "fixed": false,
+  "bugs": 2,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 12 functions in scope, 7 blocking ops, 3 findings (2 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/35931",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 3 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/3710",
+  "fixed": false,
+  "bugs": 2,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 10 functions in scope, 9 blocking ops, 2 findings (2 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/584",
+  "fixed": false,
+  "bugs": 2,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 4 blocking ops, 2 findings (2 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/584_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 6 blocking ops, 0 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/6181",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 9 functions in scope, 9 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/7504",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 16 functions in scope, 10 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/9935",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 5 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/cockroach/9935_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 4 functions in scope, 5 blocking ops, 0 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/10492",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 8 blocking ops, 0 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/5509",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 9 functions in scope, 11 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/5509_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 9 functions in scope, 12 blocking ops, 1 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/6708",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 4 blocking ops, 0 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/6857",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 5 functions in scope, 9 blocking ops, 8 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/6857_fixed",
+  "fixed": true,
+  "bugs": 1,
+  "hit": null,
+  "annotated": false,
+  "err": "gobc: 5 functions in scope, 10 blocking ops, 9 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/6873",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 9 blocking ops, 3 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/6873_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 9 blocking ops, 3 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/7443",
+  "fixed": false,
+  "bugs": 3,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 18 functions in scope, 24 blocking ops, 5 findings (3 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/7492",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 16 functions in scope, 17 blocking ops, 8 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/etcd/7902",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 9 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/1275",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": false,
+  "err": "gobc: 8 functions in scope, 5 blocking ops, 4 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/1275_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": false,
+  "err": "gobc: 9 functions in scope, 6 blocking ops, 5 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/1353",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 13 functions in scope, 11 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/1424",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 6 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/1424_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 7 blocking ops, 2 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/1460",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 3 functions in scope, 7 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/3017",
+  "fixed": false,
+  "bugs": 1,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 6 functions in scope, 8 blocking ops, 2 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/660",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 3 functions in scope, 5 blocking ops, 5 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/660_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 3 functions in scope, 7 blocking ops, 6 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/795",
+  "fixed": false,
+  "bugs": 1,
+  "hit": true,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 4 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/795_fixed",
+  "fixed": true,
+  "bugs": 1,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 7 functions in scope, 6 blocking ops, 1 findings (1 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/862",
+  "fixed": false,
+  "bugs": 0,
+  "hit": false,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 5 blocking ops, 2 findings (0 bug)"
+ },
+ {
+  "kernel": "blocking/grpc/862_fixed",
+  "fixed": true,
+  "bugs": 0,
+  "hit": null,
+  "annotated": true,
+  "err": "gobc: 8 functions in scope, 5 blocking ops, 2 findings (0 bug)"
+ }
+]

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "dcbc19b7b5fc25a6a60960f2ddd39ab52ba25021255c3969b08c75305aa2c905",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 32,\n      \"op\": \"send on unbuffered channel a2\"\n    }\n  ],\n  \"waits_for\": \"a receive from a2, which never happens because no goroutine reads from a2\",\n  \"reason\": \"m1 sends on a2 before any receiver exists, causing the goroutine to block forever\"\n}",
+ "prompt_tokens": 814,
+ "completion_tokens": 942,
+ "latency": 11.374,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3040a02a77955dec58286be9e4780adb5885af43285d9bcc72b18f44d0b7d210",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 48,\n      \"op\": \"RLock()\"\n    }\n  ],\n  \"waits_for\": \"the write lock (Lock) held by the same goroutine in M2, which is never released while waiting for RLock\",\n  \"reason\": \"RWMutex is not re\u2011entrant; calling RLock while holding a write Lock causes a deadlock\"\n}",
+ "prompt_tokens": 864,
+ "completion_tokens": 742,
+ "latency": 12.589,
+ "finish_reason": "stop"
+}

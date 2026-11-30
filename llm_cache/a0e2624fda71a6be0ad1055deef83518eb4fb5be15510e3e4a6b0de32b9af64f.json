@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a0e2624fda71a6be0ad1055deef83518eb4fb5be15510e3e4a6b0de32b9af64f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"Lock held by the same goroutine at line 12 (v1.Lock())\",\n  \"reason\": \"Recursive locking of a non-reentrant sync.Mutex causes a deadlock\"\n}",
+ "prompt_tokens": 443,
+ "completion_tokens": 332,
+ "latency": 4.667,
+ "finish_reason": "stop"
+}

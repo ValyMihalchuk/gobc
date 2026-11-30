@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f310b2b8ddffc95517d9120b877f095365784787a18f70201699660a16ac8783",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 640,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"sendLoop goroutine to finish (wg.Done) which never happens because it is blocked reading from sws.ctrlStream\",\n  \"scenario\": \"When the client cancels the gRPC stream, stream.Context().Done() is triggered, the select in Watch takes the context\u2011done branch, but ctrlStream is not closed. The sendLoop goroutine remains blocked waiting for messages on ctrlStream, so wg.Wait never returns.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1478,
+ "completion_tokens": 839,
+ "latency": 10.3,
+ "finish_reason": "stop"
+}

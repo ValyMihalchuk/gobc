@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b96c4d58e5c07b33de52908032272d45898172ab62b30e9efeedb9afcafa7026",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 47,\n      \"op\": \"RLock\"\n    }\n  ],\n  \"waits_for\": \"writer lock (c.Lock) held by Sync at line 53, which is not released until after Do returns\",\n  \"reason\": \"Do acquires a read lock while Sync holds the write lock, causing a deadlock\"\n}",
+ "prompt_tokens": 863,
+ "completion_tokens": 506,
+ "latency": 8.001,
+ "finish_reason": "stop"
+}

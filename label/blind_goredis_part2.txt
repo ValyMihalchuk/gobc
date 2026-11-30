@@ -1,0 +1,693 @@
+# Blind labelling (part 2): possible blocking operations in go-redis (source root `subjects/go-redis`)
+
+Same instructions as label/blind_goredis.txt: labels `bug`, `by-design`, `safe`, `unsure`, one line of reason.
+
+## goredis-027
+`ring.go:857` — `wg.Wait()`
+
+```go
+  842  			continue
+  843  		}
+  844  
+  845  		wg.Add(1)
+  846  		go func(shard *ringShard) {
+  847  			defer wg.Done()
+  848  			err := fn(ctx, shard.Client)
+  849  			if err != nil {
+  850  				select {
+  851  				case errCh <- err:
+  852  				default:
+  853  				}
+  854  			}
+  855  		}(shard)
+  856  	}
+  857> 	wg.Wait()
+  858  
+  859  	select {
+  860  	case err := <-errCh:
+  861  		return err
+  862  	default:
+  863  		return nil
+  864  	}
+  865  }
+```
+
+## goredis-028
+`multidb_core.go:396` — `<-c.ready`
+
+```go
+  381  	// selection) does not reach a callback before the caller has the client.
+  382  	// readyOK is false when construction failed: no client is returned, and
+  383  	// the held callbacks are dropped. nil when the core was not built by
+  384  	// NewMultiDBClient (internal tests): callbacks are not held.
+  385  	ready   chan struct{}
+  386  	readyOK atomic.Bool
+  387  }
+  388  
+  389  // awaitReady blocks a queued callback until construction finished, and
+  390  // reports whether the client was returned. It runs on a callback queue
+  391  // goroutine, never under a lock.
+  392  func (c *multidbCore) awaitReady() bool {
+  393  	if c.ready == nil {
+  394  		return true
+  395  	}
+  396> 	<-c.ready
+  397  	return c.readyOK.Load()
+  398  }
+  399  
+  400  // markReady releases the callbacks held by awaitReady. ok reports whether
+  401  // NewMultiDBClient returned the client.
+  402  func (c *multidbCore) markReady(ok bool) {
+  403  	c.readyOK.Store(ok)
+  404  	close(c.ready)
+```
+
+## goredis-029
+`autopipeline_fullduplex.go:1490` — `<-done`
+
+```go
+ 1475  				<-fd.retrySem
+ 1476  			}
+ 1477  		}
+ 1478  	}
+ 1479  }
+ 1480  
+ 1481  // waitReplyReroutes waits for queued reply reroutes to finish. The engine
+ 1482  // calls it before it sends later commands through the owner (a tail reroute,
+ 1483  // the Close-time flush), so those cannot pass an earlier rerouted command.
+ 1484  // Called after the session's reader has exited, so nothing new is queued.
+ 1485  func (fd *fdEngine) waitReplyReroutes() {
+ 1486  	fd.rerouteMu.Lock()
+ 1487  	done := fd.rerouteDone
+ 1488  	fd.rerouteMu.Unlock()
+ 1489  	if done != nil {
+ 1490> 		<-done
+ 1491  	}
+ 1492  }
+ 1493  
+ 1494  // run owns the engine for the AutoPipeliner's lifetime: acquire a pipeline-pool
+ 1495  // connection, run one full-duplex attempt on it, and on connection failure
+ 1496  // replay the unacked tail on a fresh connection (bounded by MaxRetries/backoff)
+ 1497  // while continuing to serve the queue. Exits only on graceful Close.
+ 1498  func (fd *fdEngine) run() {
+```
+
+## goredis-030
+`command.go:9770` — `cmd.ch <- line`
+
+```go
+ 9755  }
+ 9756  
+ 9757  func (cmd *MonitorCmd) readMonitor(rd *proto.Reader, cancel context.CancelFunc) error {
+ 9758  	for {
+ 9759  		cmd.mu.Lock()
+ 9760  		st := cmd.status
+ 9761  		pk, _ := rd.Peek(1)
+ 9762  		cmd.mu.Unlock()
+ 9763  		if len(pk) != 0 && st == monitorStatusStart {
+ 9764  			cmd.mu.Lock()
+ 9765  			line, err := rd.ReadString()
+ 9766  			cmd.mu.Unlock()
+ 9767  			if err != nil {
+ 9768  				return err
+ 9769  			}
+ 9770> 			cmd.ch <- line
+ 9771  		}
+ 9772  		if st == monitorStatusStop {
+ 9773  			cancel()
+ 9774  			break
+ 9775  		}
+ 9776  	}
+ 9777  	return nil
+ 9778  }
+```
+
+## goredis-031
+`csc_integration.go:451` — `if b := h.ensureBatcher(); b != nil && sameCache(b.cache, cache) {`
+
+```go
+  436  		// deleting inline, so invalidation work does not steal time from the
+  437  		// coalescer's miss-reply reader (the low-concurrency churn p99 tail).
+  438  		if window > 0 {
+  439  			if _, ok := cache.(*LocalCache); ok {
+  440  				// nil when the binding was just released (users==0) or when a
+  441  				// concurrent window change turned batching off: fall through to
+  442  				// the inline delete path below rather than enqueue on a nil
+  443  				// batcher (which would panic).
+  444  				// Pair the batcher with the SNAPSHOT cache: after a last-user release +
+  445  				// rebind to a different cache (A->B) between the entry snapshot and here,
+  446  				// ensureBatcher returns B's batcher, which would delete B's entries for a
+  447  				// push meant for A (A would keep serving stale). fullFlush guards the same
+  448  				// A->B pairing. sameCache also returns false for a non-comparable cache
+  449  				// type, so such caches fall through to the inline delete path (correct,
+  450  				// just not batched).
+  451> 				if b := h.ensureBatcher(); b != nil && sameCache(b.cache, cache) {
+  452  					// Snapshot fetch-order ONCE for the whole push (mirrors the inline delete
+  453  					// path below and cscInvalItem.fetchSnap): a per-key load inside enqueue
+  454  					// would include a fetch reserved AFTER this push was observed but before
+  455  					// the loop reached that key, so apply would not treat it as newer and
+  456  					// could evict the fresh value / cancel its in-progress reservation.
+  457  					fetchSnap := cscFetchSeq.Load()
+  458  					for _, k := range payload {
+  459  						var name string
+```
+
+## goredis-032
+`osscluster.go:3133` — `wg.Wait()`
+
+```go
+ 3118  				return err
+ 3119  			}
+ 3120  		}
+ 3121  
+ 3122  		failedCmds := newCmdsMap()
+ 3123  		var wg sync.WaitGroup
+ 3124  
+ 3125  		for node, cmds := range cmdsMap.m {
+ 3126  			wg.Add(1)
+ 3127  			go func(node *clusterNode, cmds []Cmder) {
+ 3128  				defer wg.Done()
+ 3129  				c.processPipelineNode(ctx, node, cmds, failedCmds, route)
+ 3130  			}(node, cmds)
+ 3131  		}
+ 3132  
+ 3133> 		wg.Wait()
+ 3134  		if len(failedCmds.m) == 0 {
+ 3135  			break
+ 3136  		}
+ 3137  		cmdsMap = failedCmds
+ 3138  		lastErr = cmdsFirstErr(cmds)
+ 3139  	}
+ 3140  
+ 3141  	// Record pipeline operation duration
+```
+
+## goredis-033
+`osscluster.go:2479` — `wg.Wait()`
+
+```go
+ 2464  
+ 2465  	for _, master := range state.declaredMasters() {
+ 2466  		wg.Add(1)
+ 2467  		go func(node *clusterNode) {
+ 2468  			defer wg.Done()
+ 2469  			err := fn(ctx, node.Client)
+ 2470  			if err != nil {
+ 2471  				select {
+ 2472  				case errCh <- err:
+ 2473  				default:
+ 2474  				}
+ 2475  			}
+ 2476  		}(master)
+ 2477  	}
+ 2478  
+ 2479> 	wg.Wait()
+ 2480  
+ 2481  	select {
+ 2482  	case err := <-errCh:
+ 2483  		return err
+ 2484  	default:
+ 2485  		return nil
+ 2486  	}
+ 2487  }
+```
+
+## goredis-034
+`internal/auth/streaming/pool_hook.go:275` — `r.workers.AcquireBlocking()`
+
+```go
+  260  	// Check if reauth is needed and get the function with proper locking
+  261  	r.shouldReAuthLock.RLock()
+  262  	reAuthFn, ok := r.shouldReAuth[connID]
+  263  	r.shouldReAuthLock.RUnlock()
+  264  
+  265  	if ok {
+  266  		// Acquire both locks to atomically move from shouldReAuth to scheduledReAuth
+  267  		// This prevents race conditions where OnGet might miss the transition
+  268  		r.shouldReAuthLock.Lock()
+  269  		r.scheduledLock.Lock()
+  270  		r.scheduledReAuth[connID] = true
+  271  		delete(r.shouldReAuth, connID)
+  272  		r.scheduledLock.Unlock()
+  273  		r.shouldReAuthLock.Unlock()
+  274  		go func() {
+  275> 			r.workers.AcquireBlocking()
+  276  			// safety first
+  277  			if conn == nil || (conn != nil && conn.IsClosed()) {
+  278  				r.workers.Release()
+  279  				return
+  280  			}
+  281  			defer func() {
+  282  				if rec := recover(); rec != nil {
+  283  					// once again - safety first
+```
+
+## goredis-035
+`internal/callbackqueue/callback_queue.go:50` — `RunSafely(fn)`
+
+```go
+   35  		q.mu.Lock()
+   36  		if len(q.queue) == 0 {
+   37  			q.draining = false
+   38  			q.mu.Unlock()
+   39  			return
+   40  		}
+   41  		fn := q.queue[0]
+   42  		q.queue[0] = nil // release the callback for GC; don't pin it via the slice
+   43  		q.queue = q.queue[1:]
+   44  		if len(q.queue) == 0 {
+   45  			// Drop the (now-empty) backing array so a burst does not pin memory
+   46  			// for the queue's lifetime.
+   47  			q.queue = nil
+   48  		}
+   49  		q.mu.Unlock()
+   50> 		RunSafely(fn)
+   51  	}
+   52  }
+   53  
+   54  // RunSafely keeps a panicking callback from crashing the process (callbacks
+   55  // run on a library-owned goroutine) and, when called from drain, from
+   56  // wedging the queue in the draining state. Exported so callers that fan a
+   57  // single dispatched item out to multiple independent callbacks (e.g. a
+   58  // StateChangeCallback loop) can isolate each one without duplicating this
+```
+
+## goredis-036
+`multidb/healthcheck_lag_aware.go:456` — `case sem <- struct{}{}:`
+
+```go
+  441  	}
+  442  
+  443  	checkCtx, cancel := context.WithCancel(ctx)
+  444  	defer cancel()
+  445  	var (
+  446  		wg       sync.WaitGroup
+  447  		once     sync.Once
+  448  		firstErr error
+  449  	)
+  450  	sem := make(chan struct{}, maxConcurrentMasterChecks)
+  451  	for _, t := range targets {
+  452  		wg.Add(1)
+  453  		go func(t target) {
+  454  			defer wg.Done()
+  455  			select {
+  456> 			case sem <- struct{}{}:
+  457  				defer func() { <-sem }()
+  458  			case <-checkCtx.Done():
+  459  				return
+  460  			}
+  461  			healthy, err := h.checkLagHealth(checkCtx, t.host, t.port)
+  462  			if healthy {
+  463  				return
+  464  			}
+```
+
+## goredis-037
+`csc_miss_coalesce_modes.go:68` — `select {`
+
+```go
+   53  		d = pt
+   54  	}
+   55  	// Options.init resolves the dial knobs to nonzero defaults. Use a DETERMINISTIC
+   56  	// estimate that never invokes DialerRetryBackoff: calling a randomized/stateful
+   57  	// backoff here (e.g. DialRetryBackoffExponential) consumes different jitter
+   58  	// samples than the pool's actual retries, so the estimate can still be wrong —
+   59  	// summing it out-of-band is not sound. A custom backoff whose real delays
+   60  	// exceed this flat estimate should raise PoolTimeout; this deadline is only a
+   61  	// floor anyway, since mc.stop also cancels the Get on Close.
+   62  	if db := time.Duration(opt.DialerRetries)*(opt.DialTimeout+opt.DialerRetryTimeout) + opt.DialTimeout; db > d {
+   63  		d = db
+   64  	}
+   65  	ctx, cancel := context.WithTimeout(context.Background(), d)
+   66  	done := make(chan struct{})
+   67  	go func() {
+   68> 		select {
+   69  		case <-mc.stop:
+   70  			cancel()
+   71  		case <-done:
+   72  		}
+   73  	}()
+   74  	return ctx, func() { close(done); cancel() }
+   75  }
+   76  
+```
+
+## goredis-038
+`internal/auth/streaming/pool_hook.go:312` — `reAuthFn(err)`
+
+```go
+  297  			// Try to acquire the connection for re-authentication
+  298  			// We need to ensure the connection is IDLE (not IN_USE) before transitioning to UNUSABLE
+  299  			// This prevents re-authentication from interfering with active commands
+  300  			// Use AwaitAndTransition to wait for the connection to become IDLE
+  301  			stateMachine := conn.GetStateMachine()
+  302  			if stateMachine == nil {
+  303  				// No state machine - should not happen, but handle gracefully
+  304  				reAuthFn(pool.ErrConnUnusableTimeout)
+  305  				return
+  306  			}
+  307  
+  308  			// Use predefined slice to avoid allocation
+  309  			_, err := stateMachine.AwaitAndTransition(ctx, pool.ValidFromIdle(), pool.StateUnusable)
+  310  			if err != nil {
+  311  				// Timeout or other error occurred, cannot acquire connection
+  312> 				reAuthFn(err)
+  313  				return
+  314  			}
+  315  
+  316  			// safety first
+  317  			if !conn.IsClosed() {
+  318  				// Successfully acquired the connection, perform reauth
+  319  				reAuthFn(nil)
+  320  			}
+```
+
+## goredis-039
+`autopipeline.go:2821` — `go func() { defer close(flushers); ap.wg.Wait() }()`
+
+```go
+ 2806  	default:
+ 2807  		return false
+ 2808  	}
+ 2809  }
+ 2810  
+ 2811  // drainAll runs Close's whole drain tail under a single bound and returns an
+ 2812  // error naming every stage that was still outstanding when it expired. Split
+ 2813  // out of Close so the bound is testable without a real stalled connection.
+ 2814  //
+ 2815  // The stages are ordered as Close needs them — the shard sweep must not start
+ 2816  // before the flushers are provably gone — but they are waited on
+ 2817  // CONCURRENTLY with the timer, which is the whole point: any stage can be the
+ 2818  // one that never finishes.
+ 2819  func (ap *AutoPipeliner) drainAll(timeout time.Duration) error {
+ 2820  	flushers := make(chan struct{})
+ 2821> 	go func() { defer close(flushers); ap.wg.Wait() }()
+ 2822  
+ 2823  	// swept: after the flushers are gone, drain each shard once more under its
+ 2824  	// lock. A command can pass enqueue's under-lock closed-recheck just before
+ 2825  	// Close's CompareAndSwap and append to a shard AFTER that shard's flusher
+ 2826  	// has already drained and exited — leaving its batch.done unclosed and the
+ 2827  	// caller's accessor blocked forever. s.mu serializes the two, so either the
+ 2828  	// late enqueue appends first and this sweep flushes it, or the sweep runs
+ 2829  	// first and the enqueue then observes closed==true and rejects.
+```
+
+## goredis-040
+`internal/auth/streaming/pool_hook.go:304` — `reAuthFn(pool.ErrConnUnusableTimeout)`
+
+```go
+  289  				r.workers.Release()
+  290  			}()
+  291  
+  292  			// Create timeout context for connection acquisition
+  293  			// This prevents indefinite waiting if the connection is stuck
+  294  			ctx, cancel := context.WithTimeout(context.Background(), r.reAuthTimeout)
+  295  			defer cancel()
+  296  
+  297  			// Try to acquire the connection for re-authentication
+  298  			// We need to ensure the connection is IDLE (not IN_USE) before transitioning to UNUSABLE
+  299  			// This prevents re-authentication from interfering with active commands
+  300  			// Use AwaitAndTransition to wait for the connection to become IDLE
+  301  			stateMachine := conn.GetStateMachine()
+  302  			if stateMachine == nil {
+  303  				// No state machine - should not happen, but handle gracefully
+  304> 				reAuthFn(pool.ErrConnUnusableTimeout)
+  305  				return
+  306  			}
+  307  
+  308  			// Use predefined slice to avoid allocation
+  309  			_, err := stateMachine.AwaitAndTransition(ctx, pool.ValidFromIdle(), pool.StateUnusable)
+  310  			if err != nil {
+  311  				// Timeout or other error occurred, cannot acquire connection
+  312  				reAuthFn(err)
+```
+
+## goredis-041
+`osscluster_router.go:290` — `close(results)`
+
+```go
+  275  		go func(slot int, group *clusterSlotArgs) {
+  276  			defer wg.Done()
+  277  
+  278  			subCmd, err := c.createSlotSpecificCommand(ctx, cmd, group.args, len(group.keys), *decision.plan)
+  279  			if err != nil {
+  280  				results <- slotResult{nil, group.keys, err}
+  281  				return
+  282  			}
+  283  			err = c.executeMultiSlotCommand(ctx, subCmd, slot, &decision)
+  284  			results <- slotResult{subCmd, group.keys, err}
+  285  		}(slot, group)
+  286  	}
+  287  
+  288  	go func() {
+  289  		wg.Wait()
+  290> 		close(results)
+  291  	}()
+  292  
+  293  	if err := c.aggregateMultiSlotResults(ctx, cmd, results, keyOrder, policy); err != nil {
+  294  		return &clusterFanoutExecutionError{err: err}
+  295  	}
+  296  	return nil
+  297  }
+  298  
+```
+
+## goredis-042
+`osscluster_router.go:606` — `wg.Wait()`
+
+```go
+  591  		go func(n *clusterNode) {
+  592  			defer wg.Done()
+  593  			cmdCopy := cmd.Clone()
+  594  			targetSlot := -1
+  595  			if targetSlots != nil {
+  596  				if slot, ok := targetSlots[n]; ok {
+  597  					targetSlot = slot
+  598  				}
+  599  			}
+  600  			err := c.executeParallelTarget(ctx, n, targetSlot, cmdCopy)
+  601  			results <- nodeResult{cmdCopy, err}
+  602  		}(node)
+  603  	}
+  604  
+  605  	go func() {
+  606> 		wg.Wait()
+  607  		close(results)
+  608  	}()
+  609  
+  610  	// Collect results and check for errors
+  611  	cmds := make([]Cmder, 0, len(nodes))
+  612  	var firstErr error
+  613  
+  614  	for result := range results {
+```
+
+## goredis-043
+`command_metadata.go:778` — `s.mu.Lock()`
+
+```go
+  763  	if v := s.current.Load(); v != nil && v.live {
+  764  		return nil
+  765  	}
+  766  	err := s.refreshMetadata(ctx, commandMetadataInitialRefresh)
+  767  	if err != nil {
+  768  		s.requestRefresh()
+  769  	}
+  770  	return err
+  771  }
+  772  
+  773  // onServerHello retires live metadata when the server identity changes.
+  774  func (s *commandMetadataStore) onServerHello(fp string) {
+  775  	if !s.wantsServerHello() {
+  776  		return
+  777  	}
+  778> 	s.mu.Lock()
+  779  	changed := fp != s.serverFp
+  780  	if changed {
+  781  		s.serverFp = fp
+  782  		s.serverEpoch++
+  783  		if v := s.current.Load(); v != nil && v.live {
+  784  			// Decide on static metadata until the new server's arrives.
+  785  			s.current.Store(s.static)
+  786  		}
+```
+
+## goredis-044
+`osscluster.go:1898` — `case <-call.done:`
+
+```go
+ 1883  		reloadInterval: reloadInterval,
+ 1884  	}
+ 1885  }
+ 1886  
+ 1887  func (c *clusterStateHolder) Reload(ctx context.Context) (*clusterState, error) {
+ 1888  	for {
+ 1889  		if err := ctx.Err(); err != nil {
+ 1890  			return nil, err
+ 1891  		}
+ 1892  		c.reloadMu.Lock()
+ 1893  		if call := c.reloadCall; call != nil {
+ 1894  			c.reloadMu.Unlock()
+ 1895  			select {
+ 1896  			case <-ctx.Done():
+ 1897  				return nil, ctx.Err()
+ 1898> 			case <-call.done:
+ 1899  				if call.canceled {
+ 1900  					// Another caller's cancellation must not fail this request.
+ 1901  					continue
+ 1902  				}
+ 1903  				return call.state, call.err
+ 1904  			}
+ 1905  		}
+ 1906  		call := &clusterStateReload{done: make(chan struct{})}
+```
+
+## goredis-045
+`internal/multidb/healthprobe.go:54` — `go func() { wg.Wait(); close(results) }()`
+
+```go
+   39  		return true
+   40  	}
+   41  	ctx, cancel := context.WithCancel(ctx)
+   42  	defer cancel()
+   43  
+   44  	// Buffered so a worker never blocks on send after an early return.
+   45  	results := make(chan bool, n)
+   46  	var wg sync.WaitGroup
+   47  	for i := 0; i < n; i++ {
+   48  		wg.Add(1)
+   49  		go func(i int) {
+   50  			defer wg.Done()
+   51  			results <- runCheckSafely(ctx, i, check)
+   52  		}(i)
+   53  	}
+   54> 	go func() { wg.Wait(); close(results) }()
+   55  
+   56  	for ok := range results {
+   57  		if !ok {
+   58  			return false
+   59  		}
+   60  	}
+   61  	return true
+   62  }
+```
+
+## goredis-046
+`autopipeline.go:2833` — `<-flushers`
+
+```go
+ 2818  // one that never finishes.
+ 2819  func (ap *AutoPipeliner) drainAll(timeout time.Duration) error {
+ 2820  	flushers := make(chan struct{})
+ 2821  	go func() { defer close(flushers); ap.wg.Wait() }()
+ 2822  
+ 2823  	// swept: after the flushers are gone, drain each shard once more under its
+ 2824  	// lock. A command can pass enqueue's under-lock closed-recheck just before
+ 2825  	// Close's CompareAndSwap and append to a shard AFTER that shard's flusher
+ 2826  	// has already drained and exited — leaving its batch.done unclosed and the
+ 2827  	// caller's accessor blocked forever. s.mu serializes the two, so either the
+ 2828  	// late enqueue appends first and this sweep flushes it, or the sweep runs
+ 2829  	// first and the enqueue then observes closed==true and rejects.
+ 2830  	swept := make(chan struct{})
+ 2831  	go func() {
+ 2832  		defer close(swept)
+ 2833> 		<-flushers
+ 2834  		for _, s := range ap.shards {
+ 2835  			s.flushBatchSliceShutdown()
+ 2836  		}
+ 2837  	}()
+ 2838  
+ 2839  	batches := make(chan struct{})
+ 2840  	go func() {
+ 2841  		defer close(batches)
+```
+
+## goredis-047
+`osscluster.go:2561` — `wg.Wait()`
+
+```go
+ 2546  			case errCh <- err:
+ 2547  			default:
+ 2548  			}
+ 2549  		}
+ 2550  	}
+ 2551  
+ 2552  	for _, node := range state.Masters {
+ 2553  		wg.Add(1)
+ 2554  		go worker(node)
+ 2555  	}
+ 2556  	for _, node := range state.Slaves {
+ 2557  		wg.Add(1)
+ 2558  		go worker(node)
+ 2559  	}
+ 2560  
+ 2561> 	wg.Wait()
+ 2562  
+ 2563  	select {
+ 2564  	case err := <-errCh:
+ 2565  		return err
+ 2566  	default:
+ 2567  		return nil
+ 2568  	}
+ 2569  }
+```
+
+## goredis-048
+`internal/auth/streaming/pool_hook.go:319` — `reAuthFn(nil)`
+
+```go
+  304  				reAuthFn(pool.ErrConnUnusableTimeout)
+  305  				return
+  306  			}
+  307  
+  308  			// Use predefined slice to avoid allocation
+  309  			_, err := stateMachine.AwaitAndTransition(ctx, pool.ValidFromIdle(), pool.StateUnusable)
+  310  			if err != nil {
+  311  				// Timeout or other error occurred, cannot acquire connection
+  312  				reAuthFn(err)
+  313  				return
+  314  			}
+  315  
+  316  			// safety first
+  317  			if !conn.IsClosed() {
+  318  				// Successfully acquired the connection, perform reauth
+  319> 				reAuthFn(nil)
+  320  			}
+  321  
+  322  			// Release the connection: UNUSABLE back to IDLE. A conn closed during
+  323  			// reAuthFn (e.g. onAuthenticationErr after a rejected AUTH) stays CLOSED.
+  324  			_, _ = stateMachine.TryTransition([]pool.ConnState{pool.StateUnusable}, pool.StateIdle)
+  325  		}()
+  326  	}
+  327  
+```
+
+## goredis-049
+`osscluster.go:857` — `c.mu.RLock()`
+
+```go
+  842  	c.nodes = nil
+  843  	c.activeAddrs = nil
+  844  
+  845  	return firstErr
+  846  }
+  847  
+  848  func (c *clusterNodes) OnNewNode(fn func(rdb *Client)) {
+  849  	c.mu.Lock()
+  850  	c.onNewNode = append(c.onNewNode, fn)
+  851  	c.mu.Unlock()
+  852  }
+  853  
+  854  func (c *clusterNodes) Addrs() ([]string, error) {
+  855  	var addrs []string
+  856  
+  857> 	c.mu.RLock()
+  858  	closed := c.closed //nolint:ifshort
+  859  	if !closed {
+  860  		if len(c.activeAddrs) > 0 {
+  861  			addrs = make([]string, len(c.activeAddrs))
+  862  			copy(addrs, c.activeAddrs)
+  863  		} else {
+  864  			addrs = make([]string, len(c.addrs))
+  865  			copy(addrs, c.addrs)
+```

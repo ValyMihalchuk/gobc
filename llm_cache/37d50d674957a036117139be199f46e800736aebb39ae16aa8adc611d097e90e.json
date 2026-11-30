@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "37d50d674957a036117139be199f46e800736aebb39ae16aa8adc611d097e90e",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations, mutexes, and WaitGroup usage have matching partners; the program can always make progress and terminate.\"\n}",
+ "prompt_tokens": 1399,
+ "completion_tokens": 2615,
+ "latency": 33.281,
+ "finish_reason": "stop"
+}

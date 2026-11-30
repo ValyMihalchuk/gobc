@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "89e437a56c02b399c440faba8487abee625fbd5a68d50be072a2b28dee44d7cb",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 45,\n      \"op\": \"receive from ac.ctx.Done()\"\n    }\n  ],\n  \"waits_for\": \"ac.ctx is never cancelled because ClientConn.Close() is never invoked\",\n  \"reason\": \"The goroutine in resetTransport blocks forever waiting on a context that is never cancelled\"\n}",
+ "prompt_tokens": 919,
+ "completion_tokens": 702,
+ "latency": 9.402,
+ "finish_reason": "stop"
+}

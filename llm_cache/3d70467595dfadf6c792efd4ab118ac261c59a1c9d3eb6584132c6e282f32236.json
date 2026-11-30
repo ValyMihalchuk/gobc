@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3d70467595dfadf6c792efd4ab118ac261c59a1c9d3eb6584132c6e282f32236",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutex operations are properly paired and no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 660,
+ "completion_tokens": 490,
+ "latency": 6.466,
+ "finish_reason": "stop"
+}

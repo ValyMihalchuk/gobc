@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7fc95064723390511ab2580b77dfff353e072e764af34f697259101d140c4854",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 48,\n      \"op\": \"send on buffered channel c.ch\"\n    }\n  ],\n  \"waits_for\": \"receive from c.ch in the worker goroutine that never starts because the send blocks before RunWorker is called\",\n  \"reason\": \"c.ch already contains a value (sent at line 65) and the send at line 48 blocks before the worker goroutine is launched, causing a deadlock\"\n}",
+ "prompt_tokens": 806,
+ "completion_tokens": 642,
+ "latency": 8.395,
+ "finish_reason": "stop"
+}

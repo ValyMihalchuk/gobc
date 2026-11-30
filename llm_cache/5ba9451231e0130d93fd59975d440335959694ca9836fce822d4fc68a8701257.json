@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5ba9451231e0130d93fd59975d440335959694ca9836fce822d4fc68a8701257",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations have matching sends and receives; the goroutine unblocks after M1 sends, and the timer prevents indefinite waiting.\"\n}",
+ "prompt_tokens": 972,
+ "completion_tokens": 1139,
+ "latency": 14.825,
+ "finish_reason": "stop"
+}

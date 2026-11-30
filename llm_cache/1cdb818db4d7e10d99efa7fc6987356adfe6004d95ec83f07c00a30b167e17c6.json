@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "1cdb818db4d7e10d99efa7fc6987356adfe6004d95ec83f07c00a30b167e17c6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2517,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"wg.Done from the goroutine executing the user-provided fn\",\n  \"scenario\": \"A user supplies a fn to ForEachSlave that blocks indefinitely (e.g., waiting on a channel that never receives), causing the goroutine to never call wg.Done, so the Wait blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2702,
+ "completion_tokens": 1017,
+ "latency": 10.158,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "90c64e3a430187452d3870032ceaf6205b564c2e2f223fa7bd2f17ffb9890718",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations are on a buffered channel of size 1 and are non\u2011blocking; mutexes are always released, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 1008,
+ "completion_tokens": 1213,
+ "latency": 15.453,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c2af5ac6cef18000e460209b3bdf51ecbd9340706b81f49fc4fbf569a2bfc1f0",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 508,\n      \"op\": \"ss.grpc.GracefulStop()\"\n    }\n  ],\n  \"waits_for\": \"all pending RPCs (e.g., long\u2011lived watch streams) to finish\",\n  \"scenario\": \"A user calls Etcd.Close (or otherwise triggers stopServers) with a context that never cancels while a watch stream remains open, causing GracefulStop to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3218,
+ "completion_tokens": 554,
+ "latency": 6.988,
+ "finish_reason": "stop"
+}

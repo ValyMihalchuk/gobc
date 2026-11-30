@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "27be17712b2e69d08cd3a4a01728cabf1d928568cb662596196d2ea1b2735382",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 91,\n      \"op\": \"receive from nil channel in select\"\n    }\n  ],\n  \"waits_for\": \"receive from the nil channel v14 (never closed or sent)\",\n  \"reason\": \"A goroutine started in T4.m3 calls F4 with a nil channel, causing a select with only a nil-channel receive to block forever.\"\n}",
+ "prompt_tokens": 1296,
+ "completion_tokens": 1014,
+ "latency": 13.908,
+ "finish_reason": "stop"
+}

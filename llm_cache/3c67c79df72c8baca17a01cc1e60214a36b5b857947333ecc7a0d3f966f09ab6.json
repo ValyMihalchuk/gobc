@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3c67c79df72c8baca17a01cc1e60214a36b5b857947333ecc7a0d3f966f09ab6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 36,\n      \"op\": \"send on unbuffered channel v8\"\n    }\n  ],\n  \"waits_for\": \"the receive from v8 in the select (case v6 = <-v8) which is not taken when the timeout case fires\",\n  \"reason\": \"If the timeout fires first, the goroutine tries to send on v8 with no receiver, causing it to block forever\"\n}",
+ "prompt_tokens": 853,
+ "completion_tokens": 454,
+ "latency": 6.176,
+ "finish_reason": "stop"
+}

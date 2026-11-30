@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e47e3d240f43540ae60568927dd34438fd2b0092c5426796f9690f59cb7fd1f8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 451,\n      \"op\": \"channel send (inside b.enqueueAt)\"\n    }\n  ],\n  \"waits_for\": \"batcher run goroutine receiving from the batcher's channel\",\n  \"scenario\": \"A concurrent call to setInvalBatchWindow (or clear/setRefreshQueue) detaches and stops the current batcher while another goroutine handling a push notification calls ensureBatcher and then enqueues a key; the enqueue attempts to send on the stopped batcher's channel, which has no receiver, causing the send to block forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3684,
+ "completion_tokens": 1153,
+ "latency": 13.064,
+ "finish_reason": "stop"
+}

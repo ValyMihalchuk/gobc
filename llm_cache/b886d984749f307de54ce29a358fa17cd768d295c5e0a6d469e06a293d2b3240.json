@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b886d984749f307de54ce29a358fa17cd768d295c5e0a6d469e06a293d2b3240",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 166,\n      \"op\": \"receive from outc\"\n    }\n  ],\n  \"waits_for\": \"goroutine to send a stmResponse on outc\",\n  \"scenario\": \"If the user-provided apply function always returns nil and the STM commit keeps returning nil (e.g., due to continuous transaction conflicts), the loop never breaks, the goroutine never sends on outc, and the caller blocks forever on the receive.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 573,
+ "completion_tokens": 681,
+ "latency": 8.76,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a88ec1f0397a249f2bc9e0ade437b2850accc02aa7541220518fd7421f774f9d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"v1 <- v2\"\n    }\n  ],\n  \"waits_for\": \"a receive from the unbuffered channel v1, which never happens because the caller only checks the channel for nil and never reads from it\",\n  \"reason\": \"The send on an unbuffered channel blocks forever when F1 returns an error, as no goroutine ever receives from that channel\"\n}",
+ "prompt_tokens": 496,
+ "completion_tokens": 529,
+ "latency": 6.842,
+ "finish_reason": "stop"
+}

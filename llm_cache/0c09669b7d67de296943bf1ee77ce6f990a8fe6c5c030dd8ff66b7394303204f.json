@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0c09669b7d67de296943bf1ee77ce6f990a8fe6c5c030dd8ff66b7394303204f",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations have matching partners; the program always progresses to termination.\"\n}",
+ "prompt_tokens": 1120,
+ "completion_tokens": 1375,
+ "latency": 18.019,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "92140d7b2d443d79f2dd010a72806716d8f5ee1b7381ed11d47793e8dbadb96d",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All WaitGroup counters are balanced and no goroutine blocks on synchronization primitives.\"\n}",
+ "prompt_tokens": 718,
+ "completion_tokens": 608,
+ "latency": 8.043,
+ "finish_reason": "stop"
+}

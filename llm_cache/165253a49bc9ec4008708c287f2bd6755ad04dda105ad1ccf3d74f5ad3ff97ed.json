@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "165253a49bc9ec4008708c287f2bd6755ad04dda105ad1ccf3d74f5ad3ff97ed",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 70,\n      \"op\": \"send on unbuffered channel a.statusCh\"\n    }\n  ],\n  \"waits_for\": \"a Run goroutine receiving from a.statusCh (which may have already exited after handling the previous epoch)\",\n  \"reason\": \"If Run returns after the first epoch, later calls to Restart spawn runWait which blocks forever sending on a.statusCh with no receiver.\"\n}",
+ "prompt_tokens": 1221,
+ "completion_tokens": 1051,
+ "latency": 14.261,
+ "finish_reason": "stop"
+}

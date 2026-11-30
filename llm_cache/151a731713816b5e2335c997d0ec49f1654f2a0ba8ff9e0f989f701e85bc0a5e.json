@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "151a731713816b5e2335c997d0ec49f1654f2a0ba8ff9e0f989f701e85bc0a5e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 63,\n      \"op\": \"send on unbuffered channel v8.a2\"\n    }\n  ],\n  \"waits_for\": \"a receive from v4.a2 in line 46, which never occurs because the same goroutine is executing the sent function and cannot re-enter the select\",\n  \"reason\": \"The function sent on a2 blocks waiting for a receiver, but the only receiver is the goroutine that is currently executing the function, causing a deadlock.\"\n}",
+ "prompt_tokens": 1224,
+ "completion_tokens": 2198,
+ "latency": 27.137,
+ "finish_reason": "stop"
+}

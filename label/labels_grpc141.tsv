@@ -1,0 +1,53 @@
+id	label	reason
+grpc141-001	safe	Reacquires cc.mu after balancerWrapper.close(); close only waits for watcher, which does not need cc.mu; no holder keeps cc.mu indefinitely.
+grpc141-002	safe	resolverMu only held around resolver.ResolveNow/Close/Build; resolveNow is invoked in a goroutine; no cycle with incomingMu holders.
+grpc141-003	safe	CloseStream->closeStream closes headerChan via CAS, or operateHeaders which won the CAS closes it right after.
+grpc141-004	safe	Under cc.mu; switchBalancer releases cc.mu while closing old balancer; watcher close path needs no cc.mu.
+grpc141-005	safe	outgoingMu never held across a path that re-acquires it; sub-balancer callbacks use incomingMu/sbc.mu/aggregator only.
+grpc141-006	safe	Wait under t.mu after checking state!=closing; Close and new stream creation signal kpDormancyCond under t.mu.
+grpc141-007	safe	Close acquires outgoingMu after Clear(true) released; cache callbacks run without cache lock; no re-entry.
+grpc141-008	safe	errCh buffered with capacity 1; single send never blocks.
+grpc141-009	bug	ClientSideTLSConfig returns error when rootProvider nil without unlocking hi.mu; every later call on this HandshakeInfo blocks forever at Lock.
+grpc141-010	safe	priority b.mu; child state updates delivered asynchronously via unbounded buffer to run goroutine, avoiding re-entry.
+grpc141-011	safe	outgoingMu in Add; no lock-order inversion or re-entry from sub-balancers.
+grpc141-012	safe	maybeApplyDefaultServiceConfig under cc.mu; switchBalancer drops cc.mu while waiting on old balancer close.
+grpc141-013	by-design	Recv on remote load balancer stream waits for remote peer; unblocked when ccw.close closes the ClientConn.
+grpc141-014	safe	Timer callback takes b.mu; stopPriorityInitTimer sets stopped and holders of b.mu never wait on the timer.
+grpc141-015	safe	sbc.mu held only briefly to forward state to aggregator; aggregator never calls back into this sbc.
+grpc141-016	safe	incomingMu serializes resolver callbacks; holder calls updateResolverState which does not need incomingMu or resolverMu synchronously.
+grpc141-017	safe	Simple refcount mutex; no path holding c.mu waits for another c.mu holder.
+grpc141-018	safe	applyServiceConfigAndBalancer under cc.mu; switchBalancer releases cc.mu during balancer close.
+grpc141-019	by-design	Serve waits for a good LDS response from the management server or Stop; remote-peer/caller-stop wait.
+grpc141-020	safe	controlBuf.put enqueues into unbounded list; does not throttle or block.
+grpc141-021	safe	select has c.done escape (transport closing); trfChan closed by loopy when backlog drains.
+grpc141-022	by-design	Blocking wait for initial service config from user-provided scChan, escapable via dial ctx; documented WithServiceConfig behaviour.
+grpc141-023	safe	channelTrace.mu held briefly; decrTraceRefCount operates on other entities, not re-acquiring this trace's mutex.
+grpc141-024	safe	sbc.mu held while forwarding to aggregator; ordering outgoingMu->sbc.mu->aggregator.mu never inverted.
+grpc141-025	safe	incomingMu serializes UpdateState calls; no holder waits on another resolver callback.
+grpc141-026	bug	ServerSideTLSConfig returns error when identityProvider nil without unlocking hi.mu; subsequent handshakes block forever on Lock.
+grpc141-027	safe	Aggregator mu held while calling parent UpdateState; parent never calls back into this aggregator synchronously.
+grpc141-028	safe	io.EOF means stream ended or transport closed; closeStream closes s.done in all those paths.
+grpc141-029	safe	Spawns connect goroutine; connect returns after resetTransport, which exits on teardown.
+grpc141-030	safe	bsa.mu held while calling parent UpdateState; no re-entry into this aggregator.
+grpc141-031	by-design	Watcher goroutine exits when cs.finish cancels ctx, ctx cancelled, or ClientConn closed; leaks only if caller neither finishes nor cancels stream as documented.
+grpc141-032	safe	bsa.mu; callers (balancer group sub-balancer updates) do not hold bsa.mu; no cycle.
+grpc141-033	safe	retryLocked calls attempt.finish -> CloseStream before shouldRetry, so s.done is closed before this wait.
+grpc141-034	safe	Cache callback runs without cache lock; outgoingMu holders never wait on cache timer callbacks.
+grpc141-035	safe	append takes trace mu briefly and defers channelMap mu work to a goroutine to avoid lock inversion.
+grpc141-036	by-design	Attempt watcher exits on SubConn close or ctx cancel (done by finish); leak only if caller never ends/cancels stream.
+grpc141-037	safe	wbsa.mu held briefly; parent UpdateState doesn't re-enter this aggregator synchronously.
+grpc141-038	safe	ExitIdle takes outgoingMu; sub-balancer ExitIdle does not re-acquire it.
+grpc141-039	safe	handleChildStateUpdate runs in run goroutine; holders of b.mu never wait for this goroutine.
+grpc141-040	safe	balancerMu serializes balancer calls; watcher holds it only during balancer methods which do not need cc.mu here.
+grpc141-041	safe	outgoingMu; sub-balancer inline callbacks use other locks, no re-entry.
+grpc141-042	safe	closeStream writes recvMsg{err} to recv buffer before this read, so a message is available.
+grpc141-043	safe	streamCh capacity 1, drained by non-blocking receive just before; single sender goroutine.
+grpc141-044	safe	Buffered errChannel and ctx.Done escape.
+grpc141-045	by-design	Waits for stream handlers; only blocks if user handler never returns, user's responsibility.
+grpc141-046	safe	select with buffered errChannel and ctx.Done escape.
+grpc141-047	safe	incomingMu held briefly while calling parent NewSubConn; parent never takes this group's incomingMu.
+grpc141-048	by-design	Same blocking wait on user scChan escapable via dial ctx; documented initial service config wait.
+grpc141-049	safe	Start takes outgoingMu after releasing incomingMu; no re-entry.
+grpc141-050	safe	First closer closes s.done after non-blocking executeAndPut; concurrent closer waits briefly.
+grpc141-051	safe	incomingMu released before outgoingMu; no inversion.
+grpc141-052	safe	[pre-label] deferred lock/unlock, no nested acquisition

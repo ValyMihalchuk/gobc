@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0a454de1cfac24ea09d5b710ef16604fd95f1e819157368c2d635c950aac5482",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations have matching sends/receives or are unblocked by the deferred close before program exit.\"\n}",
+ "prompt_tokens": 856,
+ "completion_tokens": 1196,
+ "latency": 14.019,
+ "finish_reason": "stop"
+}

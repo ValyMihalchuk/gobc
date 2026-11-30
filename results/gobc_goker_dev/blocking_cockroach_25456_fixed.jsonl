@@ -1,0 +1,1 @@
+{"op":"main.go:47:2:recv","file":"main.go","line":47,"func":"(*gobench/goker/blocking/cockroach/25456_fixed.consistencyQueue).process","kind":"recv","prim":"chan","keys":["field:main.Stopper.quiescer"],"pattern":"chan","verdict":"safe","reason":"select with default"}

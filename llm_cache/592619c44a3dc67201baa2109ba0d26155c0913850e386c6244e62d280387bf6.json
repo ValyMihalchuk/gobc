@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "592619c44a3dc67201baa2109ba0d26155c0913850e386c6244e62d280387bf6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2908,\n      \"op\": \"receive from ctx.Done()\"\n    }\n  ],\n  \"waits_for\": \"cancellation or deadline of the provided context\",\n  \"scenario\": \"A user supplies a context that is never cancelled and has no deadline, so the goroutine started in the defer blocks forever on <-ctx.Done(), leaking a goroutine and the connection.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1749,
+ "completion_tokens": 486,
+ "latency": 6.636,
+ "finish_reason": "stop"
+}

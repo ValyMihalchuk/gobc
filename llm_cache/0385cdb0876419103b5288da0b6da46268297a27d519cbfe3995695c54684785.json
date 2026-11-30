@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0385cdb0876419103b5288da0b6da46268297a27d519cbfe3995695c54684785",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 218,\n      \"op\": \"channel send\"\n    },\n    {\n      \"line\": 287,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"a receiver on sctx.serversC\",\n  \"scenario\": \"If a user of the library calls serveCtx.serve but never reads from the serveCtx.serversC channel, the unbuffered send at line 218 (or 287) blocks forever, preventing the server from starting.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3008,
+ "completion_tokens": 872,
+ "latency": 10.535,
+ "finish_reason": "stop"
+}

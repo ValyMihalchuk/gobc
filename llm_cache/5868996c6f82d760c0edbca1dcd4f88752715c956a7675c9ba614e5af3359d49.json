@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5868996c6f82d760c0edbca1dcd4f88752715c956a7675c9ba614e5af3359d49",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 82,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"the fileReader.readToken() call to return (e.g., reading a token file that never provides data)\",\n  \"scenario\": \"If the token file is a blocking source (such as a named pipe or a file on a hung filesystem), GetRequestMetadata holds c.mu while calling readToken, causing all other RPCs that try to acquire c.mu to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1361,
+ "completion_tokens": 878,
+ "latency": 11.748,
+ "finish_reason": "stop"
+}

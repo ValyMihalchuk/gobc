@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "57268f681008e9e16145d89f7ce49ebbca5afbd5fddeeeee34f22f18c84adf50",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 49,\n      \"op\": \"<-v8\"\n    }\n  ],\n  \"waits_for\": \"a send on the same bool channel that never occurs because multiple goroutines are created that each try to receive from all channels, exceeding the number of sends\",\n  \"reason\": \"When the context is cancelled, m1 spawns a goroutine per slice element that receives from every channel, leading to unmatched receives that block forever\"\n}",
+ "prompt_tokens": 995,
+ "completion_tokens": 1422,
+ "latency": 15.64,
+ "finish_reason": "stop"
+}

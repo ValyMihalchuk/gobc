@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c653b6bee6a5324a5e622c6bd78573b849c18364ec080dd734d5494e1889a051",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 118,\n      \"op\": \"receive from pc.clock.After\"\n    }\n  ],\n  \"waits_for\": \"the timer channel returned by pc.clock.After to fire\",\n  \"scenario\": \"If a user provides a clock implementation whose After method returns a channel that never receives (e.g., a stopped or mocked clock) and the context is not cancelled, the select will block forever on the timer case.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 1074,
+ "completion_tokens": 755,
+ "latency": 9.385,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "73b40125312af00b03070da92a3474bafd07968cd609ff04711185f8d45cc997",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine waits on a context Done channel that is always cancelled by the main routine, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 509,
+ "completion_tokens": 511,
+ "latency": 6.239,
+ "finish_reason": "stop"
+}

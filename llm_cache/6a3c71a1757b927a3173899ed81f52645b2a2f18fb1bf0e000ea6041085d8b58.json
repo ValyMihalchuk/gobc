@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6a3c71a1757b927a3173899ed81f52645b2a2f18fb1bf0e000ea6041085d8b58",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 396,\n      \"op\": \"receive from channel c.ready\"\n    }\n  ],\n  \"waits_for\": \"c.ready being closed (by markReady)\",\n  \"scenario\": \"If the user never triggers markReady (which closes c.ready), any call to awaitReady \u2013 e.g., the circuit\u2011breaker state\u2011change callback dispatched at line 535 \u2013 will block forever waiting for the channel to close.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3731,
+ "completion_tokens": 1332,
+ "latency": 13.622,
+ "finish_reason": "stop"
+}

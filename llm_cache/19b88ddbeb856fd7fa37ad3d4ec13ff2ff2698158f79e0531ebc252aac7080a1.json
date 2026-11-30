@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "19b88ddbeb856fd7fa37ad3d4ec13ff2ff2698158f79e0531ebc252aac7080a1",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 37,\n      \"op\": \"send on out (chanOutput) to progressChan\"\n    }\n  ],\n  \"waits_for\": \"a receive from progressChan that may never occur because the consumer goroutine can return early without draining the channel\",\n  \"reason\": \"If the progress consumer exits early, the unbuffered progress channel has no receiver, causing the watcher goroutine to block forever on the send and preventing Release from completing.\"\n}",
+ "prompt_tokens": 1317,
+ "completion_tokens": 1472,
+ "latency": 16.839,
+ "finish_reason": "stop"
+}

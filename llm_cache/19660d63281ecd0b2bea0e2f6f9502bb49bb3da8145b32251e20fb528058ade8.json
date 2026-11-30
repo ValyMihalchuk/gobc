@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "19660d63281ecd0b2bea0e2f6f9502bb49bb3da8145b32251e20fb528058ade8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 19,\n      \"op\": \"v4 <- true\"\n    }\n  ],\n  \"waits_for\": \"a receive from v4 in the surrounding select; if that select chooses the v1 or timeout case first, no one receives from v4 and the send blocks forever\",\n  \"reason\": \"The inner goroutine may send on an unbuffered channel v4 without a guaranteed receiver, leading to a permanent block.\"\n}",
+ "prompt_tokens": 613,
+ "completion_tokens": 1533,
+ "latency": 19.99,
+ "finish_reason": "stop"
+}

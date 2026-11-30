@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "2f31447883a03397eeb6be337888063cf75a0258bf190edaf7bfce10b7a4c896",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 240,\n      \"op\": \"receive\"\n    }\n  ],\n  \"waits_for\": \"a signal on the channel returned by t.indexWaiter(index) (or its closure)\",\n  \"scenario\": \"A user supplies an indexWaiter that returns a channel which never receives or closes, and calls info (or any method that invokes isValidSimpleToken) with a context that is not cancelled, causing the select to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1885,
+ "completion_tokens": 1035,
+ "latency": 12.795,
+ "finish_reason": "stop"
+}

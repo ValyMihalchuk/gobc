@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c10301f8d15e11001950faaf32514cad460b2e82f052ad29b2e11b7f83d8fe0c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 64, \"op\": \"send on unbuffered channel\" },\n    { \"line\": 79, \"op\": \"mutex Lock\" }\n  ],\n  \"waits_for\": \"M2 holds the T2 mutex while sending on the channel, and f1 blocks trying to acquire the same mutex before it can receive, causing a circular wait\",\n  \"reason\": \"M2 locks T2 then sends on an unbuffered channel, while f1's receive loop locks T2 before receiving, leading to deadlock\"\n}",
+ "prompt_tokens": 1092,
+ "completion_tokens": 1124,
+ "latency": 13.096,
+ "finish_reason": "stop"
+}

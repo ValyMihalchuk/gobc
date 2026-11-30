@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "742dfc0bd748f33db3d8326eb43a41d24cb56fa9d30148180ee55bdc1caa1e27",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 250, \"op\": \"qs[qi].drainWait()\" },\n    { \"line\": 254, \"op\": \"wg.Wait()\" }\n  ],\n  \"waits_for\": \"wg.Done() from the goroutine after drainWait returns\",\n  \"scenario\": \"If qs[i].drainWait blocks indefinitely (e.g., waiting on a condition that never becomes true due to user\u2011induced state), the goroutine never calls wg.Done, so wg.Wait blocks forever while Drain holds drainMutex.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 707,
+ "completion_tokens": 827,
+ "latency": 10.118,
+ "finish_reason": "stop"
+}

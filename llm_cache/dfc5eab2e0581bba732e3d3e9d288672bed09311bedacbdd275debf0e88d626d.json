@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "dfc5eab2e0581bba732e3d3e9d288672bed09311bedacbdd275debf0e88d626d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 66, \"op\": \"c.mu.Lock()\" },\n    { \"line\": 49, \"op\": \"s.mu.Lock()\" }\n  ],\n  \"waits_for\": \"goroutine calling AcquireByName holds c.mu and waits for s.mu, while goroutine calling Release holds s.mu and waits for c.mu, causing a deadlock\",\n  \"reason\": \"Lock acquisition order is inconsistent between get (c.mu then lease.mu) and release (lease.mu then c.mu)\"\n}",
+ "prompt_tokens": 1651,
+ "completion_tokens": 1022,
+ "latency": 14.267,
+ "finish_reason": "stop"
+}

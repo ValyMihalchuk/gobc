@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "03c2efcbe33f9553518611011d7484f7fbf729a4b5055572f72508705aa28cf3",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 396,\n      \"op\": \"receive from c.ready channel\"\n    }\n  ],\n  \"waits_for\": \"c.ready being closed (markReady)\",\n  \"scenario\": \"If the library user never triggers the condition that calls markReady (e.g., never closes the client or never reaches a ready state), the ready channel remains open and awaitReady blocks forever, causing any callbacks that call awaitReady to hang.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3491,
+ "completion_tokens": 851,
+ "latency": 9.004,
+ "finish_reason": "stop"
+}

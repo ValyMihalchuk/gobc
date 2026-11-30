@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bfdd7e1eb9aa0f9c87995adba3debe9638fa8171b2168d0f220300b1dcdbd7d3",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine lifetimes are coordinated; channels are closed appropriately and no select can block indefinitely.\"\n}",
+ "prompt_tokens": 998,
+ "completion_tokens": 1214,
+ "latency": 14.574,
+ "finish_reason": "stop"
+}

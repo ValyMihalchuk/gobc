@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "350262746ac29ec2b095eca8d411ad4832a8bbb15cb2992f7e9779d472fc6e35",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 53,\n      \"op\": \"Lock()\"\n    }\n  ],\n  \"waits_for\": \"the read lock (RLock) held by the same goroutine in GetDefaultCPUSet() is never released\",\n  \"reason\": \"Attempting to acquire a write lock while still holding a read lock causes a deadlock\"\n}",
+ "prompt_tokens": 865,
+ "completion_tokens": 581,
+ "latency": 8.4,
+ "finish_reason": "stop"
+}

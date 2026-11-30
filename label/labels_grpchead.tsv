@@ -1,0 +1,60 @@
+id	label	reason
+grpchead-001	safe	Send is in a select with a default branch; falls back to go f().
+grpchead-002	safe	Called from go ac.connect(); dial is bounded by connectDeadline and acCtx; resetTransportAndUnlock unlocks before dialing.
+grpchead-003	safe	Transport stream done is closed by closeStream on any error/trailers; shouldRetry only runs after the attempt failed.
+grpchead-004	safe	Callback under c.mu is documented non-blocking; the only in-repo callback just TrySchedules on a serializer and never calls close.
+grpchead-005	safe	close() cancels serializer context; run loop drains and closes done; cc.mu released before waiting.
+grpchead-006	safe	finalSendDone has buffer 1 and only one send per stream (followed by return).
+grpchead-007	by-design	Reader sends preface error or closes channel; waits on server preface, bounded by connectCtx which hard-closes the conn.
+grpchead-008	safe	recvBuffer.put is non-blocking (select default, unbounded backlog).
+grpchead-009	safe	Goroutine spawn; it only takes cm.mu which is never held indefinitely; caller not blocked.
+grpchead-010	safe	Takes r.mu only; no holder of r.mu waits on childMu or on this path; child-lock work runs in goroutines.
+grpchead-011	by-design	Serializer loop ends when the owner cancels its context (documented); all owners cancel on close.
+grpchead-012	safe	cancel() stops the watcher; its lookups and UpdateState (wrapper closed) return, so wg.Done happens.
+grpchead-013	safe	controlBuffer.put is non-blocking (mutex + list enqueue).
+grpchead-014	safe	Goroutine takes childMu, which is held only briefly by New/ResolveNow/Close; no reverse lock order with r.mu.
+grpchead-015	safe	The first closeStream caller always reaches close(s.done) without early return.
+grpchead-016	safe	clientStream.Close writes an error into recv buffer before this read, so a message is available.
+grpchead-017	safe	errCh buffered 1; send never blocks.
+grpchead-018	safe	run returns on closed.Done() and fires done via defer.
+grpchead-019	safe	updateResolverStateAndUnlock releases cc.mu and balancer update is serialized; resolver start runs without cc.mu.
+grpchead-020	safe	cm.mu acquired in a detached goroutine; no holder of cm.mu waits forever.
+grpchead-021	by-design	Waits for a running handler to release quota (maxConcurrentStreams); only blocks forever if a user handler never returns.
+grpchead-022	safe	wait buffered 1; with synchronous acquire n never below -1, so at most one pending token.
+grpchead-023	safe	Inline call takes r.mu (not childMu); goroutine it may spawn waits for childMu until New returns.
+grpchead-024	safe	run exits on closed or updateCh close, waits purge goroutine (exits on closed), then fires done.
+grpchead-025	safe	Balancer serializer cancelled in close(); drains and closes done.
+grpchead-026	safe	Buffered errChannel; select also escapes on ctx.Done (connect deadline).
+grpchead-027	safe	drainWait spins until in-flight Pushes finish, which complete in finite time.
+grpchead-028	by-design	Serializer loop ends when owner cancels context, documented requirement; owners cancel on close.
+grpchead-029	by-design	Waits for ResolveNow or ctx cancellation; Close cancels ctx.
+grpchead-030	safe	stateMu/cacheMu released before waiting; run goroutine closes done; Close is serialized with UpdateClientConnState.
+grpchead-031	safe	Swap goroutines only take currentMu and Close the old child; nothing holds currentMu during Close.
+grpchead-032	safe	Select escapes on drain, procStreamFailed, and cs.ctx.Done.
+grpchead-033	safe	Deferred newClientDone cancels the ctx the goroutine waits on, so it fires ctxMonitorDone.
+grpchead-034	safe	Error path only schedules resolverError on balancer serializer and unlocks; non-blocking.
+grpchead-035	safe	Both goroutines do HTTP calls with explicit 10s timeouts.
+grpchead-036	safe	quit fired means Stop/GracefulStop is running and will fire done after cleanup.
+grpchead-037	safe	cancelUpdated is closed immediately after timer creation in the same function.
+grpchead-038	safe	Same as UpdateState path; cc.mu released inside, balancer update serialized.
+grpchead-039	safe	recvBuffer.put is non-blocking.
+grpchead-040	safe	r.mu held only briefly; cc.UpdateState does not call back into the manual resolver; default callbacks are no-ops.
+grpchead-041	safe	Buffered errCh plus ctx.Done escape (connect deadline).
+grpchead-042	safe	Deferred newClientDone always cancels newClientCtx on return.
+grpchead-043	safe	Select escapes on ctx.Done, procStreamFailed, procStreamBypass.
+grpchead-044	safe	streamCh buffer 1, single sender drains it first; send cannot block.
+grpchead-045	safe	resolverError only schedules on serializer; cc.mu released.
+grpchead-046	by-design	Waits for conns to close; GracefulStop documented to wait for in-flight RPCs/peers; Stop closes transports.
+grpchead-047	safe	b.mu released before waiting; run goroutine closes done; Close serialized with updates.
+grpchead-048	safe	Callback documented non-blocking; in-repo callback only TrySchedules; never calls close.
+grpchead-049	safe	controlBuffer.put is non-blocking.
+grpchead-050	safe	childMu held briefly by peers; no path holds childMu while waiting on something needing it.
+grpchead-051	safe	io.EOF means stream ended; transport stream done closes after trailers/closeStream.
+grpchead-052	safe	c.mu holders only do a local file read and cache update; no blocking partner.
+grpchead-053	safe	Test-only request; unbuffered resp could leak loopy if a test times out, but unreachable in production.
+grpchead-054	safe	s.Close/closeStream or racing operateHeaders closes headerChan.
+grpchead-055	safe	clientStream.Close writes an error into recv buffer before this read.
+grpchead-056	by-design	Network read on remote balancer stream; close() closes the ClientConn which ends Recv.
+grpchead-057	safe	Cond is signalled on new stream creation and on Close (which checks before waiting under t.mu).
+grpchead-058	safe	Spins until concurrent Pushes increment written; each Push completes in finite time.
+grpchead-059	safe	controlBuffer.put is non-blocking; no f callback acquires t.mu, so no lock inversion.

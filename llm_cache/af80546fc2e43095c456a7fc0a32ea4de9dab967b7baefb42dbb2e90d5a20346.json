@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "af80546fc2e43095c456a7fc0a32ea4de9dab967b7baefb42dbb2e90d5a20346",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine operations complete without waiting on a never\u2011signaled channel, mutex, or WaitGroup.\"\n}",
+ "prompt_tokens": 1448,
+ "completion_tokens": 1071,
+ "latency": 14.553,
+ "finish_reason": "stop"
+}

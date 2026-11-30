@@ -1,0 +1,2 @@
+gobc: 20675 functions in scope, 1398 blocking ops, 351 findings (27 bug)
+done

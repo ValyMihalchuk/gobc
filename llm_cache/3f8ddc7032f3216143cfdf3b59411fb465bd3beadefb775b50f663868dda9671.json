@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3f8ddc7032f3216143cfdf3b59411fb465bd3beadefb775b50f663868dda9671",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 59,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"v6.m2's select on v7, which never proceeds because v7 is only closed after main returns, but main is blocked waiting for the lock to be released\",\n  \"reason\": \"m2 holds the mutex while blocked on a channel receive, preventing another goroutine from acquiring the mutex and causing a deadlock\"\n}",
+ "prompt_tokens": 785,
+ "completion_tokens": 1219,
+ "latency": 15.075,
+ "finish_reason": "stop"
+}

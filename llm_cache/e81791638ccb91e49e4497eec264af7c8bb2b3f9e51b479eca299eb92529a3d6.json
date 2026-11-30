@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e81791638ccb91e49e4497eec264af7c8bb2b3f9e51b479eca299eb92529a3d6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 26,\n      \"op\": \"send on channel v5\"\n    }\n  ],\n  \"waits_for\": \"a receiver on channel v5 (the range loop in f1) which exits after the first value\",\n  \"reason\": \"f2 attempts to send 8 values into a channel buffered to 6, but f1 stops receiving after the first value (due to returning on context cancellation), leaving f2 blocked forever on the 7th send\"\n}",
+ "prompt_tokens": 554,
+ "completion_tokens": 1916,
+ "latency": 21.399,
+ "finish_reason": "stop"
+}

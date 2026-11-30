@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "077d67d665d789d0935dc8d41831d53f1c0b801fa7ce288f68255cf06e7dd9ab",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The spawned goroutine may block on an unbuffered send, but main exits immediately, terminating the program before a deadlock can occur.\"\n}",
+ "prompt_tokens": 392,
+ "completion_tokens": 479,
+ "latency": 5.981,
+ "finish_reason": "stop"
+}

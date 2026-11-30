@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a35592bff625558039a649e162796391029b2b7355784668f62228ea20a62ea2",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 13,\n      \"op\": \"n.status <- c\"\n    }\n  ],\n  \"waits_for\": \"run goroutine to receive from n.status, but run may have exited after processing n.stop, so the receive never occurs\",\n  \"reason\": \"If Stop sends on n.stop before run processes the status request, run exits and the status send blocks forever\"\n}",
+ "prompt_tokens": 646,
+ "completion_tokens": 656,
+ "latency": 10.215,
+ "finish_reason": "stop"
+}

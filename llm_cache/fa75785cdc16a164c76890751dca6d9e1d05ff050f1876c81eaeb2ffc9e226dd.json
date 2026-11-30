@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "fa75785cdc16a164c76890751dca6d9e1d05ff050f1876c81eaeb2ffc9e226dd",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 13,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"the mutex a1 is never unlocked because M1 returns while still holding the lock when a2 is true\",\n  \"reason\": \"M1 can lock a1 twice without a matching Unlock, causing subsequent calls to block forever\"\n}",
+ "prompt_tokens": 718,
+ "completion_tokens": 665,
+ "latency": 7.784,
+ "finish_reason": "stop"
+}

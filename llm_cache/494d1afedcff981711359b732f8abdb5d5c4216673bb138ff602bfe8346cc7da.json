@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "494d1afedcff981711359b732f8abdb5d5c4216673bb138ff602bfe8346cc7da",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 23,\n      \"op\": \"receive from channel r.recv.get()\"\n    }\n  ],\n  \"waits_for\": \"a send on the channel recvBuffer.c that never occurs\",\n  \"reason\": \"recvBufferReader.Read blocks waiting for a value that is never sent, causing the goroutine to hang\"\n}",
+ "prompt_tokens": 859,
+ "completion_tokens": 616,
+ "latency": 10.642,
+ "finish_reason": "stop"
+}

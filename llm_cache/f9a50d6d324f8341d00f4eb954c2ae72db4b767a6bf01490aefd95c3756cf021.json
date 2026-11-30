@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f9a50d6d324f8341d00f4eb954c2ae72db4b767a6bf01490aefd95c3756cf021",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All synchronization primitives are eventually released; the program terminates without any goroutine remaining blocked indefinitely.\"\n}",
+ "prompt_tokens": 1379,
+ "completion_tokens": 3035,
+ "latency": 35.595,
+ "finish_reason": "stop"
+}

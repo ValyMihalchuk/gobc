@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "abaa3d4579926f15a101046518545273d144e252dfc118ce08254d612a906f4b",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1175,\n      \"op\": \"select receive on ac.ctx.Done() / ctx.Done()\"\n    }\n  ],\n  \"waits_for\": \"both the addrConn context (ac.ctx) and the stream context (ctx) to be cancelled or closed, which may never happen if the user never cancels the context and the connection stays open\",\n  \"scenario\": \"A user creates a non\u2011retry client stream with a context that is never cancelled and the underlying connection remains open, causing the cleanup goroutine started at line 1175 to block forever waiting on the select\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3012,
+ "completion_tokens": 748,
+ "latency": 13.617,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "83fb38612d5d16d5fedd9c8f37cfee91cf0892662b8654fdbac63cb31af2a9da",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"No operation can block forever; mutexes are released, no channels or waits are used.\"\n}",
+ "prompt_tokens": 674,
+ "completion_tokens": 313,
+ "latency": 4.014,
+ "finish_reason": "stop"
+}

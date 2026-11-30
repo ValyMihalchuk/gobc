@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "812994cef39bd0f00f829de2572458dbe6f4c23f9e257c9d0827968adcb1d3ba",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All synchronization primitives are used without circular waiting; the goroutine finishes after the loop and the program exits.\"\n}",
+ "prompt_tokens": 1159,
+ "completion_tokens": 940,
+ "latency": 13.542,
+ "finish_reason": "stop"
+}

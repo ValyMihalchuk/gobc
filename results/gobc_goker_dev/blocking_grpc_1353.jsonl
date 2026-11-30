@@ -1,0 +1,2 @@
+{"op":"main.go:76:12:send","file":"main.go","line":76,"func":"(*gobench/goker/blocking/grpc/1353.roundRobin).watchAddrUpdates","kind":"send","prim":"chan","keys":["chan@main.go:46:18","field:main.roundRobin.addrCh"],"pattern":"chan-partner","verdict":"bug","reason":"no partner operation (recv) on this primitive"}
+{"op":"main.go:107:2:recv","file":"main.go","line":107,"func":"(*gobench/goker/blocking/grpc/1353.ClientConn).lbWatcher","kind":"recv","prim":"chan","keys":["ret:*t1#0"],"pattern":"chan-partner","verdict":"unknown","reason":"primitive identity unresolved"}

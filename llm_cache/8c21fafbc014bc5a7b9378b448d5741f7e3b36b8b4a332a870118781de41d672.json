@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8c21fafbc014bc5a7b9378b448d5741f7e3b36b8b4a332a870118781de41d672",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1328,\n      \"op\": \"send on unbuffered channel cs.downstreamSendCh\"\n    },\n    {\n      \"line\": 1800,\n      \"op\": \"send on unbuffered channel cs.controlSendCh\"\n    }\n  ],\n  \"waits_for\": \"a goroutine that receives from cs.downstreamSendCh / cs.controlSendCh, which is only started after response header processing (triggered by RecvMsg or Header). If the user never invokes RecvMsg/Header, the receiver never runs.\",\n  \"scenario\": \"A client calls SendMsg (or halfClose) without ever calling RecvMsg or Header, so the background goroutine that reads from cs.downstreamSendCh / cs.controlSendCh is never started, causing the send to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3333,
+ "completion_tokens": 931,
+ "latency": 12.286,
+ "finish_reason": "stop"
+}

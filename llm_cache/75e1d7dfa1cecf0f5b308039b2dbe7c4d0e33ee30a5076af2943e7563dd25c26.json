@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "75e1d7dfa1cecf0f5b308039b2dbe7c4d0e33ee30a5076af2943e7563dd25c26",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 102,\n      \"op\": \"send on respchan\"\n    }\n  ],\n  \"waits_for\": \"a receiver reading from respchan\",\n  \"scenario\": \"The caller invokes SyncBase but never reads from the returned response channel (or reads slower than the goroutine produces), causing the buffered channel (size 1024) to fill and the goroutine to block forever on the send at line 102.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1046,
+ "completion_tokens": 698,
+ "latency": 8.814,
+ "finish_reason": "stop"
+}

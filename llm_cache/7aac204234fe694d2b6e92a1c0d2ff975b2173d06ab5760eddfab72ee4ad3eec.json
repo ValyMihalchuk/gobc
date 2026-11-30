@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7aac204234fe694d2b6e92a1c0d2ff975b2173d06ab5760eddfab72ee4ad3eec",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel sends are to buffered channels of size 1 and the select always proceeds via a timeout, so no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 551,
+ "completion_tokens": 346,
+ "latency": 4.919,
+ "finish_reason": "stop"
+}

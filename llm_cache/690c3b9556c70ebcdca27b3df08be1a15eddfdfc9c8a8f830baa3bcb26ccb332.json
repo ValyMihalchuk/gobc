@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "690c3b9556c70ebcdca27b3df08be1a15eddfdfc9c8a8f830baa3bcb26ccb332",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 169,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"a receive from the WatchChannel returned by NewWatchChannel\",\n  \"scenario\": \"A user calls NewWatchChannel and then never reads from the returned channel; the watch goroutine eventually attempts to send delta updates on upch, which blocks because the buffered channel is full and no receiver exists.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1231,
+ "completion_tokens": 475,
+ "latency": 6.212,
+ "finish_reason": "stop"
+}

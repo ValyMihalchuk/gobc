@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "447ace0261e72993d620757298cf7cd6cdc10e0167579c64fe6a98bd1d3d785b",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The program only uses WaitGroup for the outer goroutine and does not block on any channel, mutex, or other synchronization primitive.\"\n}",
+ "prompt_tokens": 973,
+ "completion_tokens": 500,
+ "latency": 6.05,
+ "finish_reason": "stop"
+}

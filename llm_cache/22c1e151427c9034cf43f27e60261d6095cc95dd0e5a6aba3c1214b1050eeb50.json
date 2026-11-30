@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "22c1e151427c9034cf43f27e60261d6095cc95dd0e5a6aba3c1214b1050eeb50",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 63,\n      \"op\": \"receive from wr.baseReport.Stats()\"\n    },\n    {\n      \"line\": 64,\n      \"op\": \"receive from wr.report.Stats()\"\n    },\n    {\n      \"line\": 77,\n      \"op\": \"send to wr.baseReport.Results()\"\n    }\n  ],\n  \"waits_for\": \"a value on the underlying baseReport or report Stats channel, or a receiver on the underlying baseReport Results channel\",\n  \"scenario\": \"If a user supplies a baseReport or report whose Stats() method returns a channel that never yields a Stats value, the goroutine started in weightedReport.Stats will block forever on the receive (lines 63/64) and consequently on the subsequent send to donec (line 66/67). Likewise, if the user\u2019s baseReport.Results() channel is unbuffered and no goroutine reads from it, the send at line 77 will block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 892,
+ "completion_tokens": 1439,
+ "latency": 17.765,
+ "finish_reason": "stop"
+}

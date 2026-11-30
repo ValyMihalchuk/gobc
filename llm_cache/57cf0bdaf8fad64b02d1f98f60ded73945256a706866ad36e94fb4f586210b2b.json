@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "57cf0bdaf8fad64b02d1f98f60ded73945256a706866ad36e94fb4f586210b2b",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"send on ccb.resolverUpdateCh\"\n    }\n  ],\n  \"waits_for\": \"a receive from ccb.resolverUpdateCh that never occurs because the only receiver is the non\u2011blocking select which may choose the default case, leaving the buffered channel full\",\n  \"reason\": \"The select includes a default case, so when the channel already holds a value the select can pick default, then the subsequent send blocks forever as no other goroutine drains the channel.\"\n}",
+ "prompt_tokens": 1015,
+ "completion_tokens": 1180,
+ "latency": 17.19,
+ "finish_reason": "stop"
+}

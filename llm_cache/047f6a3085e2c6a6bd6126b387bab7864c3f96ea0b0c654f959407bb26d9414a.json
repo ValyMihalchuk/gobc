@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "047f6a3085e2c6a6bd6126b387bab7864c3f96ea0b0c654f959407bb26d9414a",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 75,\n      \"op\": \"<-wp.ctx.Done() while holding wp.mu\"\n    }\n  ],\n  \"waits_for\": \"wp.ctx cancellation (cancel()) which is only triggered on wp.leader.disconnectNotify(); if wp.leader.stopNotify fires without a corresponding disconnectNotify, the context is never cancelled\",\n  \"scenario\": \"The goroutine started in NewWatchProxy receives a stop notification from the leader, locks wp.mu, then waits on wp.ctx.Done() while still holding the lock. If the leader never sends a disconnect notification, wp.ctx is never cancelled, so the lock is never released, causing subsequent calls (e.g., Watch) to block forever on wp.mu.Lock().\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2726,
+ "completion_tokens": 1545,
+ "latency": 19.757,
+ "finish_reason": "stop"
+}

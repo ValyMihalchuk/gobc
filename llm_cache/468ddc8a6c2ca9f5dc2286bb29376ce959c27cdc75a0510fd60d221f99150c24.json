@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "468ddc8a6c2ca9f5dc2286bb29376ce959c27cdc75a0510fd60d221f99150c24",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 938,\n      \"op\": \"channel send (t.controlBuf.put)\"\n    }\n  ],\n  \"waits_for\": \"a receiver on t.controlBuf's channel that never runs because the loopy writer goroutine has already exited\",\n  \"scenario\": \"A user triggers a transport error (or calls Close) causing the loopy writer goroutine to terminate, then later invokes GracefulClose, which attempts to put an incomingGoAway into the now-unread control buffer, blocking forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3355,
+ "completion_tokens": 1125,
+ "latency": 15.355,
+ "finish_reason": "stop"
+}

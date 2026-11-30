@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3b14255849530998830f9dcd81135b64fac64d6505d5950c072616c9206a3569",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 45,\n      \"op\": \"<-v6.a5.Done()\"\n    }\n  ],\n  \"waits_for\": \"v6.a5's Done channel to be closed, but its cancel function is never called\",\n  \"reason\": \"m2 blocks forever waiting on a context that is never cancelled\"\n}",
+ "prompt_tokens": 969,
+ "completion_tokens": 865,
+ "latency": 10.989,
+ "finish_reason": "stop"
+}

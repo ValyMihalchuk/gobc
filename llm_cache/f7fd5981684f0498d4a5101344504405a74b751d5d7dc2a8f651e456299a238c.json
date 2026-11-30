@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f7fd5981684f0498d4a5101344504405a74b751d5d7dc2a8f651e456299a238c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 182, \"op\": \"send to respCh\" },\n    { \"line\": 186, \"op\": \"send to respCh\" }\n  ],\n  \"waits_for\": \"a receive from respCh (or channel close) that never happens\",\n  \"scenario\": \"The caller obtains the GetStream channel but never reads from it; the server streams multiple responses, causing the goroutine to block on the second send to the buffered channel.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 553,
+ "completion_tokens": 696,
+ "latency": 8.912,
+ "finish_reason": "stop"
+}

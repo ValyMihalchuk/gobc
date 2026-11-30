@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "712e65438b0b02e1b9d3ea4f7b7d64e9a0ea30cf6bf2991f466c4c0e64c55560",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 20,\n      \"op\": \"Cond.Wait\"\n    }\n  ],\n  \"waits_for\": \"a Signal on the same Cond (line 24) that may have been sent before the wait, leaving no later signal to wake the waiter\",\n  \"reason\": \"If M5 signals before the goroutine starts waiting, the Cond.Wait can block forever because no further Signal occurs\"\n}",
+ "prompt_tokens": 995,
+ "completion_tokens": 1336,
+ "latency": 16.893,
+ "finish_reason": "stop"
+}

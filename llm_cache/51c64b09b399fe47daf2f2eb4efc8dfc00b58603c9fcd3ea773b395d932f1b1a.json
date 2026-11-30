@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "51c64b09b399fe47daf2f2eb4efc8dfc00b58603c9fcd3ea773b395d932f1b1a",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 484,\n      \"op\": \"send on unbuffered channel req.done\"\n    }\n  ],\n  \"waits_for\": \"a receiver on the request's done channel\",\n  \"scenario\": \"A user issues a miss request, then abandons it (e.g., cancels the context) without reading from its done channel, and later closes the client which triggers stopCSCMissCoalescer; the stop routine drains the queue and calls settle, which blocks forever on the unreceived done send.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3654,
+ "completion_tokens": 1152,
+ "latency": 13.695,
+ "finish_reason": "stop"
+}

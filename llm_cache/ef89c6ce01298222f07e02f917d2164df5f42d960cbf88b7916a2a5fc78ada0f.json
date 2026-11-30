@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ef89c6ce01298222f07e02f917d2164df5f42d960cbf88b7916a2a5fc78ada0f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 50,\n      \"op\": \"w.result <- struct{}{}\"\n    },\n    {\n      \"line\": 55,\n      \"op\": \"m.lock.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the send on an unbuffered result channel waits for a receiver that never reads, holding the mutex and preventing stopWatching from acquiring the lock\",\n  \"reason\": \"distribute sends on unbuffered channels that no goroutine receives from, causing a permanent block and deadlock\"\n}",
+ "prompt_tokens": 859,
+ "completion_tokens": 542,
+ "latency": 7.04,
+ "finish_reason": "stop"
+}

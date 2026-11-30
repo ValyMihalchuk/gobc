@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "eec77bc53124e2b17264ce8981597eec289960196bd280de972138f4b6132536",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 31,\n      \"op\": \"ds.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the mutex unlock that should occur in cleanupDeletedDevices but never happens when nrDeletedDevices == 0\",\n  \"reason\": \"cleanupDeletedDevices returns while still holding the lock, so the later ds.Lock() blocks forever\"\n}",
+ "prompt_tokens": 588,
+ "completion_tokens": 699,
+ "latency": 8.323,
+ "finish_reason": "stop"
+}

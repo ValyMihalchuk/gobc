@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "13de5c86554b7922b3370568f9fd8682621ad6030f9bd0c8817d2225b8b93cd6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 29,\n      \"op\": \"RLock\"\n    }\n  ],\n  \"waits_for\": \"the write lock (Lock) held by clearAddresses at line 16, which is never released because notify tries to acquire a read lock while the write lock is still held\",\n  \"reason\": \"Calling notify while holding the Mapping's write lock causes notify's RLock to block forever, leading to a deadlock\"\n}",
+ "prompt_tokens": 832,
+ "completion_tokens": 379,
+ "latency": 4.665,
+ "finish_reason": "stop"
+}

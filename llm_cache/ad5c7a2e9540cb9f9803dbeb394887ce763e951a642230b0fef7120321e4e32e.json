@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ad5c7a2e9540cb9f9803dbeb394887ce763e951a642230b0fef7120321e4e32e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\"line\": 38, \"op\": \"<-v5.a3\"},\n    {\"line\": 30, \"op\": \"v3.a1.Lock()\"}\n  ],\n  \"waits_for\": \"m2 holds a1.Lock() while waiting for a3 to be closed; the goroutine cannot close a3 because it is blocked trying to acquire the same lock in m1\",\n  \"reason\": \"Deadlock between m2 and the goroutine over mutex a1\"\n}",
+ "prompt_tokens": 702,
+ "completion_tokens": 1180,
+ "latency": 16.417,
+ "finish_reason": "stop"
+}

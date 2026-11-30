@@ -1,0 +1,15 @@
+Here is a complete Go program (one file; line numbers on the left).
+
+{code}
+
+Does this program contain a blocking bug, i.e. a goroutine that can block forever (on a channel send or receive,
+a select with no case that can proceed, a mutex Lock/RLock, a WaitGroup.Wait, a Cond.Wait, or similar) on some
+execution?
+
+Answer with JSON only:
+{{"bug": true | false,
+  "blocking": [{{"line": <line of the operation that blocks forever>, "op": "<the blocking operation>"}}],
+  "waits_for": "<the operation it waits for that never happens, or why it is never released>",
+  "reason": "<one sentence>"}}
+List at most 3 blocking lines. If there is no blocking bug, use "bug": false and an empty list.
+Output only the JSON object, then stop. Do not reason step by step.

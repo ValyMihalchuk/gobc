@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e46954f2c12aadcbcbd721d9f41bed1ee10f3545e916139d41a0db30989a3690",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 54,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"wg.Done() calls from all worker goroutines (which may never happen if a user\u2011provided check blocks indefinitely)\",\n  \"scenario\": \"A user\u2011supplied check function blocks forever, so the corresponding worker never reaches its defer wg.Done(); the goroutine that waits on wg.Wait then blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 667,
+ "completion_tokens": 974,
+ "latency": 9.727,
+ "finish_reason": "stop"
+}

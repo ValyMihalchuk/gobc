@@ -1,0 +1,13 @@
+DEV KERNELS (n=30 buggy, 17 fixed); LLM alone: 16
+  FULL   gobc 15  gobc∪LLM 22  LLM adds  7 | fixed flagged gobc 3 / union 4
+  CHAN   gobc  9  gobc∪LLM 19  LLM adds 10 | fixed flagged gobc 1 / union 4
+  LOCK   gobc  5  gobc∪LLM 19  LLM adds 14 | fixed flagged gobc 1 / union 3
+  INTRA  gobc 12  gobc∪LLM 20  LLM adds  8 | fixed flagged gobc 3 / union 4
+  MIN    gobc  9  gobc∪LLM 20  LLM adds 11 | fixed flagged gobc 1 / union 4
+
+REAL CODE (blind labels): bug / reports
+  FULL   gobc 8/81   LLM(filtered) 4/65   union 9/138   LLM adds 1
+  CHAN   gobc 6/58   LLM(filtered) 4/65   union 7/115   LLM adds 1
+  LOCK   gobc 2/17   LLM(filtered) 4/65   union 6/82   LLM adds 4
+  INTRA  gobc 8/69   LLM(filtered) 4/65   union 9/126   LLM adds 1
+  MIN    gobc 6/56   LLM(filtered) 4/65   union 7/113   LLM adds 1

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "cc4e7a395466ddc24c607970176158e083d6f2a85da85bbda1bae76f6169f7d1",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The goroutine sends on a buffered channel of capacity 1, so the send never blocks even though the channel is discarded.\"\n}",
+ "prompt_tokens": 395,
+ "completion_tokens": 199,
+ "latency": 2.497,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "80968d5d59ba1297052e481ec022017d4bf61708c96f7cb1fbab2ef0604a518c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 396,\n      \"op\": \"receive from channel\"\n    }\n  ],\n  \"waits_for\": \"c.ready being closed by markReady\",\n  \"scenario\": \"If the client never reaches the ready state (e.g., never successfully connects or markReady is never called), a circuit\u2011breaker state\u2011change callback dispatches a task that calls awaitReady, which blocks forever waiting on c.ready.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3607,
+ "completion_tokens": 1004,
+ "latency": 10.324,
+ "finish_reason": "stop"
+}

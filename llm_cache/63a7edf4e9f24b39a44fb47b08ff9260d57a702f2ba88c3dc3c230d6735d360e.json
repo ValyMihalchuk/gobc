@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "63a7edf4e9f24b39a44fb47b08ff9260d57a702f2ba88c3dc3c230d6735d360e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 28,\n      \"op\": \"send on b.activeRequests\"\n    },\n    {\n      \"line\": 79,\n      \"op\": \"receive from req.accepted\"\n    }\n  ],\n  \"waits_for\": \"the second goroutine blocks on sending to b.activeRequests because the first request holds the active token; it never reaches the thunk to send on req.accepted, so unlock waits forever for a value that never arrives\",\n  \"reason\": \"deadlock caused by limited activeRequests capacity combined with pending request holding the token\"\n}",
+ "prompt_tokens": 1012,
+ "completion_tokens": 1381,
+ "latency": 17.175,
+ "finish_reason": "stop"
+}

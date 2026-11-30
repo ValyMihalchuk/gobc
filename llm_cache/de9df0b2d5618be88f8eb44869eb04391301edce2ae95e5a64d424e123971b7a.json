@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "de9df0b2d5618be88f8eb44869eb04391301edce2ae95e5a64d424e123971b7a",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 13,\n      \"op\": \"Lock\"\n    }\n  ],\n  \"waits_for\": \"the mutex a1 that was locked in the previous call to M1 and never unlocked\",\n  \"reason\": \"M1 locks a1 but never unlocks it, so a second call blocks forever trying to lock the already held mutex\"\n}",
+ "prompt_tokens": 698,
+ "completion_tokens": 796,
+ "latency": 9.29,
+ "finish_reason": "stop"
+}

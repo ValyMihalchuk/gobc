@@ -1,0 +1,1 @@
+{"op":"main.go:23:14:send","file":"main.go","line":23,"func":"(*gobench/goker/blocking/cockroach/35931.RowChannel).Push","kind":"send","prim":"chan","keys":["chan@main.go:27:20","field:main.RowChannel.dataChan"],"pattern":"chan-partner","verdict":"bug","reason":"no partner operation (recv) on this primitive"}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a4eba7afc61fae2b5256cc8ca081d0efe797cb0c8d671d0fe5f97138f4575d0b",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 50,\n      \"op\": \"function call (user-provided callback) that may block on channels, mutexes, etc.\"\n    }\n  ],\n  \"waits_for\": \"the condition the user callback is waiting for (e.g., a channel send/receive, lock acquisition, WaitGroup, etc.) that never occurs\",\n  \"scenario\": \"A user-supplied callback passed to Dispatch blocks indefinitely (e.g., waiting on a channel), causing the draining goroutine to block at RunSafely(fn) and never finish draining the queue.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 609,
+ "completion_tokens": 701,
+ "latency": 7.508,
+ "finish_reason": "stop"
+}

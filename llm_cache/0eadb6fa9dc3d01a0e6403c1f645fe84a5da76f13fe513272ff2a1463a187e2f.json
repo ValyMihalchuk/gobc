@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0eadb6fa9dc3d01a0e6403c1f645fe84a5da76f13fe513272ff2a1463a187e2f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 91,\n      \"op\": \"receive from channel v9\"\n    }\n  ],\n  \"waits_for\": \"a value on channel a3 (v9) which is never sent or closed\",\n  \"reason\": \"F4's second select has no default and blocks forever waiting on a3, causing the goroutine started in M2 to hang\"\n}",
+ "prompt_tokens": 1156,
+ "completion_tokens": 952,
+ "latency": 12.854,
+ "finish_reason": "stop"
+}

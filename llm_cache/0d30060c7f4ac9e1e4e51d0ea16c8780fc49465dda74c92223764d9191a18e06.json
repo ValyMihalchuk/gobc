@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0d30060c7f4ac9e1e4e51d0ea16c8780fc49465dda74c92223764d9191a18e06",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 50, \"op\": \"send on unbuffered channel v8.a1 <- struct{}{}\" },\n    { \"line\": 55, \"op\": \"mutex lock v9.a4.Lock()\" }\n  ],\n  \"waits_for\": \"no goroutine receives from the channel, so the send on line 50 never proceeds, holding the mutex and preventing the lock on line 55 from ever acquiring\",\n  \"reason\": \"the unbuffered channel send in m2 blocks forever because there is no receiver, causing a deadlock with m3's mutex lock\"\n}",
+ "prompt_tokens": 914,
+ "completion_tokens": 1003,
+ "latency": 11.403,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f9a806674013a4ff3fe914aa3ed64425a38f8b715b89280292a0cc5f6699944e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 27,\n      \"op\": \"l.mu.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the mutex l.mu is already locked at line 14 in outputLogEntry and never unlocked before the second lock attempt\",\n  \"reason\": \"a non\u2011reentrant mutex is locked twice by the same goroutine, causing a deadlock\"\n}",
+ "prompt_tokens": 529,
+ "completion_tokens": 355,
+ "latency": 4.75,
+ "finish_reason": "stop"
+}

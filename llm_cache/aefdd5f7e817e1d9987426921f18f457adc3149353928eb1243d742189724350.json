@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "aefdd5f7e817e1d9987426921f18f457adc3149353928eb1243d742189724350",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutexes are properly unlocked and the only loop either returns or busy\u2011spins without blocking forever.\"\n}",
+ "prompt_tokens": 1095,
+ "completion_tokens": 1105,
+ "latency": 18.123,
+ "finish_reason": "stop"
+}

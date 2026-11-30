@@ -1,0 +1,50 @@
+id	label	reason
+goredis-001	safe	ch has buffer 1 and holds the single sticky conn; Remove follows Get so the slot is empty; send on closed ch panics and is recovered.
+goredis-002	safe	divert runs the command via runOutsidePipeline on its own goroutine, which closes batch.done on completion or failure.
+goredis-003	by-design	Helper goroutine waits for stopCh, closed only by close(); background loop itself only exits on stopCh, so leak only if client never closed.
+goredis-004	safe	errs buffered with len(cmdsMap), one goroutine per hash sends at most once.
+goredis-005	safe	results buffered len(nodes); each goroutine sends once.
+goredis-006	safe	Executor-goroutine guard prevents self-deadlock; batch.done closed when the batch completes.
+goredis-007	safe	hookDone closed by complete() when the reply lands or the command is failed; reader owns the streamed command.
+goredis-008	safe	Ranges over errCh after wg.Wait and close(errCh); terminates.
+goredis-009	safe	Same hookDone closed by complete(); awaited flag prevents double wait, receive on closed channel returns anyway.
+goredis-010	safe	req.done buffered 1, settle called exactly once per queued request.
+goredis-011	safe	Workers either take sem or exit on checkCtx; checks bounded by ctx; all call Done.
+goredis-012	safe	results buffered len(c.dbs); each probe sends once.
+goredis-013	safe	Receive from closed buffered channel after wg.Wait; never blocks.
+goredis-014	safe	Release receive from semaphore whose slot this caller acquired; buffer holds that token.
+goredis-015	safe	Buffer 1 single-conn protocol: Put follows Get, slot empty; closed channel panic recovered.
+goredis-016	safe	Executor-goroutine guard; otherwise batch.done closed by dispatcher on completion.
+goredis-017	safe	w.done buffered 1; waiter removed from list before the single send.
+goredis-018	safe	errCh buffered len(sentinelAddrs); each goroutine sends at most once.
+goredis-019	safe	hookDone closed by complete() for the already-streamed command, even when hook short-circuits.
+goredis-020	safe	errCh buffer 1 with select default; workers never block on send; Wait depends only on fn returning.
+goredis-021	safe	Releases own semaphore token from buffered sem; cannot block.
+goredis-022	safe	Child AutoPipeliner.Len uses its own shards/queues, not r.mu; nested RLock on different locks.
+goredis-023	safe	Child Len does not take the router mutex; no lock cycle.
+goredis-024	safe	Passive probes bounded by HealthCheckTimeout and call Done; Wait terminates.
+goredis-025	safe	results buffered n; each worker sends once.
+goredis-026	safe	Probes bounded by HealthCheckTimeout, Done deferred; Wait terminates.
+goredis-027	safe	errCh buffered 1 with non-blocking send; workers always Done; Wait only bounded by fn's network calls.
+goredis-028	safe	NewMultiDBClient defers markReady, which closes ready on every return path.
+goredis-029	safe	runReplyReroutes closes done when queue empties; reader exited so nothing new is queued.
+goredis-030	bug	Unconditional send on user channel without ctx/stop select; after Stop with reader gone, goroutine blocks forever.
+goredis-031	safe	ensureBatcher takes h.mu briefly; caller released its RLock before; no channel wait.
+goredis-032	safe	Each worker defers Done; processPipelineNode bounded by network timeouts.
+goredis-033	safe	errCh buffered 1, non-blocking send; all workers defer Done.
+goredis-034	safe	Worker semaphore released on every path via defer/explicit Release; bounded concurrency only.
+goredis-035	safe	Runs callback outside lock; RunSafely recovers panics; blocking only if user callback blocks.
+goredis-036	safe	Select also on checkCtx.Done; sem slots released by finished workers.
+goredis-037	safe	Goroutine exits on mc.stop or done; returned func closes done.
+goredis-038	safe	Error path callback only logs via OnError; no blocking operation.
+goredis-039	by-design	Waits for flushers; drainAll bounds the caller by timeout, goroutine lingers only if a stage stalls on a peer.
+goredis-040	safe	Error path callback only logs via OnError.
+goredis-041	safe	results buffered len(slotMap); all senders complete, so Wait returns and close runs.
+goredis-042	safe	results buffered len(nodes); senders never block, Wait returns.
+goredis-043	safe	Short critical section; no caller holds s.mu when calling onServerHello.
+goredis-044	safe	Reload owner always closes call.done after reload; select also on ctx.Done.
+goredis-045	safe	results buffered n; workers never block on send; Wait returns.
+goredis-046	by-design	Waits on flushers close; only hangs if flushers stall on a peer; drainAll timer bounds Close.
+goredis-047	safe	errCh buffered 1, non-blocking send; workers defer Done.
+goredis-048	by-design	Runs AUTH over network; waits only if server never answers (timeouts apply).
+goredis-049	safe	Plain RLock with short critical sections elsewhere; no lock held by callers.

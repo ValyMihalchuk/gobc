@@ -1,0 +1,11 @@
+id	file:line	blind_label	verification	reason
+grpc141-009	internal/credentials/xds/handshake_info.go:125	bug	bug (confirmed, historical)	ClientSideTLSConfig returns error with hi.mu held; present 2021–Nov 2023, removed by rewrite #6796
+grpc141-026	internal/credentials/xds/handshake_info.go:169	bug	bug (confirmed, historical)	ServerSideTLSConfig, same missing unlock on the identityProvider==nil path
+etcd-046	client/v3/kv.go:182	bug	bug (likely)	RangeStream (May 2026): send on cap-1 respCh without ctx escape; caller cancels and stops reading with one item buffered -> goroutine leak; drain not documented
+etcd-007	client/v3/kv.go:186	bug	bug (likely)	same goroutine, data send on the same cap-1 channel
+etcd-054	client/v3/mirror/syncer.go:102	bug	by-design (unlikely)	respchan cap 1024; needs >1024 unread pages after the consumer gives up
+etcd-055	client/v3/naming/endpoints/endpoints_impl.go:169	bug	bug (likely)	watch goroutine sends on cap-1 upch without ctx escape; consumer cancels and stops reading -> leak
+etcd-010	server/proxy/grpcproxy/watch.go:331	bug	bug (likely, under load)	delete() sends on watchCh (cap 1024) holding wps.mu; after sendLoop exits and the buffer fills, delete blocks with the lock held and close() deadlocks on wps.mu
+etcd-050	server/proxy/grpcproxy/adapter/chan_stream.go:64	bug	unsure	second SetTrailer blocks on cap-1 trailerc; only if a handler calls SetTrailer twice
+etcd-005	server/etcdserver/v3_server.go:404	bug	bug (plausible)	Compact handler waits <-Physc without ctx; compactBarrier returns without closing ch when stopc fires (restore/close) with a compaction pending
+etcd-084	server/etcdserver/server.go:1770	bug	bug (likely, shutdown path)	configure waits <-raftAdvanceC without stop escape; raft loop can return on r.stopped before sending -> handler hangs during stop

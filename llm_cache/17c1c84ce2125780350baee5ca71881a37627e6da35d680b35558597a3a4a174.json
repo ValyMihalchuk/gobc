@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "17c1c84ce2125780350baee5ca71881a37627e6da35d680b35558597a3a4a174",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2561,\n      \"op\": \"WaitGroup.Wait\"\n    },\n    {\n      \"line\": 857,\n      \"op\": \"RWMutex.RLock\"\n    }\n  ],\n  \"waits_for\": \"the WaitGroup counter to reach zero (line 2561) or the read lock to become available (line 857)\",\n  \"scenario\": \"A user-supplied function passed to ForEachShard never returns, so the worker goroutine never calls wg.Done(), causing wg.Wait to block forever. Additionally, if a user registers an OnNewNode callback (via OnNewNode) that accesses clusterNodes methods such as Addrs (which acquires c.mu.RLock at line 857) while the callback is invoked inside GetOrCreateWithNodeAddress while holding c.mu.Lock, the callback will block forever trying to acquire the same mutex.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2750,
+ "completion_tokens": 1308,
+ "latency": 13.151,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c5133566dc3f96b79058b327efc2741f2ee5bac86d0a0bf7c3a621bed03bb448",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 80, \"op\": \"send on unbuffered channel beOpened\" },\n    { \"line\": 99, \"op\": \"receive from unbuffered channel beOpened\" }\n  ],\n  \"waits_for\": \"the send on line 80 to complete (i.e., newBackend to return and send its result)\",\n  \"scenario\": \"If newBackend blocks indefinitely (e.g., the DB file is locked by another process), the goroutine cannot send on beOpened, and after the 10\u2011second timeout OpenBackend still executes `return <-beOpened`, blocking forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 557,
+ "completion_tokens": 612,
+ "latency": 8.605,
+ "finish_reason": "stop"
+}

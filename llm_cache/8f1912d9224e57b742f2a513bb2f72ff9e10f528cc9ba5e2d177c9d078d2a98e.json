@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8f1912d9224e57b742f2a513bb2f72ff9e10f528cc9ba5e2d177c9d078d2a98e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 68,\n      \"op\": \"receive on mc.stop or done (select)\"\n    }\n  ],\n  \"waits_for\": \"close of mc.stop or close of the done channel via the returned cancel function\",\n  \"scenario\": \"A user calls acquireCtx, obtains the context but never invokes the returned cancel function and never closes the pool (so mc.stop is never closed). The helper goroutine blocks forever on the select.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2375,
+ "completion_tokens": 751,
+ "latency": 8.925,
+ "finish_reason": "stop"
+}

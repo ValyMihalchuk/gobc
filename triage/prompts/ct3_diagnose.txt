@@ -1,0 +1,14 @@
+Below is an excerpt from the Go project {project} (file {file}; line numbers on the left). The first function,
+{func}, starts goroutines; the other functions are from the same file and use channels or locks.
+
+{code}
+
+Can a goroutine started or used here block forever (on a channel send or receive, a select with no case that can
+proceed, a mutex Lock/RLock, a WaitGroup.Wait, a Cond.Wait) on some execution that a user of the library can cause?
+Only report a bug if the code shown supports it; code not shown may handle the case. Answer with JSON only:
+{{"bug": true | false,
+  "blocking": [{{"line": <line of the operation that blocks forever>, "op": "<operation>"}}],
+  "waits_for": "<the operation it waits for that never happens>",
+  "scenario": "<the execution that leads there, one or two sentences>",
+  "confidence": "high" | "medium" | "low"}}
+At most 3 blocking lines. Output only the JSON object, then stop. Do not reason step by step.

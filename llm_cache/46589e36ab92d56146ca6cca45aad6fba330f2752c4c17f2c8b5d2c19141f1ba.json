@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "46589e36ab92d56146ca6cca45aad6fba330f2752c4c17f2c8b5d2c19141f1ba",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 20, \"op\": \"info.lock.Lock()\" },\n    { \"line\": 42, \"op\": \"devices.Lock()\" }\n  ],\n  \"waits_for\": \"goroutine 1 holds info.lock while waiting for devices.Lock; goroutine 2 holds devices.Lock while waiting for info.lock, creating a cycle\",\n  \"reason\": \"Inconsistent lock ordering between DeviceSet and DevInfo causes a deadlock when DeleteDevice is called concurrently\"\n}",
+ "prompt_tokens": 884,
+ "completion_tokens": 752,
+ "latency": 9.523,
+ "finish_reason": "stop"
+}

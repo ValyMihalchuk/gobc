@@ -1,0 +1,1 @@
+{"op":"main.go:34:2:recv","file":"main.go","line":34,"func":"(*gobench/goker/blocking/cockroach/13197.Tx).awaitDone","kind":"recv","prim":"ctx","keys":["ctx@main.go:19:35","field:main.Tx.ctx"],"pattern":"ctx-cancel","verdict":"bug","reason":"no partner operation (cancel) on this primitive"}

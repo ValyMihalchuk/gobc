@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a924bba5455c2c248ff9cc652835b00a60bea58ba2793455ceafee7ea951051d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 47,\n      \"op\": \"<-v7.a4.M2().M1()\"\n    }\n  ],\n  \"waits_for\": \"a send on the unbuffered channel created in F1 (v10.a1) which is never performed\",\n  \"reason\": \"m1 receives from a channel that no goroutine ever sends to, causing the main goroutine to block forever\"\n}",
+ "prompt_tokens": 931,
+ "completion_tokens": 724,
+ "latency": 9.605,
+ "finish_reason": "stop"
+}

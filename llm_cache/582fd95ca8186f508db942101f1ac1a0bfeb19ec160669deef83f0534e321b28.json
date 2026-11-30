@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "582fd95ca8186f508db942101f1ac1a0bfeb19ec160669deef83f0534e321b28",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutexes are correctly paired and no goroutine can block indefinitely; the program may exit before completion but does not contain a deadlock.\"\n}",
+ "prompt_tokens": 762,
+ "completion_tokens": 1199,
+ "latency": 19.113,
+ "finish_reason": "stop"
+}

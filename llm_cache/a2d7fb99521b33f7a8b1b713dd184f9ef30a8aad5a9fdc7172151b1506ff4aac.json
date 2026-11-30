@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a2d7fb99521b33f7a8b1b713dd184f9ef30a8aad5a9fdc7172151b1506ff4aac",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 857,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"the goroutine launched for each shard to call wg.Done() (i.e., the user-provided fn to return)\",\n  \"scenario\": \"A user passes a fn to Ring.ForEachShard that blocks indefinitely (e.g., waits on a channel that never receives), so the corresponding goroutine never calls wg.Done(), causing WaitGroup.Wait to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2559,
+ "completion_tokens": 837,
+ "latency": 8.553,
+ "finish_reason": "stop"
+}

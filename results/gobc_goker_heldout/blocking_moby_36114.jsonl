@@ -1,0 +1,1 @@
+{"op":"main.go:25:26:call-lock","file":"main.go","line":25,"func":"(*gobench/goker/blocking/moby/36114.serviceVM).hotAddVHDsAtStart","kind":"call-lock","prim":"mutex","keys":["field:main.serviceVM.Mutex"],"pattern":"double-lock","verdict":"bug","reason":"call acquires a lock already held by the caller","evidence":["main.go:29"]}

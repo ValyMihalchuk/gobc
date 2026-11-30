@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "35e530dfa92424747f14fba8950512c32abecd6d9e5248b3fbe64a71db1aa342",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2407,\n      \"op\": \"RLock\"\n    }\n  ],\n  \"waits_for\": \"wgMu.Lock release during server shutdown (after close(s.stopping) and before wg.Wait)\",\n  \"scenario\": \"A user calls EtcdServer.GoAttach while the server is being stopped; the shutdown holds wgMu.Lock, so GoAttach blocks on RLock, preventing wg.Add and causing wg.Wait to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3641,
+ "completion_tokens": 543,
+ "latency": 6.641,
+ "finish_reason": "stop"
+}

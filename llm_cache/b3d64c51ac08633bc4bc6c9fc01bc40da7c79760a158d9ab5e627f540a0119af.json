@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b3d64c51ac08633bc4bc6c9fc01bc40da7c79760a158d9ab5e627f540a0119af",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All mutex locks are released and WaitGroup is properly signaled, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 1032,
+ "completion_tokens": 642,
+ "latency": 8.824,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "894f3c5afd73ba9c7178ac6d63dcb04bf73d530c4da40198d1273fb834da8b43",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 458, \"op\": \"receive from sessionc channel\" },\n    { \"line\": 332, \"op\": \"goroutine started for monitorLease may block forever\" }\n  ],\n  \"waits_for\": \"sessionc to be closed (i.e., a new etcd session to be successfully created) or monitorLease to exit on context cancellation\",\n  \"scenario\": \"If etcd is unavailable, monitorSession creates a fresh sessionc channel and never closes it because NewSession keeps failing; any call to waitSession will block forever on the receive at line 458. Additionally, monitorLease is launched with the request's context, so Close (which cancels lkv.ctx) may wait forever on the WaitGroup because the monitorLease goroutine never sees its own context cancelled.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2545,
+ "completion_tokens": 1588,
+ "latency": 19.86,
+ "finish_reason": "stop"
+}

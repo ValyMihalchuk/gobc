@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "24f00c693a3a86d06001af5cd6ec051c859ee7ad048a734cbc641795d8be4714",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 21,\n      \"op\": \"receive from nil channel\"\n    }\n  ],\n  \"waits_for\": \"the channel is set to nil after Stop, so the receive never becomes ready\",\n  \"reason\": \"Stop nils the channel, causing the goroutine's select to block forever on a nil receive\"\n}",
+ "prompt_tokens": 643,
+ "completion_tokens": 772,
+ "latency": 12.047,
+ "finish_reason": "stop"
+}

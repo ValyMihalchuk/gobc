@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ac554ceafe93299c0b871f5303cdb6b198a5a69b5d3c51708d0e092f6b6faf7f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 68,\n      \"op\": \"rc.dataChan <- struct{}{} (channel send)\"\n    }\n  ],\n  \"waits_for\": \"a receive from left.dataChan that never occurs; the channel buffer is already full from the earlier left.Push()\",\n  \"reason\": \"The second push to the left channel blocks because its buffered channel of size 1 is already full and nothing ever reads from it.\"\n}",
+ "prompt_tokens": 1225,
+ "completion_tokens": 521,
+ "latency": 7.001,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,1 @@
+{"op":"main.go:62:10:wgwait","file":"main.go","line":62,"func":"gobench/goker/blocking/cockroach/6181.testRangeCacheCoalescedRquests$1","kind":"wgwait","prim":"wg","keys":["alloc@main.go:54:7"],"pattern":"wg","verdict":"safe","reason":"partner on every path of testRangeCacheCoalescedRquests$1$1","evidence":["main.go:59"]}

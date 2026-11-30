@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "9f6f4187cc4e97754724eb6ffad4ae2f570b1775326992d5906a5c711a1f61d6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 74,\n      \"op\": \"receive from channel v13\"\n    }\n  ],\n  \"waits_for\": \"a send on v13 that never happens (m2 never writes to v13)\",\n  \"reason\": \"The goroutine waits on <-v13, but m2 never sends to v13, causing it to block forever.\"\n}",
+ "prompt_tokens": 941,
+ "completion_tokens": 731,
+ "latency": 7.555,
+ "finish_reason": "stop"
+}

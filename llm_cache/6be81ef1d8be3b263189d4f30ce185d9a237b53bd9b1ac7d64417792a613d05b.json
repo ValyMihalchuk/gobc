@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6be81ef1d8be3b263189d4f30ce185d9a237b53bd9b1ac7d64417792a613d05b",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 319, \"op\": \"send on s.errc\" },\n    { \"line\": 363, \"op\": \"send on s.errc\" },\n    { \"line\": 380, \"op\": \"send on s.errc\" }\n  ],\n  \"waits_for\": \"a receive from s.errc (the error channel) which never happens because the channel buffer becomes full and the user never reads from it\",\n  \"scenario\": \"If the user never reads from the server's Error() channel and enough errors occur (e.g., repeated accept or dial failures), the buffered error channel fills (capacity 16) and the listenAndServe goroutine blocks forever on sending to s.errc.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2672,
+ "completion_tokens": 1423,
+ "latency": 17.039,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,1 @@
+{"op":"main.go:25:9:call-lock","file":"main.go","line":25,"func":"(*gobench/goker/blocking/cockroach/9935.loggingT).outputLogEntry","kind":"call-lock","prim":"mutex","keys":["field:main.loggingT.mu"],"pattern":"double-lock","verdict":"bug","reason":"call acquires a lock already held by the caller","evidence":["main.go:36"]}

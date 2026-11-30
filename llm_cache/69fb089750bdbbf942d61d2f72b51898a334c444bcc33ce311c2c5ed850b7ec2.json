@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "69fb089750bdbbf942d61d2f72b51898a334c444bcc33ce311c2c5ed850b7ec2",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 512, \"op\": \"select waiting on <-ch and <-ctx.Done()\" },\n    { \"line\": 520, \"op\": \"<-ch after calling ss.grpc.Stop()\" }\n  ],\n  \"waits_for\": \"GracefulStop to close the channel (or the context to be cancelled)\",\n  \"scenario\": \"A user calls stopServers with a context that never expires while a gRPC RPC hangs, causing ss.grpc.GracefulStop() to block indefinitely; the select never receives and the subsequent <-ch also blocks.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3216,
+ "completion_tokens": 922,
+ "latency": 11.46,
+ "finish_reason": "stop"
+}

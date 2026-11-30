@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "61c212918d88b44f59992cd61fd85984cb43a6a55f72525fe83b311fbb2572fc",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations eventually become ready; the program may panic due to double close but does not contain a forever\u2011blocking goroutine.\"\n}",
+ "prompt_tokens": 869,
+ "completion_tokens": 1393,
+ "latency": 16.615,
+ "finish_reason": "stop"
+}

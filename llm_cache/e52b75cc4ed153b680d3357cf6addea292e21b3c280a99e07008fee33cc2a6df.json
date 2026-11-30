@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e52b75cc4ed153b680d3357cf6addea292e21b3c280a99e07008fee33cc2a6df",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 60, \"op\": \"c.Lock()\" },\n    { \"line\": 64, \"op\": \"c.Lock()\" },\n    { \"line\": 92, \"op\": \"w.Lock()\" }\n  ],\n  \"waits_for\": \"c.Lock() held by one goroutine while that goroutine waits for w.Lock() held by the other, creating a circular wait\",\n  \"reason\": \"Inconsistent lock acquisition order between Cacher and WatchCache can cause a deadlock\"\n}",
+ "prompt_tokens": 1346,
+ "completion_tokens": 2420,
+ "latency": 32.755,
+ "finish_reason": "stop"
+}

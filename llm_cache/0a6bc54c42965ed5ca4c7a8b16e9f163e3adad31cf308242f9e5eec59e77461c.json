@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0a6bc54c42965ed5ca4c7a8b16e9f163e3adad31cf308242f9e5eec59e77461c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 56, \"op\": \"send on s.callbackChan\" },\n    { \"line\": 42, \"op\": \"call callback that blocks\" },\n    { \"line\": 27, \"op\": \"send on m.Events (blocks if no receiver)\" }\n  ],\n  \"waits_for\": \"a receive from s.callbackChan that never happens because the only receiver is blocked while executing the callback\",\n  \"reason\": \"the callback attempts to send on s.callbackChan, but the only goroutine that reads from that channel is the same one executing the callback, leading to deadlock\"\n}",
+ "prompt_tokens": 1117,
+ "completion_tokens": 1539,
+ "latency": 19.677,
+ "finish_reason": "stop"
+}

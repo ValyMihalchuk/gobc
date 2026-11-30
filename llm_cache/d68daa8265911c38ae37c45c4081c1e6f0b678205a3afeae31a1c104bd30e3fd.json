@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d68daa8265911c38ae37c45c4081c1e6f0b678205a3afeae31a1c104bd30e3fd",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 158,\n      \"op\": \"receive from ctx.Done() channel\"\n    }\n  ],\n  \"waits_for\": \"cancellation of the provided context (ctx.Done() being closed)\",\n  \"scenario\": \"If the caller supplies a context that is never cancelled, the goroutine started at line 157 will block forever on <-ctx.Done(), leaking a goroutine.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 971,
+ "completion_tokens": 581,
+ "latency": 7.27,
+ "finish_reason": "stop"
+}

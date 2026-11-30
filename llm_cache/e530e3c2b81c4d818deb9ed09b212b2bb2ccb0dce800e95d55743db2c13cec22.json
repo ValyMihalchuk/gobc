@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e530e3c2b81c4d818deb9ed09b212b2bb2ccb0dce800e95d55743db2c13cec22",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 25,\n      \"op\": \"<-tx.ctx.Done()>\"\n    }\n  ],\n  \"waits_for\": \"tx.cancel() is never called, so the context is never cancelled\",\n  \"reason\": \"awaitDone blocks forever waiting for the context's Done channel, which is never closed\"\n}",
+ "prompt_tokens": 580,
+ "completion_tokens": 557,
+ "latency": 7.975,
+ "finish_reason": "stop"
+}

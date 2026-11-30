@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e46ab452ed117c618874f5724993662af271076ac73b998f371af6a7cba7f69f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 91,\n      \"op\": \"a.statusCh <- exitStatus(epoch)\"\n    }\n  ],\n  \"waits_for\": \"a.Run goroutine receiving from statusCh, which may exit on ctx.Done before the send occurs\",\n  \"reason\": \"When the context is cancelled, Run may stop receiving, causing the final status send to block forever\"\n}",
+ "prompt_tokens": 1618,
+ "completion_tokens": 1473,
+ "latency": 19.472,
+ "finish_reason": "stop"
+}

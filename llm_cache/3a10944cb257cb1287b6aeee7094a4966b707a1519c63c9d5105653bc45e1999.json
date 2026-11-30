@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "3a10944cb257cb1287b6aeee7094a4966b707a1519c63c9d5105653bc45e1999",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 49, \"op\": \"v11.a1.Lock()\" },\n    { \"line\": 83, \"op\": \"v18.a7.Lock()\" }\n  ],\n  \"waits_for\": \"v11.a1.Lock() waits for the mutex held by the goroutine that already holds v14.a7 (locked at line 66); v18.a7.Lock() waits for the mutex held by the goroutine that already holds v11.a1 (locked at line 49)\",\n  \"reason\": \"Inconsistent lock acquisition order (a7 \u2192 a1 in one goroutine, a5 \u2192 a1 \u2192 a7 in another) can cause a deadlock.\"\n}",
+ "prompt_tokens": 1759,
+ "completion_tokens": 1612,
+ "latency": 25.356,
+ "finish_reason": "stop"
+}

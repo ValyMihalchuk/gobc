@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "46ba8b7e60f348867048e0631f269d0fa7690563975e4cc9b8f3e51119eb04d9",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 126,\n      \"op\": \"receive from r.results (inside r.processResults)\"\n    },\n    {\n      \"line\": 113,\n      \"op\": \"receive from r.results (inside r.processResults)\"\n    }\n  ],\n  \"waits_for\": \"r.results channel to be closed\",\n  \"scenario\": \"A user calls Stats() or Run() but never closes the results channel returned by Results(), causing r.processResults to block forever waiting for more results.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 691,
+ "completion_tokens": 502,
+ "latency": 6.137,
+ "finish_reason": "stop"
+}

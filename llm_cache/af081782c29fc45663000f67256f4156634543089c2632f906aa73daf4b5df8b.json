@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "af081782c29fc45663000f67256f4156634543089c2632f906aa73daf4b5df8b",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All locks are released properly and no goroutine waits indefinitely.\"\n}",
+ "prompt_tokens": 963,
+ "completion_tokens": 1798,
+ "latency": 20.544,
+ "finish_reason": "stop"
+}

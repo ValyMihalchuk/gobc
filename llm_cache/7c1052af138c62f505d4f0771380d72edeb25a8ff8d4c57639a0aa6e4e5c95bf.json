@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7c1052af138c62f505d4f0771380d72edeb25a8ff8d4c57639a0aa6e4e5c95bf",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"v2.a1.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the mutex a1 held by M3 (locked at line 30) which never gets unlocked because M3 is blocked waiting for M1 to return\",\n  \"reason\": \"M3 calls a2, which invokes M1 that tries to lock the same mutex already held by M3, causing a self\u2011deadlock\"\n}",
+ "prompt_tokens": 681,
+ "completion_tokens": 697,
+ "latency": 11.175,
+ "finish_reason": "stop"
+}

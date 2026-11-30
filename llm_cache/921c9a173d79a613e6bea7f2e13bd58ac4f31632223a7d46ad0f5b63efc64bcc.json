@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "921c9a173d79a613e6bea7f2e13bd58ac4f31632223a7d46ad0f5b63efc64bcc",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 933,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"wg.Done() for each stream's handling goroutine\",\n  \"scenario\": \"A user implements a streaming RPC that never finishes (e.g., never returns from the handler or never closes the stream), so the wg.Done() is never called and the WaitGroup.Wait blocks forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3039,
+ "completion_tokens": 1289,
+ "latency": 22.81,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a7f600ce23b6e230a4c8ffc038e1e88980722ecb7a6abed30f00b41a577d7ed8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 555, \"op\": \"callback invocation while holding mutex\" },\n    { \"line\": 595, \"op\": \"callback invocation while holding mutex\" }\n  ],\n  \"waits_for\": \"the mutex lock in close() (or any other method that acquires c.mu)\",\n  \"scenario\": \"A user-provided onAssignmentUpdate or onAssignmentError callback calls client.Close() (or another method that locks c.mu) while the autosharding client holds c.mu, causing a deadlock.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1999,
+ "completion_tokens": 788,
+ "latency": 11.243,
+ "finish_reason": "stop"
+}

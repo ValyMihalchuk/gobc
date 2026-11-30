@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "acc170b1b6ac5b9484745296c1a493c6348fe33742a945de233b96ae65499aa7",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1490,\n      \"op\": \"<-done>\"\n    }\n  ],\n  \"waits_for\": \"the runReplyReroutes goroutine to close the done channel, which may never happen if no further reroute work arrives and the engine is not shut down\",\n  \"scenario\": \"A user triggers a retry causing rerouteReplyToOwner to start the runReplyReroutes goroutine, but then never generates further retries and never closes the engine, leaving runReplyReroutes blocked waiting for work and never closing the done channel, so waitReplyReroutes blocks forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3466,
+ "completion_tokens": 1299,
+ "latency": 15.107,
+ "finish_reason": "stop"
+}

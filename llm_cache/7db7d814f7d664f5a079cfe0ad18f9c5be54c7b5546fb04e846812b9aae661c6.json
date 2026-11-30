@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7db7d814f7d664f5a079cfe0ad18f9c5be54c7b5546fb04e846812b9aae661c6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 318, \"op\": \"channel send (lps.respc <- r)\" },\n    { \"line\": 344, \"op\": \"channel send (lps.respc <- r)\" }\n  ],\n  \"waits_for\": \"a receiver on lps.respc (the sendLoop) which itself is blocked on stream.Send because the client never reads from the LeaseKeepAlive stream\",\n  \"scenario\": \"A client opens a LeaseKeepAlive stream but never reads responses; sendLoop blocks on stream.Send, so the keepAliveLoop (or replyToClient) blocks forever trying to send on lps.respc.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2816,
+ "completion_tokens": 2667,
+ "latency": 32.805,
+ "finish_reason": "stop"
+}

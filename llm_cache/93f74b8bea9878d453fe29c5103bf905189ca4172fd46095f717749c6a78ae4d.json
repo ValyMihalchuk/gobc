@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "93f74b8bea9878d453fe29c5103bf905189ca4172fd46095f717749c6a78ae4d",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations either have a matching receiver or are closed; no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 1089,
+ "completion_tokens": 1792,
+ "latency": 22.059,
+ "finish_reason": "stop"
+}

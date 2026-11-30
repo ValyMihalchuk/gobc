@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "51dac803fde293ac22bd375b9b645e00fc8ce1d818460a997cd0eb966cc88d9d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 2821, \"op\": \"WaitGroup.Wait()\" },\n    { \"line\": 2833, \"op\": \"<-flushers receive>\" }\n  ],\n  \"waits_for\": \"the AutoPipeliner's flusher goroutine(s) to call wg.Done() and close the flushers channel, which never happens if a user issues a blocking Redis command without a timeout\",\n  \"scenario\": \"A user sends a blocking Redis command (e.g., BLPOP) without a timeout; the flusher handling that command blocks waiting for a server response, never calls Done on the WaitGroup, so the goroutine waiting on wg.Wait() and the subsequent <-flushers receive block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3649,
+ "completion_tokens": 831,
+ "latency": 10.393,
+ "finish_reason": "stop"
+}

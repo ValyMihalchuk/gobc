@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "4ca39821b14d3b820046c21b5db3967f88ce9208a6f859b856168fcad0962cd4",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines complete without waiting on unavailable resources; no mutex or channel deadlock occurs.\"\n}",
+ "prompt_tokens": 1189,
+ "completion_tokens": 465,
+ "latency": 7.193,
+ "finish_reason": "stop"
+}

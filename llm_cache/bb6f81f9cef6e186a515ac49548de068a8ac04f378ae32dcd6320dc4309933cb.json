@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bb6f81f9cef6e186a515ac49548de068a8ac04f378ae32dcd6320dc4309933cb",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines complete and call Done, so WaitGroup.Wait unblocks; no channel, mutex, or other blocking operation can deadlock.\"\n}",
+ "prompt_tokens": 891,
+ "completion_tokens": 355,
+ "latency": 5.933,
+ "finish_reason": "stop"
+}

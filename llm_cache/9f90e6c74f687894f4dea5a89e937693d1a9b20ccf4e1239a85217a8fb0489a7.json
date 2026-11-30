@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "9f90e6c74f687894f4dea5a89e937693d1a9b20ccf4e1239a85217a8fb0489a7",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 90,\n      \"op\": \"select receive on nil channel\"\n    }\n  ],\n  \"waits_for\": \"receive from the nil stop channel in BackoffUntil, which never becomes ready\",\n  \"reason\": \"NewPriorityQueue is called with a nil stop channel, so the goroutine started in run blocks forever on the final select in BackoffUntil\"\n}",
+ "prompt_tokens": 1364,
+ "completion_tokens": 1202,
+ "latency": 17.479,
+ "finish_reason": "stop"
+}

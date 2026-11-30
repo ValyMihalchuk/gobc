@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "52d1c7844a9058ed1d6561b2acb55297232965b2d553f7a3d2a2a0e5b03de69c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 999, \"op\": \"receive from stopc (nil channel)\" },\n    { \"line\": 1005, \"op\": \"WaitGroup.Wait\" }\n  ],\n  \"waits_for\": \"the nil stopc channel to be closed or receive a value, which never happens\",\n  \"scenario\": \"A user calls waitCancelSubstreams with a nil stopc; the goroutine handling a non\u2011closing watcherStream blocks on the select case <-stopc, never calls wg.Done, so wg.Wait blocks forever and the returned donec is never closed.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2865,
+ "completion_tokens": 1426,
+ "latency": 17.357,
+ "finish_reason": "stop"
+}

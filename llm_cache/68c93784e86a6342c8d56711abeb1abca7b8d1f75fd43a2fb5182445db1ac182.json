@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "68c93784e86a6342c8d56711abeb1abca7b8d1f75fd43a2fb5182445db1ac182",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2479,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"All launched goroutines calling fn to call wg.Done()\",\n  \"scenario\": \"A user-provided fn passed to ForEachMaster blocks or never returns, so the corresponding goroutine never calls wg.Done(), causing WaitGroup.Wait to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2703,
+ "completion_tokens": 721,
+ "latency": 7.537,
+ "finish_reason": "stop"
+}

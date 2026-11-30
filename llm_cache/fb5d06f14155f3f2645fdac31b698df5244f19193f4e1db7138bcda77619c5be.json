@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "fb5d06f14155f3f2645fdac31b698df5244f19193f4e1db7138bcda77619c5be",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines eventually receive the closed channel or finish their work, allowing WaitGroup to complete without deadlock.\"\n}",
+ "prompt_tokens": 1521,
+ "completion_tokens": 1721,
+ "latency": 19.788,
+ "finish_reason": "stop"
+}

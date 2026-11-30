@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c605679644d77f195580741479c6cef6b2802c7aa7ec0834582a331191336919",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 91,\n      \"op\": \"receive\"\n    }\n  ],\n  \"waits_for\": \"handshake completion (conn.Handshake) or context cancellation\",\n  \"scenario\": \"A user supplies a rawConn whose TLS handshake never finishes and a context that is never cancelled, causing the select at line 90 to wait forever on the receive from errChannel.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 741,
+ "completion_tokens": 598,
+ "latency": 10.129,
+ "finish_reason": "stop"
+}

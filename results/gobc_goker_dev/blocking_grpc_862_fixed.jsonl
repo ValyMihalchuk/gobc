@@ -1,0 +1,2 @@
+{"op":"main.go:56:3:recv","file":"main.go","line":56,"func":"(*gobench/goker/blocking/grpc/862_fixed.addrConn).resetTransport","kind":"recv","prim":"ctx","keys":["ctx@main.go:39:40","field:main.addrConn.ctx"],"pattern":"ctx-cancel","verdict":"safe","reason":"partner on every path of tearDown","evidence":["main.go:69"]}
+{"op":"main.go:76:3:recv","file":"main.go","line":76,"func":"gobench/goker/blocking/grpc/862_fixed.DialContext$1","kind":"recv","prim":"ctx","keys":["ctx@main.go:104:35"],"pattern":"ctx","verdict":"safe","reason":"another select case can proceed"}

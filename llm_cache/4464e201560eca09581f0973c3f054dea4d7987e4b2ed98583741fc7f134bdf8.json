@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "4464e201560eca09581f0973c3f054dea4d7987e4b2ed98583741fc7f134bdf8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 173, \"op\": \"Recv (receive from gRPC stream)\" },\n    { \"line\": 189, \"op\": \"receive from xdsS.respChan\" }\n  ],\n  \"waits_for\": \"a request from the client (for Recv) or a response queued on respChan, neither of which may ever occur\",\n  \"scenario\": \"A client opens the stream but never sends a request and the test harness never pushes a response onto respChan, causing both goroutines to block and the main function to wait forever on errCh.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1018,
+ "completion_tokens": 761,
+ "latency": 9.521,
+ "finish_reason": "stop"
+}

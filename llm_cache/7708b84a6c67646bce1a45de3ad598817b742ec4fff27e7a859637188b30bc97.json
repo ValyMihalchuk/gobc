@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7708b84a6c67646bce1a45de3ad598817b742ec4fff27e7a859637188b30bc97",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 9770,\n      \"op\": \"channel send\"\n    }\n  ],\n  \"waits_for\": \"a receiver reading from cmd.ch (or the channel being closed)\",\n  \"scenario\": \"A user starts a MonitorCmd, but never reads from the monitor channel; when they later call Stop, the monitor goroutine is blocked on sending a line to the unbuffered channel and never observes the stop status, causing it to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1651,
+ "completion_tokens": 570,
+ "latency": 6.602,
+ "finish_reason": "stop"
+}

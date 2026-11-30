@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6598249e1b7efa53fa74ac2580fd593447fb31f9cf2d135d01761da868f1e654",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 458,\n      \"op\": \"receive from sessionc channel\"\n    }\n  ],\n  \"waits_for\": \"sessionc channel to be closed by monitorSession after a successful NewSession\",\n  \"scenario\": \"If the etcd client cannot establish a session (e.g., network failure or misconfiguration), monitorSession repeatedly fails to create a session and never closes sessionc, causing waitSession to block forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2544,
+ "completion_tokens": 1260,
+ "latency": 15.861,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b48220983cb52cc3f1528dd1066c111778a540c5988ecaaa46b334eeb2f78c3c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 13,\n      \"op\": \"s.mu.Lock()\"\n    }\n  ],\n  \"waits_for\": \"the mutex locked in the previous GracefulStop call is never unlocked\",\n  \"reason\": \"GracefulStop locks the mutex twice on the second call without unlocking, causing a permanent lock\"\n}",
+ "prompt_tokens": 700,
+ "completion_tokens": 376,
+ "latency": 5.498,
+ "finish_reason": "stop"
+}

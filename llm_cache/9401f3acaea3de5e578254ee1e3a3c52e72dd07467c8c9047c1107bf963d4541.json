@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "9401f3acaea3de5e578254ee1e3a3c52e72dd07467c8c9047c1107bf963d4541",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 290,\n      \"op\": \"Recv (blocking receive on stream)\"\n    }\n  ],\n  \"waits_for\": \"a message from the remote balancer or stream closure\",\n  \"scenario\": \"If the user calls the balancer's Close (which invokes remoteBalancerCCWrapper.close) while the remote balancer RPC is still open but not sending any messages, the readServerList goroutine blocks on s.Recv() and wg.Wait() never returns.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2722,
+ "completion_tokens": 632,
+ "latency": 8.811,
+ "finish_reason": "stop"
+}

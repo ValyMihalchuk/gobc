@@ -1,0 +1,1542 @@
+# Blind labelling: possible blocking operations in grpc141 (source root `subjects/grpc-go`)
+
+For each item, decide whether the operation at the given line can block forever (a goroutine leak or deadlock)
+on a feasible execution. Read the surrounding code and whatever else in the repository you need (callers, partner
+goroutines, channel creation and buffer sizes, lock helpers). Labels:
+- `bug`: some feasible execution (one a user of the library or the program itself can cause, with documented use)
+  blocks this operation forever, or deadlocks.
+- `by-design`: it can wait indefinitely only because the caller never cancels/closes/stops something the API
+  documents the caller must cancel/close/stop, or because a remote peer never responds (normal network wait).
+- `safe`: it cannot block forever (partner guaranteed, buffered with enough capacity, select escape, etc.).
+- `unsure`: you cannot decide with reasonable effort.
+Give one line of reason (≤ 30 words). If several operations are on the line, judge the most likely blocking one.
+
+## grpc141-001
+`clientconn.go:739` — `cc.mu.Lock()`
+
+```go
+  724  	if strings.EqualFold(cc.curBalancerName, name) {
+  725  		return
+  726  	}
+  727  
+  728  	channelz.Infof(logger, cc.channelzID, "ClientConn switching balancer to %q", name)
+  729  	if cc.dopts.balancerBuilder != nil {
+  730  		channelz.Info(logger, cc.channelzID, "ignoring balancer switching: Balancer DialOption used instead")
+  731  		return
+  732  	}
+  733  	if cc.balancerWrapper != nil {
+  734  		// Don't hold cc.mu while closing the balancers. The balancers may call
+  735  		// methods that require cc.mu (e.g. cc.NewSubConn()). Holding the mutex
+  736  		// would cause a deadlock in that case.
+  737  		cc.mu.Unlock()
+  738  		cc.balancerWrapper.close()
+  739> 		cc.mu.Lock()
+  740  	}
+  741  
+  742  	builder := balancer.Get(name)
+  743  	if builder == nil {
+  744  		channelz.Warningf(logger, cc.channelzID, "Channel switches to new LB policy %q due to fallback from invalid balancer name", PickFirstBalancerName)
+  745  		channelz.Infof(logger, cc.channelzID, "failed to get balancer builder for: %v, using pick_first instead", name)
+  746  		builder = newPickfirstBuilder()
+  747  	} else {
+```
+
+## grpc141-002
+`resolver_conn_wrapper.go:88` — `ccr.resolverMu.Lock()`
+
+```go
+   73  	if err != nil {
+   74  		return nil, err
+   75  	}
+   76  	return ccr, nil
+   77  }
+   78  
+   79  func (ccr *ccResolverWrapper) resolveNow(o resolver.ResolveNowOptions) {
+   80  	ccr.resolverMu.Lock()
+   81  	if !ccr.done.HasFired() {
+   82  		ccr.resolver.ResolveNow(o)
+   83  	}
+   84  	ccr.resolverMu.Unlock()
+   85  }
+   86  
+   87  func (ccr *ccResolverWrapper) close() {
+   88> 	ccr.resolverMu.Lock()
+   89  	ccr.resolver.Close()
+   90  	ccr.done.Fire()
+   91  	ccr.resolverMu.Unlock()
+   92  }
+   93  
+   94  func (ccr *ccResolverWrapper) UpdateState(s resolver.State) error {
+   95  	ccr.incomingMu.Lock()
+   96  	defer ccr.incomingMu.Unlock()
+```
+
+## grpc141-003
+`internal/transport/transport.go:330` — `<-s.headerChan`
+
+```go
+  315  }
+  316  
+  317  func (s *Stream) waitOnHeader() {
+  318  	if s.headerChan == nil {
+  319  		// On the server headerChan is always nil since a stream originates
+  320  		// only after having received headers.
+  321  		return
+  322  	}
+  323  	select {
+  324  	case <-s.ctx.Done():
+  325  		// Close the stream to prevent headers/trailers from changing after
+  326  		// this function returns.
+  327  		s.ct.CloseStream(s, ContextErr(s.ctx.Err()))
+  328  		// headerChan could possibly not be closed yet if closeStream raced
+  329  		// with operateHeaders; wait until it is closed explicitly here.
+  330> 		<-s.headerChan
+  331  	case <-s.headerChan:
+  332  	}
+  333  }
+  334  
+  335  // RecvCompress returns the compression algorithm applied to the inbound
+  336  // message. It is empty string if there is no compression applied.
+  337  func (s *Stream) RecvCompress() string {
+  338  	s.waitOnHeader()
+```
+
+## grpc141-004
+`clientconn.go:656` — `cc.maybeApplyDefaultServiceConfig(s.Addresses)`
+
+```go
+  641  		// doesn't support service configs, or doesn't provide a service config
+  642  		// with the new addresses.
+  643  		cc.maybeApplyDefaultServiceConfig(nil)
+  644  
+  645  		if cc.balancerWrapper != nil {
+  646  			cc.balancerWrapper.resolverError(err)
+  647  		}
+  648  
+  649  		// No addresses are valid with err set; return early.
+  650  		cc.mu.Unlock()
+  651  		return balancer.ErrBadResolverState
+  652  	}
+  653  
+  654  	var ret error
+  655  	if cc.dopts.disableServiceConfig || s.ServiceConfig == nil {
+  656> 		cc.maybeApplyDefaultServiceConfig(s.Addresses)
+  657  		// TODO: do we need to apply a failing LB policy if there is no
+  658  		// default, per the error handling design?
+  659  	} else {
+  660  		if sc, ok := s.ServiceConfig.Config.(*ServiceConfig); s.ServiceConfig.Err == nil && ok {
+  661  			configSelector := iresolver.GetConfigSelector(s)
+  662  			if configSelector != nil {
+  663  				if len(s.ServiceConfig.Config.(*ServiceConfig).Methods) != 0 {
+  664  					channelz.Infof(logger, cc.channelzID, "method configs in service config will be ignored due to presence of config selector")
+```
+
+## grpc141-005
+`xds/internal/balancer/balancergroup/balancergroup.go:430` — `bg.outgoingMu.Lock()`
+
+```go
+  415  }
+  416  
+  417  // UpdateClientConnState handles ClientState (including balancer config and
+  418  // addresses) from resolver. It finds the balancer and forwards the update.
+  419  func (bg *BalancerGroup) UpdateClientConnState(id string, s balancer.ClientConnState) error {
+  420  	bg.outgoingMu.Lock()
+  421  	defer bg.outgoingMu.Unlock()
+  422  	if config, ok := bg.idToBalancerConfig[id]; ok {
+  423  		return config.updateClientConnState(s)
+  424  	}
+  425  	return nil
+  426  }
+  427  
+  428  // ResolverError forwards resolver errors to all sub-balancers.
+  429  func (bg *BalancerGroup) ResolverError(err error) {
+  430> 	bg.outgoingMu.Lock()
+  431  	for _, config := range bg.idToBalancerConfig {
+  432  		config.resolverError(err)
+  433  	}
+  434  	bg.outgoingMu.Unlock()
+  435  }
+  436  
+  437  // Following are actions from sub-balancers, forward to ClientConn.
+  438  
+```
+
+## grpc141-006
+`internal/transport/http2_client.go:1599` — `t.kpDormancyCond.Wait()`
+
+```go
+ 1584  				// between the call to Signal() from Close() and the call to
+ 1585  				// Wait() here, whereby the keepalive goroutine ends up
+ 1586  				// blocking on the condition variable which will never be
+ 1587  				// signalled again.
+ 1588  				t.mu.Unlock()
+ 1589  				return
+ 1590  			}
+ 1591  			if len(t.activeStreams) < 1 && !t.kp.PermitWithoutStream {
+ 1592  				// If a ping was sent out previously (because there were active
+ 1593  				// streams at that point) which wasn't acked and its timeout
+ 1594  				// hadn't fired, but we got here and are about to go dormant,
+ 1595  				// we should make sure that we unconditionally send a ping once
+ 1596  				// we awaken.
+ 1597  				outstandingPing = false
+ 1598  				t.kpDormant = true
+ 1599> 				t.kpDormancyCond.Wait()
+ 1600  			}
+ 1601  			t.kpDormant = false
+ 1602  			t.mu.Unlock()
+ 1603  
+ 1604  			// We get here either because we were dormant and a new stream was
+ 1605  			// created which unblocked the Wait() call, or because the
+ 1606  			// keepalive timer expired. In both cases, we need to send a ping.
+ 1607  			if !outstandingPing {
+```
+
+## grpc141-007
+`xds/internal/balancer/balancergroup/balancergroup.go:502` — `bg.outgoingMu.Lock()`
+
+```go
+  487  	bg.incomingMu.Lock()
+  488  	if bg.incomingStarted {
+  489  		bg.incomingStarted = false
+  490  		// Also remove all SubConns.
+  491  		for sc := range bg.scToSubBalancer {
+  492  			bg.cc.RemoveSubConn(sc)
+  493  			delete(bg.scToSubBalancer, sc)
+  494  		}
+  495  	}
+  496  	bg.incomingMu.Unlock()
+  497  
+  498  	// Clear(true) runs clear function to close sub-balancers in cache. It
+  499  	// must be called out of outgoing mutex.
+  500  	bg.balancerCache.Clear(true)
+  501  
+  502> 	bg.outgoingMu.Lock()
+  503  	if bg.outgoingStarted {
+  504  		bg.outgoingStarted = false
+  505  		for _, config := range bg.idToBalancerConfig {
+  506  			config.stopBalancer()
+  507  		}
+  508  	}
+  509  	bg.outgoingMu.Unlock()
+  510  }
+```
+
+## grpc141-008
+`credentials/xds/xds.go:178` — `errCh <- conn.Handshake()`
+
+```go
+  163  		// The SANs sent by the MeshCA are encoded as SPIFFE IDs. We need to
+  164  		// only look at the SANs on the leaf cert.
+  165  		if !hi.MatchingSANExists(certs[0]) {
+  166  			return fmt.Errorf("SANs received in leaf certificate %+v does not match any of the accepted SANs", certs[0])
+  167  		}
+  168  		return nil
+  169  	}
+  170  
+  171  	// Perform the TLS handshake with the tls.Config that we have. We run the
+  172  	// actual Handshake() function in a goroutine because we need to respect the
+  173  	// deadline specified on the passed in context, and we need a way to cancel
+  174  	// the handshake if the context is cancelled.
+  175  	conn := tls.Client(rawConn, cfg)
+  176  	errCh := make(chan error, 1)
+  177  	go func() {
+  178> 		errCh <- conn.Handshake()
+  179  		close(errCh)
+  180  	}()
+  181  	select {
+  182  	case err := <-errCh:
+  183  		if err != nil {
+  184  			conn.Close()
+  185  			return nil, nil, err
+  186  		}
+```
+
+## grpc141-009
+`internal/credentials/xds/handshake_info.go:125` — `hi.mu.Lock()`
+
+```go
+  110  	defer hi.mu.Unlock()
+  111  	return hi.identityProvider == nil && hi.rootProvider == nil
+  112  }
+  113  
+  114  // GetSANMatchersForTesting returns the SAN matchers stored in HandshakeInfo.
+  115  // To be used only for testing purposes.
+  116  func (hi *HandshakeInfo) GetSANMatchersForTesting() []matcher.StringMatcher {
+  117  	hi.mu.Lock()
+  118  	defer hi.mu.Unlock()
+  119  	return append([]matcher.StringMatcher{}, hi.sanMatchers...)
+  120  }
+  121  
+  122  // ClientSideTLSConfig constructs a tls.Config to be used in a client-side
+  123  // handshake based on the contents of the HandshakeInfo.
+  124  func (hi *HandshakeInfo) ClientSideTLSConfig(ctx context.Context) (*tls.Config, error) {
+  125> 	hi.mu.Lock()
+  126  	// On the client side, rootProvider is mandatory. IdentityProvider is
+  127  	// optional based on whether the client is doing TLS or mTLS.
+  128  	if hi.rootProvider == nil {
+  129  		return nil, errors.New("xds: CertificateProvider to fetch trusted roots is missing, cannot perform TLS handshake. Please check configuration on the management server")
+  130  	}
+  131  	// Since the call to KeyMaterial() can block, we read the providers under
+  132  	// the lock but call the actual function after releasing the lock.
+  133  	rootProv, idProv := hi.rootProvider, hi.identityProvider
+```
+
+## grpc141-010
+`xds/internal/balancer/priority/balancer.go:119` — `b.mu.Lock()`
+
+```go
+  104  	// doesn't go into Ready/Failure, the next priority will be started.
+  105  	//
+  106  	// One timer is enough because there can be at most one priority in init
+  107  	// state.
+  108  	priorityInitTimer *timerWrapper
+  109  }
+  110  
+  111  func (b *priorityBalancer) UpdateClientConnState(s balancer.ClientConnState) error {
+  112  	b.logger.Infof("Received update from resolver, balancer config: %+v", pretty.ToJSON(s.BalancerConfig))
+  113  	newConfig, ok := s.BalancerConfig.(*LBConfig)
+  114  	if !ok {
+  115  		return fmt.Errorf("unexpected balancer config with type: %T", s.BalancerConfig)
+  116  	}
+  117  	addressesSplit := hierarchy.Group(s.ResolverState.Addresses)
+  118  
+  119> 	b.mu.Lock()
+  120  	defer b.mu.Unlock()
+  121  	// Create and remove children, since we know all children from the config
+  122  	// are used by some priority.
+  123  	for name, newSubConfig := range newConfig.Children {
+  124  		bb := balancer.Get(newSubConfig.Config.Name)
+  125  		if bb == nil {
+  126  			b.logger.Errorf("balancer name %v from config is not registered", newSubConfig.Config.Name)
+  127  			continue
+```
+
+## grpc141-011
+`xds/internal/balancer/balancergroup/balancergroup.go:301` — `bg.outgoingMu.Lock()`
+
+```go
+  286  	if bg.outgoingStarted {
+  287  		bg.outgoingMu.Unlock()
+  288  		return
+  289  	}
+  290  
+  291  	for _, config := range bg.idToBalancerConfig {
+  292  		config.startBalancer()
+  293  	}
+  294  	bg.outgoingStarted = true
+  295  	bg.outgoingMu.Unlock()
+  296  }
+  297  
+  298  // Add adds a balancer built by builder to the group, with given id.
+  299  func (bg *BalancerGroup) Add(id string, builder balancer.Builder) {
+  300  	// Store data in static map, and then check to see if bg is started.
+  301> 	bg.outgoingMu.Lock()
+  302  	var sbc *subBalancerWrapper
+  303  	// If outgoingStarted is true, search in the cache. Otherwise, cache is
+  304  	// guaranteed to be empty, searching is unnecessary.
+  305  	if bg.outgoingStarted {
+  306  		if old, ok := bg.balancerCache.Remove(id); ok {
+  307  			sbc, _ = old.(*subBalancerWrapper)
+  308  			if sbc != nil && sbc.builder != builder {
+  309  				// If the sub-balancer in cache was built with a different
+```
+
+## grpc141-012
+`clientconn.go:643` — `cc.maybeApplyDefaultServiceConfig(nil)`
+
+```go
+  628  func (cc *ClientConn) updateResolverState(s resolver.State, err error) error {
+  629  	defer cc.firstResolveEvent.Fire()
+  630  	cc.mu.Lock()
+  631  	// Check if the ClientConn is already closed. Some fields (e.g.
+  632  	// balancerWrapper) are set to nil when closing the ClientConn, and could
+  633  	// cause nil pointer panic if we don't have this check.
+  634  	if cc.conns == nil {
+  635  		cc.mu.Unlock()
+  636  		return nil
+  637  	}
+  638  
+  639  	if err != nil {
+  640  		// May need to apply the initial service config in case the resolver
+  641  		// doesn't support service configs, or doesn't provide a service config
+  642  		// with the new addresses.
+  643> 		cc.maybeApplyDefaultServiceConfig(nil)
+  644  
+  645  		if cc.balancerWrapper != nil {
+  646  			cc.balancerWrapper.resolverError(err)
+  647  		}
+  648  
+  649  		// No addresses are valid with err set; return early.
+  650  		cc.mu.Unlock()
+  651  		return balancer.ErrBadResolverState
+```
+
+## grpc141-013
+`balancer/grpclb/grpclb_remote_balancer.go:271` — `reply, err := s.Recv()`
+
+```go
+  256  	lb.ccRemoteLB = ccw
+  257  	ccw.wg.Add(1)
+  258  	go ccw.watchRemoteBalancer()
+  259  }
+  260  
+  261  // close closed the ClientConn to remote balancer, and waits until all
+  262  // goroutines to finish.
+  263  func (ccw *remoteBalancerCCWrapper) close() {
+  264  	close(ccw.done)
+  265  	ccw.cc.Close()
+  266  	ccw.wg.Wait()
+  267  }
+  268  
+  269  func (ccw *remoteBalancerCCWrapper) readServerList(s *balanceLoadClientStream) error {
+  270  	for {
+  271> 		reply, err := s.Recv()
+  272  		if err != nil {
+  273  			if err == io.EOF {
+  274  				return errServerTerminatedConnection
+  275  			}
+  276  			return fmt.Errorf("grpclb: failed to recv server list: %v", err)
+  277  		}
+  278  		if serverList := reply.GetServerList(); serverList != nil {
+  279  			ccw.lb.processServerList(serverList)
+```
+
+## grpc141-014
+`xds/internal/balancer/priority/balancer_priority.go:170` — `b.mu.Lock()`
+
+```go
+  155  	b.childInUse = child.name
+  156  	b.priorityInUse = priority
+  157  
+  158  	// Init timer is always for childInUse. Since we are switching to a
+  159  	// different child, we will stop the init timer no matter what. If this
+  160  	// child is not started, we will start the init timer later.
+  161  	b.stopPriorityInitTimer()
+  162  
+  163  	if !child.started {
+  164  		child.start()
+  165  		// Need this local variable to capture timerW in the AfterFunc closure
+  166  		// to check the stopped boolean.
+  167  		timerW := &timerWrapper{}
+  168  		b.priorityInitTimer = timerW
+  169  		timerW.timer = time.AfterFunc(DefaultPriorityInitTimeout, func() {
+  170> 			b.mu.Lock()
+  171  			defer b.mu.Unlock()
+  172  			if timerW.stopped {
+  173  				return
+  174  			}
+  175  			b.priorityInitTimer = nil
+  176  			// Switch to the next priority if there's any.
+  177  			if pNext := priority + 1; pNext < len(b.priorities) {
+  178  				nameNext := b.priorities[pNext]
+```
+
+## grpc141-015
+`xds/internal/balancer/balancergroup/balancergroup.go:91` — `sbc.mu.Lock()`
+
+```go
+   76  // UpdateState overrides balancer.ClientConn, to keep state and picker.
+   77  func (sbc *subBalancerWrapper) UpdateState(state balancer.State) {
+   78  	sbc.mu.Lock()
+   79  	sbc.state = state
+   80  	sbc.group.updateBalancerState(sbc.id, state)
+   81  	sbc.mu.Unlock()
+   82  }
+   83  
+   84  // NewSubConn overrides balancer.ClientConn, so balancer group can keep track of
+   85  // the relation between subconns and sub-balancers.
+   86  func (sbc *subBalancerWrapper) NewSubConn(addrs []resolver.Address, opts balancer.NewSubConnOptions) (balancer.SubConn, error) {
+   87  	return sbc.group.newSubConn(sbc, addrs, opts)
+   88  }
+   89  
+   90  func (sbc *subBalancerWrapper) updateBalancerStateWithCachedPicker() {
+   91> 	sbc.mu.Lock()
+   92  	if sbc.state.Picker != nil {
+   93  		sbc.group.updateBalancerState(sbc.id, sbc.state)
+   94  	}
+   95  	sbc.mu.Unlock()
+   96  }
+   97  
+   98  func (sbc *subBalancerWrapper) startBalancer() {
+   99  	b := sbc.builder.Build(sbc, sbc.buildOpts)
+```
+
+## grpc141-016
+`resolver_conn_wrapper.go:112` — `ccr.incomingMu.Lock()`
+
+```go
+   97  	if ccr.done.HasFired() {
+   98  		return nil
+   99  	}
+  100  	channelz.Infof(logger, ccr.cc.channelzID, "ccResolverWrapper: sending update to cc: %v", s)
+  101  	if channelz.IsOn() {
+  102  		ccr.addChannelzTraceEvent(s)
+  103  	}
+  104  	ccr.curState = s
+  105  	if err := ccr.cc.updateResolverState(ccr.curState, nil); err == balancer.ErrBadResolverState {
+  106  		return balancer.ErrBadResolverState
+  107  	}
+  108  	return nil
+  109  }
+  110  
+  111  func (ccr *ccResolverWrapper) ReportError(err error) {
+  112> 	ccr.incomingMu.Lock()
+  113  	defer ccr.incomingMu.Unlock()
+  114  	if ccr.done.HasFired() {
+  115  		return
+  116  	}
+  117  	channelz.Warningf(logger, ccr.cc.channelzID, "ccResolverWrapper: reporting error to cc: %v", err)
+  118  	ccr.cc.updateResolverState(resolver.State{}, err)
+  119  }
+  120  
+```
+
+## grpc141-017
+`xds/internal/xdsclient/singleton.go:131` — `c.mu.Lock()`
+
+```go
+  116  	// Create the new client implementation.
+  117  	c, err := newWithConfig(config, defaultWatchExpiryTimeout)
+  118  	if err != nil {
+  119  		return nil, err
+  120  	}
+  121  
+  122  	singletonClient.clientImpl = c
+  123  	singletonClient.refCount++
+  124  	return singletonClient, nil
+  125  }
+  126  
+  127  // Close closes the client. It does ref count of the xds client implementation,
+  128  // and closes the gRPC connection to the management server when ref count
+  129  // reaches 0.
+  130  func (c *clientRefCounted) Close() {
+  131> 	c.mu.Lock()
+  132  	defer c.mu.Unlock()
+  133  	c.refCount--
+  134  	if c.refCount == 0 {
+  135  		c.clientImpl.Close()
+  136  		// Set clientImpl back to nil. So if New() is called after this, a new
+  137  		// implementation will be created.
+  138  		c.clientImpl = nil
+  139  	}
+```
+
+## grpc141-018
+`clientconn.go:669` — `cc.applyServiceConfigAndBalancer(sc, configSelector, s.Addresses)`
+
+```go
+  654  	var ret error
+  655  	if cc.dopts.disableServiceConfig || s.ServiceConfig == nil {
+  656  		cc.maybeApplyDefaultServiceConfig(s.Addresses)
+  657  		// TODO: do we need to apply a failing LB policy if there is no
+  658  		// default, per the error handling design?
+  659  	} else {
+  660  		if sc, ok := s.ServiceConfig.Config.(*ServiceConfig); s.ServiceConfig.Err == nil && ok {
+  661  			configSelector := iresolver.GetConfigSelector(s)
+  662  			if configSelector != nil {
+  663  				if len(s.ServiceConfig.Config.(*ServiceConfig).Methods) != 0 {
+  664  					channelz.Infof(logger, cc.channelzID, "method configs in service config will be ignored due to presence of config selector")
+  665  				}
+  666  			} else {
+  667  				configSelector = &defaultConfigSelector{sc}
+  668  			}
+  669> 			cc.applyServiceConfigAndBalancer(sc, configSelector, s.Addresses)
+  670  		} else {
+  671  			ret = balancer.ErrBadResolverState
+  672  			if cc.balancerWrapper == nil {
+  673  				var err error
+  674  				if s.ServiceConfig.Err != nil {
+  675  					err = status.Errorf(codes.Unavailable, "error parsing service config: %v", s.ServiceConfig.Err)
+  676  				} else {
+  677  					err = status.Errorf(codes.Unavailable, "illegal service config type: %T", s.ServiceConfig.Config)
+```
+
+## grpc141-019
+`xds/server.go:258` — `case <-goodUpdateCh:`
+
+```go
+  243  		DrainCallback: func(addr net.Addr) {
+  244  			if gs, ok := s.gs.(*grpc.Server); ok {
+  245  				drainServerTransports(gs, addr.String())
+  246  			}
+  247  		},
+  248  	})
+  249  
+  250  	// Block until a good LDS response is received or the server is stopped.
+  251  	select {
+  252  	case <-s.quit.Done():
+  253  		// Since the listener has not yet been handed over to gs.Serve(), we
+  254  		// need to explicitly close the listener. Cancellation of the xDS watch
+  255  		// is handled by the listenerWrapper.
+  256  		lw.Close()
+  257  		return nil
+  258> 	case <-goodUpdateCh:
+  259  	}
+  260  	return s.gs.Serve(lw)
+  261  }
+  262  
+  263  // modeChangeArgs wraps argument required for invoking mode change callback.
+  264  type modeChangeArgs struct {
+  265  	addr net.Addr
+  266  	mode connectivity.ServingMode
+```
+
+## grpc141-020
+`internal/transport/http2_client.go:938` — `t.controlBuf.put(&incomingGoAway{})`
+
+```go
+  923  // closing.
+  924  func (t *http2Client) GracefulClose() {
+  925  	t.mu.Lock()
+  926  	// Make sure we move to draining only from active.
+  927  	if t.state == draining || t.state == closing {
+  928  		t.mu.Unlock()
+  929  		return
+  930  	}
+  931  	t.state = draining
+  932  	active := len(t.activeStreams)
+  933  	t.mu.Unlock()
+  934  	if active == 0 {
+  935  		t.Close(ErrConnClosing)
+  936  		return
+  937  	}
+  938> 	t.controlBuf.put(&incomingGoAway{})
+  939  }
+  940  
+  941  // Write formats the data into HTTP2 data frame(s) and sends it out. The caller
+  942  // should proceed only if Write returns nil.
+  943  func (t *http2Client) Write(s *Stream, hdr []byte, data []byte, opts *Options) error {
+  944  	if opts.Last {
+  945  		// If it's the last message, update stream state.
+  946  		if !s.compareAndSwapState(streamActive, streamWriteDone) {
+```
+
+## grpc141-021
+`internal/transport/controlbuf.go:315` — `select {`
+
+```go
+  300  }
+  301  
+  302  func newControlBuffer(done <-chan struct{}) *controlBuffer {
+  303  	return &controlBuffer{
+  304  		ch:   make(chan struct{}, 1),
+  305  		list: &itemList{},
+  306  		done: done,
+  307  	}
+  308  }
+  309  
+  310  // throttle blocks if there are too many incomingSettings/cleanupStreams in the
+  311  // controlbuf.
+  312  func (c *controlBuffer) throttle() {
+  313  	ch, _ := c.trfChan.Load().(chan struct{})
+  314  	if ch != nil {
+  315> 		select {
+  316  		case <-ch:
+  317  		case <-c.done:
+  318  		}
+  319  	}
+  320  }
+  321  
+  322  func (c *controlBuffer) put(it cbItem) error {
+  323  	_, err := c.executeAndPut(nil, it)
+```
+
+## grpc141-022
+`clientconn.go:287` — `case sc, ok := <-cc.dopts.scChan:`
+
+```go
+  272  	} else if cc.dopts.insecure && cc.dopts.authority != "" {
+  273  		cc.authority = cc.dopts.authority
+  274  	} else if strings.HasPrefix(cc.target, "unix:") || strings.HasPrefix(cc.target, "unix-abstract:") {
+  275  		cc.authority = "localhost"
+  276  	} else if strings.HasPrefix(cc.parsedTarget.Endpoint, ":") {
+  277  		cc.authority = "localhost" + cc.parsedTarget.Endpoint
+  278  	} else {
+  279  		// Use endpoint from "scheme://authority/endpoint" as the default
+  280  		// authority for ClientConn.
+  281  		cc.authority = cc.parsedTarget.Endpoint
+  282  	}
+  283  
+  284  	if cc.dopts.scChan != nil && !scSet {
+  285  		// Blocking wait for the initial service config.
+  286  		select {
+  287> 		case sc, ok := <-cc.dopts.scChan:
+  288  			if ok {
+  289  				cc.sc = &sc
+  290  				cc.safeConfigSelector.UpdateConfigSelector(&defaultConfigSelector{&sc})
+  291  			}
+  292  		case <-ctx.Done():
+  293  			return nil, ctx.Err()
+  294  		}
+  295  	}
+```
+
+## grpc141-023
+`internal/channelz/types.go:659` — `c.mu.Lock()`
+
+```go
+  644  			go func() {
+  645  				// need to acquire c.cm.mu lock to call the unlocked attemptCleanup func.
+  646  				c.cm.mu.Lock()
+  647  				c.cm.decrTraceRefCount(del.RefID)
+  648  				c.cm.mu.Unlock()
+  649  			}()
+  650  		}
+  651  	}
+  652  	e.Timestamp = time.Now()
+  653  	c.events = append(c.events, e)
+  654  	c.eventCount++
+  655  	c.mu.Unlock()
+  656  }
+  657  
+  658  func (c *channelTrace) clear() {
+  659> 	c.mu.Lock()
+  660  	for _, e := range c.events {
+  661  		if e.RefID != 0 {
+  662  			// caller should have already held the c.cm.mu lock.
+  663  			c.cm.decrTraceRefCount(e.RefID)
+  664  		}
+  665  	}
+  666  	c.mu.Unlock()
+  667  }
+```
+
+## grpc141-024
+`xds/internal/balancer/balancergroup/balancergroup.go:78` — `sbc.mu.Lock()`
+
+```go
+   63  	// Options to be passed to sub-balancer at the time of creation.
+   64  	buildOpts balancer.BuildOptions
+   65  	// ccState is a cache of the addresses/balancer config, so when the balancer
+   66  	// is restarted after close, it will get the previous update. It's a pointer
+   67  	// and is set to nil at init, so when the balancer is built for the first
+   68  	// time (not a restart), it won't receive an empty update. Note that this
+   69  	// isn't reset to nil when the underlying balancer is closed.
+   70  	ccState *balancer.ClientConnState
+   71  	// The dynamic part of sub-balancer. Only used when balancer group is
+   72  	// started. Gets cleared when sub-balancer is closed.
+   73  	balancer balancer.Balancer
+   74  }
+   75  
+   76  // UpdateState overrides balancer.ClientConn, to keep state and picker.
+   77  func (sbc *subBalancerWrapper) UpdateState(state balancer.State) {
+   78> 	sbc.mu.Lock()
+   79  	sbc.state = state
+   80  	sbc.group.updateBalancerState(sbc.id, state)
+   81  	sbc.mu.Unlock()
+   82  }
+   83  
+   84  // NewSubConn overrides balancer.ClientConn, so balancer group can keep track of
+   85  // the relation between subconns and sub-balancers.
+   86  func (sbc *subBalancerWrapper) NewSubConn(addrs []resolver.Address, opts balancer.NewSubConnOptions) (balancer.SubConn, error) {
+```
+
+## grpc141-025
+`resolver_conn_wrapper.go:95` — `ccr.incomingMu.Lock()`
+
+```go
+   80  	ccr.resolverMu.Lock()
+   81  	if !ccr.done.HasFired() {
+   82  		ccr.resolver.ResolveNow(o)
+   83  	}
+   84  	ccr.resolverMu.Unlock()
+   85  }
+   86  
+   87  func (ccr *ccResolverWrapper) close() {
+   88  	ccr.resolverMu.Lock()
+   89  	ccr.resolver.Close()
+   90  	ccr.done.Fire()
+   91  	ccr.resolverMu.Unlock()
+   92  }
+   93  
+   94  func (ccr *ccResolverWrapper) UpdateState(s resolver.State) error {
+   95> 	ccr.incomingMu.Lock()
+   96  	defer ccr.incomingMu.Unlock()
+   97  	if ccr.done.HasFired() {
+   98  		return nil
+   99  	}
+  100  	channelz.Infof(logger, ccr.cc.channelzID, "ccResolverWrapper: sending update to cc: %v", s)
+  101  	if channelz.IsOn() {
+  102  		ccr.addChannelzTraceEvent(s)
+  103  	}
+```
+
+## grpc141-026
+`internal/credentials/xds/handshake_info.go:169` — `hi.mu.Lock()`
+
+```go
+  154  		if err != nil {
+  155  			return nil, fmt.Errorf("xds: fetching identity certificates from CertificateProvider failed: %v", err)
+  156  		}
+  157  		cfg.Certificates = km.Certs
+  158  	}
+  159  	return cfg, nil
+  160  }
+  161  
+  162  // ServerSideTLSConfig constructs a tls.Config to be used in a server-side
+  163  // handshake based on the contents of the HandshakeInfo.
+  164  func (hi *HandshakeInfo) ServerSideTLSConfig(ctx context.Context) (*tls.Config, error) {
+  165  	cfg := &tls.Config{
+  166  		ClientAuth: tls.NoClientCert,
+  167  		NextProtos: []string{"h2"},
+  168  	}
+  169> 	hi.mu.Lock()
+  170  	// On the server side, identityProvider is mandatory. RootProvider is
+  171  	// optional based on whether the server is doing TLS or mTLS.
+  172  	if hi.identityProvider == nil {
+  173  		return nil, errors.New("xds: CertificateProvider to fetch identity certificate is missing, cannot perform TLS handshake. Please check configuration on the management server")
+  174  	}
+  175  	// Since the call to KeyMaterial() can block, we read the providers under
+  176  	// the lock but call the actual function after releasing the lock.
+  177  	rootProv, idProv := hi.rootProvider, hi.identityProvider
+```
+
+## grpc141-027
+`xds/internal/balancer/weightedtarget/weightedaggregator/aggregator.go:189` — `wbsa.mu.Lock()`
+
+```go
+  174  //
+  175  // Caller must hold wbsa.mu.
+  176  func (wbsa *Aggregator) clearStates() {
+  177  	for _, pState := range wbsa.idToPickerState {
+  178  		pState.state = balancer.State{
+  179  			ConnectivityState: connectivity.Connecting,
+  180  			Picker:            base.NewErrPicker(balancer.ErrNoSubConnAvailable),
+  181  		}
+  182  		pState.stateToAggregate = connectivity.Connecting
+  183  	}
+  184  }
+  185  
+  186  // BuildAndUpdate combines the sub-state from each sub-balancer into one state,
+  187  // and update it to parent ClientConn.
+  188  func (wbsa *Aggregator) BuildAndUpdate() {
+  189> 	wbsa.mu.Lock()
+  190  	defer wbsa.mu.Unlock()
+  191  	if !wbsa.started {
+  192  		return
+  193  	}
+  194  	wbsa.cc.UpdateState(wbsa.build())
+  195  }
+  196  
+  197  // build combines sub-states into one.
+```
+
+## grpc141-028
+`stream.go:691` — `<-a.s.Done()`
+
+```go
+  676  			// toRPCErr is used in case the error from the attempt comes from
+  677  			// NewClientStream, which intentionally doesn't return a status
+  678  			// error to allow for further inspection; all other errors should
+  679  			// already be status errors.
+  680  			return toRPCErr(op(cs.attempt))
+  681  		}
+  682  		a := cs.attempt
+  683  		cs.mu.Unlock()
+  684  		err := op(a)
+  685  		cs.mu.Lock()
+  686  		if a != cs.attempt {
+  687  			// We started another attempt already.
+  688  			continue
+  689  		}
+  690  		if err == io.EOF {
+  691> 			<-a.s.Done()
+  692  		}
+  693  		if err == nil || (err == io.EOF && a.s.Status().Code() == codes.OK) {
+  694  			onSuccess()
+  695  			cs.mu.Unlock()
+  696  			return err
+  697  		}
+  698  		if err := cs.retryLocked(err); err != nil {
+  699  			cs.mu.Unlock()
+```
+
+## grpc141-029
+`clientconn.go:564` — `go ac.connect()`
+
+```go
+  549  // Connect causes all subchannels in the ClientConn to attempt to connect if
+  550  // the channel is idle.  Does not wait for the connection attempts to begin
+  551  // before returning.
+  552  //
+  553  // Experimental
+  554  //
+  555  // Notice: This API is EXPERIMENTAL and may be changed or removed in a later
+  556  // release.
+  557  func (cc *ClientConn) Connect() {
+  558  	cc.mu.Lock()
+  559  	defer cc.mu.Unlock()
+  560  	if cc.balancerWrapper != nil && cc.balancerWrapper.exitIdle() {
+  561  		return
+  562  	}
+  563  	for ac := range cc.conns {
+  564> 		go ac.connect()
+  565  	}
+  566  }
+  567  
+  568  func (cc *ClientConn) scWatcher() {
+  569  	for {
+  570  		select {
+  571  		case sc, ok := <-cc.dopts.scChan:
+  572  			if !ok {
+```
+
+## grpc141-030
+`xds/internal/balancer/clustermanager/balancerstateaggregator.go:166` — `bsa.mu.Lock()`
+
+```go
+  151  //
+  152  // Caller must hold bsa.mu.
+  153  func (bsa *balancerStateAggregator) clearStates() {
+  154  	for _, pState := range bsa.idToPickerState {
+  155  		pState.state = balancer.State{
+  156  			ConnectivityState: connectivity.Connecting,
+  157  			Picker:            base.NewErrPicker(balancer.ErrNoSubConnAvailable),
+  158  		}
+  159  		pState.stateToAggregate = connectivity.Connecting
+  160  	}
+  161  }
+  162  
+  163  // buildAndUpdate combines the sub-state from each sub-balancer into one state,
+  164  // and update it to parent ClientConn.
+  165  func (bsa *balancerStateAggregator) buildAndUpdate() {
+  166> 	bsa.mu.Lock()
+  167  	defer bsa.mu.Unlock()
+  168  	if !bsa.started {
+  169  		return
+  170  	}
+  171  	bsa.cc.UpdateState(bsa.build())
+  172  }
+  173  
+  174  // build combines sub-states into one. The picker will do a child pick.
+```
+
+## grpc141-031
+`stream.go:332` — `go func() {`
+
+```go
+  317  		if deadline, ok := ctx.Deadline(); ok {
+  318  			logEntry.Timeout = time.Until(deadline)
+  319  			if logEntry.Timeout < 0 {
+  320  				logEntry.Timeout = 0
+  321  			}
+  322  		}
+  323  		cs.binlog.Log(logEntry)
+  324  	}
+  325  
+  326  	if desc != unaryStreamDesc {
+  327  		// Listen on cc and stream contexts to cleanup when the user closes the
+  328  		// ClientConn or cancels the stream context.  In all other cases, an error
+  329  		// should already be injected into the recv buffer by the transport, which
+  330  		// the client will eventually receive, and then we will cancel the stream's
+  331  		// context in clientStream.finish.
+  332> 		go func() {
+  333  			select {
+  334  			case <-cc.ctx.Done():
+  335  				cs.finish(ErrClientConnClosing)
+  336  			case <-ctx.Done():
+  337  				cs.finish(toRPCErr(ctx.Err()))
+  338  			}
+  339  		}()
+  340  	}
+```
+
+## grpc141-032
+`xds/internal/balancer/clustermanager/balancerstateaggregator.go:126` — `bsa.mu.Lock()`
+
+```go
+  111  	bsa.mu.Lock()
+  112  	defer bsa.mu.Unlock()
+  113  	if _, ok := bsa.idToPickerState[id]; !ok {
+  114  		return
+  115  	}
+  116  	// Remove id and picker from picker map. This also results in future updates
+  117  	// for this ID to be ignored.
+  118  	delete(bsa.idToPickerState, id)
+  119  }
+  120  
+  121  // UpdateState is called to report a balancer state change from sub-balancer.
+  122  // It's usually called by the balancer group.
+  123  //
+  124  // It calls parent ClientConn's UpdateState with the new aggregated state.
+  125  func (bsa *balancerStateAggregator) UpdateState(id string, state balancer.State) {
+  126> 	bsa.mu.Lock()
+  127  	defer bsa.mu.Unlock()
+  128  	pickerSt, ok := bsa.idToPickerState[id]
+  129  	if !ok {
+  130  		// All state starts with an entry in pickStateMap. If ID is not in map,
+  131  		// it's either removed, or never existed.
+  132  		return
+  133  	}
+  134  	if !(pickerSt.state.ConnectivityState == connectivity.TransientFailure && state.ConnectivityState == connectivity.Connecting) {
+```
+
+## grpc141-033
+`stream.go:561` — `<-cs.attempt.s.Done()`
+
+```go
+  546  
+  547  		// In the event of a non-IO operation error from NewStream, we never
+  548  		// attempted to write anything to the wire, so we can retry
+  549  		// indefinitely.
+  550  		if !nse.DoNotTransparentRetry {
+  551  			return true, nil
+  552  		}
+  553  	}
+  554  	if cs.finished || cs.committed {
+  555  		// RPC is finished or committed; cannot retry.
+  556  		return false, err
+  557  	}
+  558  	// Wait for the trailers.
+  559  	unprocessed := false
+  560  	if cs.attempt.s != nil {
+  561> 		<-cs.attempt.s.Done()
+  562  		unprocessed = cs.attempt.s.Unprocessed()
+  563  	}
+  564  	if cs.firstAttempt && unprocessed {
+  565  		// First attempt, stream unprocessed: transparently retry.
+  566  		return true, nil
+  567  	}
+  568  	if cs.cc.dopts.disableRetry {
+  569  		return false, err
+```
+
+## grpc141-034
+`xds/internal/balancer/balancergroup/balancergroup.go:359` — `bg.outgoingMu.Lock()`
+
+```go
+  344  }
+  345  
+  346  // Remove removes the balancer with id from the group.
+  347  //
+  348  // But doesn't close the balancer. The balancer is kept in a cache, and will be
+  349  // closed after timeout. Cleanup work (closing sub-balancer and removing
+  350  // subconns) will be done after timeout.
+  351  func (bg *BalancerGroup) Remove(id string) {
+  352  	bg.outgoingMu.Lock()
+  353  	if sbToRemove, ok := bg.idToBalancerConfig[id]; ok {
+  354  		if bg.outgoingStarted {
+  355  			bg.balancerCache.Add(id, sbToRemove, func() {
+  356  				// After timeout, when sub-balancer is removed from cache, need
+  357  				// to close the underlying sub-balancer, and remove all its
+  358  				// subconns.
+  359> 				bg.outgoingMu.Lock()
+  360  				if bg.outgoingStarted {
+  361  					sbToRemove.stopBalancer()
+  362  				}
+  363  				bg.outgoingMu.Unlock()
+  364  				bg.cleanupSubConns(sbToRemove)
+  365  			})
+  366  		}
+  367  		delete(bg.idToBalancerConfig, id)
+```
+
+## grpc141-035
+`internal/channelz/funcs.go:454` — `childTC.getChannelTrace().append(&TraceEvent{Desc: desc.Desc, Severity: desc.Severity, Timestamp: time.Now()})`
+
+```go
+  439  	}
+  440  	if _, ok = c.servers[id]; ok {
+  441  		delete(c.servers, id)
+  442  		return
+  443  	}
+  444  }
+  445  
+  446  func (c *channelMap) traceEvent(id int64, desc *TraceEventDesc) {
+  447  	c.mu.Lock()
+  448  	child := c.findEntry(id)
+  449  	childTC, ok := child.(tracedChannel)
+  450  	if !ok {
+  451  		c.mu.Unlock()
+  452  		return
+  453  	}
+  454> 	childTC.getChannelTrace().append(&TraceEvent{Desc: desc.Desc, Severity: desc.Severity, Timestamp: time.Now()})
+  455  	if desc.Parent != nil {
+  456  		parent := c.findEntry(child.getParentID())
+  457  		var chanType RefChannelType
+  458  		switch child.(type) {
+  459  		case *channel:
+  460  			chanType = RefChannel
+  461  		case *subChannel:
+  462  			chanType = RefSubChannel
+```
+
+## grpc141-036
+`stream.go:1175` — `select {`
+
+```go
+ 1160  	s, err := as.t.NewStream(as.ctx, as.callHdr)
+ 1161  	if err != nil {
+ 1162  		err = toRPCErr(err)
+ 1163  		return nil, err
+ 1164  	}
+ 1165  	as.s = s
+ 1166  	as.p = &parser{r: s}
+ 1167  	ac.incrCallsStarted()
+ 1168  	if desc != unaryStreamDesc {
+ 1169  		// Listen on cc and stream contexts to cleanup when the user closes the
+ 1170  		// ClientConn or cancels the stream context.  In all other cases, an error
+ 1171  		// should already be injected into the recv buffer by the transport, which
+ 1172  		// the client will eventually receive, and then we will cancel the stream's
+ 1173  		// context in clientStream.finish.
+ 1174  		go func() {
+ 1175> 			select {
+ 1176  			case <-ac.ctx.Done():
+ 1177  				as.finish(status.Error(codes.Canceled, "grpc: the SubConn is closing"))
+ 1178  			case <-ctx.Done():
+ 1179  				as.finish(toRPCErr(ctx.Err()))
+ 1180  			}
+ 1181  		}()
+ 1182  	}
+ 1183  	return as, nil
+```
+
+## grpc141-037
+`xds/internal/balancer/weightedtarget/weightedaggregator/aggregator.go:149` — `wbsa.mu.Lock()`
+
+```go
+  134  func (wbsa *Aggregator) UpdateWeight(id string, newWeight uint32) {
+  135  	wbsa.mu.Lock()
+  136  	defer wbsa.mu.Unlock()
+  137  	pState, ok := wbsa.idToPickerState[id]
+  138  	if !ok {
+  139  		return
+  140  	}
+  141  	pState.weight = newWeight
+  142  }
+  143  
+  144  // UpdateState is called to report a balancer state change from sub-balancer.
+  145  // It's usually called by the balancer group.
+  146  //
+  147  // It calls parent ClientConn's UpdateState with the new aggregated state.
+  148  func (wbsa *Aggregator) UpdateState(id string, newState balancer.State) {
+  149> 	wbsa.mu.Lock()
+  150  	defer wbsa.mu.Unlock()
+  151  	oldState, ok := wbsa.idToPickerState[id]
+  152  	if !ok {
+  153  		// All state starts with an entry in pickStateMap. If ID is not in map,
+  154  		// it's either removed, or never existed.
+  155  		return
+  156  	}
+  157  	if !(oldState.state.ConnectivityState == connectivity.TransientFailure && newState.ConnectivityState == connectivity.Connecting) {
+```
+
+## grpc141-038
+`xds/internal/balancer/balancergroup/balancergroup.go:516` — `bg.outgoingMu.Lock()`
+
+```go
+  501  
+  502  	bg.outgoingMu.Lock()
+  503  	if bg.outgoingStarted {
+  504  		bg.outgoingStarted = false
+  505  		for _, config := range bg.idToBalancerConfig {
+  506  			config.stopBalancer()
+  507  		}
+  508  	}
+  509  	bg.outgoingMu.Unlock()
+  510  }
+  511  
+  512  // ExitIdle should be invoked when the parent LB policy's ExitIdle is invoked.
+  513  // It will trigger this on all sub-balancers, or reconnect their subconns if
+  514  // not supported.
+  515  func (bg *BalancerGroup) ExitIdle() {
+  516> 	bg.outgoingMu.Lock()
+  517  	for _, config := range bg.idToBalancerConfig {
+  518  		config.exitIdle()
+  519  	}
+  520  	bg.outgoingMu.Unlock()
+  521  }
+  522  
+  523  const (
+  524  	serverLoadCPUName    = "cpu_utilization"
+```
+
+## grpc141-039
+`xds/internal/balancer/priority/balancer_priority.go:191` — `b.mu.Lock()`
+
+```go
+  176  			// Switch to the next priority if there's any.
+  177  			if pNext := priority + 1; pNext < len(b.priorities) {
+  178  				nameNext := b.priorities[pNext]
+  179  				if childNext, ok := b.children[nameNext]; ok {
+  180  					b.switchToChild(childNext, pNext)
+  181  					childNext.sendUpdate()
+  182  				}
+  183  			}
+  184  		})
+  185  	}
+  186  }
+  187  
+  188  // handleChildStateUpdate start/close priorities based on the connectivity
+  189  // state.
+  190  func (b *priorityBalancer) handleChildStateUpdate(childName string, s balancer.State) {
+  191> 	b.mu.Lock()
+  192  	defer b.mu.Unlock()
+  193  	if b.done.HasFired() {
+  194  		return
+  195  	}
+  196  
+  197  	priority, ok := b.childToPriority[childName]
+  198  	if !ok {
+  199  		b.logger.Errorf("priority: received picker update with unknown child %v", childName)
+```
+
+## grpc141-040
+`balancer_conn_wrappers.go:165` — `ccb.balancerMu.Lock()`
+
+```go
+  150  	// don't want the balancer to receive this state change. So before
+  151  	// tearDown() on the old ac, ac.acbw (acWrapper) will be set to nil, and
+  152  	// this function will be called with (nil, Shutdown). We don't need to call
+  153  	// balancer method in this case.
+  154  	if sc == nil {
+  155  		return
+  156  	}
+  157  	ccb.updateCh.Put(&scStateUpdate{
+  158  		sc:    sc,
+  159  		state: s,
+  160  		err:   err,
+  161  	})
+  162  }
+  163  
+  164  func (ccb *ccBalancerWrapper) updateClientConnState(ccs *balancer.ClientConnState) error {
+  165> 	ccb.balancerMu.Lock()
+  166  	defer ccb.balancerMu.Unlock()
+  167  	return ccb.balancer.UpdateClientConnState(*ccs)
+  168  }
+  169  
+  170  func (ccb *ccBalancerWrapper) resolverError(err error) {
+  171  	ccb.balancerMu.Lock()
+  172  	defer ccb.balancerMu.Unlock()
+  173  	ccb.balancer.ResolverError(err)
+```
+
+## grpc141-041
+`xds/internal/balancer/balancergroup/balancergroup.go:420` — `bg.outgoingMu.Lock()`
+
+```go
+  405  	}
+  406  	if state.ConnectivityState == connectivity.Shutdown {
+  407  		// Only delete sc from the map when state changed to Shutdown.
+  408  		delete(bg.scToSubBalancer, sc)
+  409  	}
+  410  	bg.incomingMu.Unlock()
+  411  
+  412  	bg.outgoingMu.Lock()
+  413  	config.updateSubConnState(sc, state)
+  414  	bg.outgoingMu.Unlock()
+  415  }
+  416  
+  417  // UpdateClientConnState handles ClientState (including balancer config and
+  418  // addresses) from resolver. It finds the balancer and forwards the update.
+  419  func (bg *BalancerGroup) UpdateClientConnState(id string, s balancer.ClientConnState) error {
+  420> 	bg.outgoingMu.Lock()
+  421  	defer bg.outgoingMu.Unlock()
+  422  	if config, ok := bg.idToBalancerConfig[id]; ok {
+  423  		return config.updateClientConnState(s)
+  424  	}
+  425  	return nil
+  426  }
+  427  
+  428  // ResolverError forwards resolver errors to all sub-balancers.
+```
+
+## grpc141-042
+`internal/transport/transport.go:206` — `m := <-r.recv.get()`
+
+```go
+  191  	case <-r.ctxDone:
+  192  		// Note that this adds the ctx error to the end of recv buffer, and
+  193  		// reads from the head. This will delay the error until recv buffer is
+  194  		// empty, thus will delay ctx cancellation in Recv().
+  195  		//
+  196  		// It's done this way to fix a race between ctx cancel and trailer. The
+  197  		// race was, stream.Recv() may return ctx error if ctxDone wins the
+  198  		// race, but stream.Trailer() may return a non-nil md because the stream
+  199  		// was not marked as done when trailer is received. This closeStream
+  200  		// call will mark stream as done, thus fix the race.
+  201  		//
+  202  		// TODO: delaying ctx error seems like a unnecessary side effect. What
+  203  		// we really want is to mark the stream as done, and return ctx error
+  204  		// faster.
+  205  		r.closeStream(ContextErr(r.ctx.Err()))
+  206> 		m := <-r.recv.get()
+  207  		return r.readAdditional(m, p)
+  208  	case m := <-r.recv.get():
+  209  		return r.readAdditional(m, p)
+  210  	}
+  211  }
+  212  
+  213  func (r *recvBufferReader) readAdditional(m recvMsg, p []byte) (n int, err error) {
+  214  	r.recv.load()
+```
+
+## grpc141-043
+`xds/internal/xdsclient/transport_helper.go:214` — `t.streamCh <- stream`
+
+```go
+  199  			}
+  200  		}
+  201  
+  202  		retries++
+  203  		stream, err := t.vClient.NewStream(ctx)
+  204  		if err != nil {
+  205  			t.logger.Warningf("xds: ADS stream creation failed: %v", err)
+  206  			continue
+  207  		}
+  208  		t.logger.Infof("ADS stream created")
+  209  
+  210  		select {
+  211  		case <-t.streamCh:
+  212  		default:
+  213  		}
+  214> 		t.streamCh <- stream
+  215  		if t.recv(stream) {
+  216  			retries = 0
+  217  		}
+  218  	}
+  219  }
+  220  
+  221  // send is a separate goroutine for sending watch requests on the xds stream.
+  222  //
+```
+
+## grpc141-044
+`credentials/tls.go:91` — `case err := <-errChannel:`
+
+```go
+   76  	if cfg.ServerName == "" {
+   77  		serverName, _, err := net.SplitHostPort(authority)
+   78  		if err != nil {
+   79  			// If the authority had no host port or if the authority cannot be parsed, use it as-is.
+   80  			serverName = authority
+   81  		}
+   82  		cfg.ServerName = serverName
+   83  	}
+   84  	conn := tls.Client(rawConn, cfg)
+   85  	errChannel := make(chan error, 1)
+   86  	go func() {
+   87  		errChannel <- conn.Handshake()
+   88  		close(errChannel)
+   89  	}()
+   90  	select {
+   91> 	case err := <-errChannel:
+   92  		if err != nil {
+   93  			conn.Close()
+   94  			return nil, nil, err
+   95  		}
+   96  	case <-ctx.Done():
+   97  		conn.Close()
+   98  		return nil, nil, ctx.Err()
+   99  	}
+```
+
+## grpc141-045
+`server.go:933` — `wg.Wait()`
+
+```go
+  918  				}()
+  919  			}
+  920  		} else {
+  921  			go func() {
+  922  				defer wg.Done()
+  923  				s.handleStream(st, stream, s.traceInfo(st, stream))
+  924  			}()
+  925  		}
+  926  	}, func(ctx context.Context, method string) context.Context {
+  927  		if !EnableTracing {
+  928  			return ctx
+  929  		}
+  930  		tr := trace.New("grpc.Recv."+methodFamily(method), method)
+  931  		return trace.NewContext(ctx, tr)
+  932  	})
+  933> 	wg.Wait()
+  934  }
+  935  
+  936  var _ http.Handler = (*Server)(nil)
+  937  
+  938  // ServeHTTP implements the Go standard library's http.Handler
+  939  // interface by responding to the gRPC request r, by looking up
+  940  // the requested gRPC method in the gRPC server s.
+  941  //
+```
+
+## grpc141-046
+`security/advancedtls/advancedtls.go:389` — `select {`
+
+```go
+  374  func (c *advancedTLSCreds) ClientHandshake(ctx context.Context, authority string, rawConn net.Conn) (net.Conn, credentials.AuthInfo, error) {
+  375  	// Use local cfg to avoid clobbering ServerName if using multiple endpoints.
+  376  	cfg := credinternal.CloneTLSConfig(c.config)
+  377  	// We return the full authority name to users if ServerName is empty without
+  378  	// stripping the trailing port.
+  379  	if cfg.ServerName == "" {
+  380  		cfg.ServerName = authority
+  381  	}
+  382  	cfg.VerifyPeerCertificate = buildVerifyFunc(c, cfg.ServerName, rawConn)
+  383  	conn := tls.Client(rawConn, cfg)
+  384  	errChannel := make(chan error, 1)
+  385  	go func() {
+  386  		errChannel <- conn.Handshake()
+  387  		close(errChannel)
+  388  	}()
+  389> 	select {
+  390  	case err := <-errChannel:
+  391  		if err != nil {
+  392  			conn.Close()
+  393  			return nil, nil, err
+  394  		}
+  395  	case <-ctx.Done():
+  396  		conn.Close()
+  397  		return nil, nil, ctx.Err()
+```
+
+## grpc141-047
+`xds/internal/balancer/balancergroup/balancergroup.go:450` — `bg.incomingMu.Lock()`
+
+```go
+  435  }
+  436  
+  437  // Following are actions from sub-balancers, forward to ClientConn.
+  438  
+  439  // newSubConn: forward to ClientConn, and also create a map from sc to balancer,
+  440  // so state update will find the right balancer.
+  441  //
+  442  // One note about removing SubConn: only forward to ClientConn, but not delete
+  443  // from map. Delete sc from the map only when state changes to Shutdown. Since
+  444  // it's just forwarding the action, there's no need for a removeSubConn()
+  445  // wrapper function.
+  446  func (bg *BalancerGroup) newSubConn(config *subBalancerWrapper, addrs []resolver.Address, opts balancer.NewSubConnOptions) (balancer.SubConn, error) {
+  447  	// NOTE: if balancer with id was already removed, this should also return
+  448  	// error. But since we call balancer.stopBalancer when removing the balancer, this
+  449  	// shouldn't happen.
+  450> 	bg.incomingMu.Lock()
+  451  	if !bg.incomingStarted {
+  452  		bg.incomingMu.Unlock()
+  453  		return nil, fmt.Errorf("NewSubConn is called after balancer group is closed")
+  454  	}
+  455  	sc, err := bg.cc.NewSubConn(addrs, opts)
+  456  	if err != nil {
+  457  		bg.incomingMu.Unlock()
+  458  		return nil, err
+```
+
+## grpc141-048
+`clientconn.go:284` — `if cc.dopts.scChan != nil && !scSet {`
+
+```go
+  269  	creds := cc.dopts.copts.TransportCredentials
+  270  	if creds != nil && creds.Info().ServerName != "" {
+  271  		cc.authority = creds.Info().ServerName
+  272  	} else if cc.dopts.insecure && cc.dopts.authority != "" {
+  273  		cc.authority = cc.dopts.authority
+  274  	} else if strings.HasPrefix(cc.target, "unix:") || strings.HasPrefix(cc.target, "unix-abstract:") {
+  275  		cc.authority = "localhost"
+  276  	} else if strings.HasPrefix(cc.parsedTarget.Endpoint, ":") {
+  277  		cc.authority = "localhost" + cc.parsedTarget.Endpoint
+  278  	} else {
+  279  		// Use endpoint from "scheme://authority/endpoint" as the default
+  280  		// authority for ClientConn.
+  281  		cc.authority = cc.parsedTarget.Endpoint
+  282  	}
+  283  
+  284> 	if cc.dopts.scChan != nil && !scSet {
+  285  		// Blocking wait for the initial service config.
+  286  		select {
+  287  		case sc, ok := <-cc.dopts.scChan:
+  288  			if ok {
+  289  				cc.sc = &sc
+  290  				cc.safeConfigSelector.UpdateConfigSelector(&defaultConfigSelector{&sc})
+  291  			}
+  292  		case <-ctx.Done():
+```
+
+## grpc141-049
+`xds/internal/balancer/balancergroup/balancergroup.go:285` — `bg.outgoingMu.Lock()`
+
+```go
+  270  		scToSubBalancer:    make(map[balancer.SubConn]*subBalancerWrapper),
+  271  	}
+  272  }
+  273  
+  274  // Start starts the balancer group, including building all the sub-balancers,
+  275  // and send the existing addresses to them.
+  276  //
+  277  // A BalancerGroup can be closed and started later. When a BalancerGroup is
+  278  // closed, it can still receive address updates, which will be applied when
+  279  // restarted.
+  280  func (bg *BalancerGroup) Start() {
+  281  	bg.incomingMu.Lock()
+  282  	bg.incomingStarted = true
+  283  	bg.incomingMu.Unlock()
+  284  
+  285> 	bg.outgoingMu.Lock()
+  286  	if bg.outgoingStarted {
+  287  		bg.outgoingMu.Unlock()
+  288  		return
+  289  	}
+  290  
+  291  	for _, config := range bg.idToBalancerConfig {
+  292  		config.startBalancer()
+  293  	}
+```
+
+## grpc141-050
+`internal/transport/http2_client.go:807` — `<-s.done`
+
+```go
+  792  		rst     bool
+  793  		rstCode http2.ErrCode
+  794  	)
+  795  	if err != nil {
+  796  		rst = true
+  797  		rstCode = http2.ErrCodeCancel
+  798  	}
+  799  	t.closeStream(s, err, rst, rstCode, status.Convert(err), nil, false)
+  800  }
+  801  
+  802  func (t *http2Client) closeStream(s *Stream, err error, rst bool, rstCode http2.ErrCode, st *status.Status, mdata map[string][]string, eosReceived bool) {
+  803  	// Set stream status to done.
+  804  	if s.swapState(streamDone) == streamDone {
+  805  		// If it was already done, return.  If multiple closeStream calls
+  806  		// happen simultaneously, wait for the first to finish.
+  807> 		<-s.done
+  808  		return
+  809  	}
+  810  	// status and trailers can be updated here without any synchronization because the stream goroutine will
+  811  	// only read it after it sees an io.EOF error from read or write and we'll write those errors
+  812  	// only after updating this.
+  813  	s.status = st
+  814  	if len(mdata) > 0 {
+  815  		s.trailer = mdata
+```
+
+## grpc141-051
+`xds/internal/balancer/balancergroup/balancergroup.go:412` — `bg.outgoingMu.Lock()`
+
+```go
+  397  // UpdateSubConnState handles the state for the subconn. It finds the
+  398  // corresponding balancer and forwards the update.
+  399  func (bg *BalancerGroup) UpdateSubConnState(sc balancer.SubConn, state balancer.SubConnState) {
+  400  	bg.incomingMu.Lock()
+  401  	config, ok := bg.scToSubBalancer[sc]
+  402  	if !ok {
+  403  		bg.incomingMu.Unlock()
+  404  		return
+  405  	}
+  406  	if state.ConnectivityState == connectivity.Shutdown {
+  407  		// Only delete sc from the map when state changed to Shutdown.
+  408  		delete(bg.scToSubBalancer, sc)
+  409  	}
+  410  	bg.incomingMu.Unlock()
+  411  
+  412> 	bg.outgoingMu.Lock()
+  413  	config.updateSubConnState(sc, state)
+  414  	bg.outgoingMu.Unlock()
+  415  }
+  416  
+  417  // UpdateClientConnState handles ClientState (including balancer config and
+  418  // addresses) from resolver. It finds the balancer and forwards the update.
+  419  func (bg *BalancerGroup) UpdateClientConnState(id string, s balancer.ClientConnState) error {
+  420  	bg.outgoingMu.Lock()
+```

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8dd231cb3a3b2fb716e5543599e04e40d0a31688a076d2c989379f9a0afe81e5",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 138,\n      \"op\": \"receive from errCh\"\n    }\n  ],\n  \"waits_for\": \"send on errCh from the handshake goroutine (i.e., TLS handshake completion)\",\n  \"scenario\": \"A user provides a net.Conn that never completes the TLS handshake and a context without cancellation, so the select at line 138 waits forever for a value on errCh.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1157,
+ "completion_tokens": 650,
+ "latency": 8.662,
+ "finish_reason": "stop"
+}

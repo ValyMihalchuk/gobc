@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8b86499d71e7ae4e72d6695f854ae89011da236c93929c7a24105cbe1f839f8f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 2711,\n      \"op\": \"receive from ctx.Done() channel\"\n    }\n  ],\n  \"waits_for\": \"cancellation of the provided context (ctx.Done())\",\n  \"scenario\": \"A user calls RegisterMaintenanceHandlerFromEndpoint (or any similar Register*HandlerFromEndpoint) with a context that is never cancelled, causing the spawned goroutine to block forever waiting on <-ctx.Done().\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1749,
+ "completion_tokens": 436,
+ "latency": 5.627,
+ "finish_reason": "stop"
+}

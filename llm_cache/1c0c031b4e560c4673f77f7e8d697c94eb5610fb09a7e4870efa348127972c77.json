@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "1c0c031b4e560c4673f77f7e8d697c94eb5610fb09a7e4870efa348127972c77",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 47,\n      \"op\": \"<-repl.store.Stopper().ShouldQuiesce()\"\n    }\n  ],\n  \"waits_for\": \"a send on the Stopper's quiescer channel, which is never performed\",\n  \"reason\": \"process blocks forever waiting for a channel send that never happens\"\n}",
+ "prompt_tokens": 908,
+ "completion_tokens": 266,
+ "latency": 4.029,
+ "finish_reason": "stop"
+}

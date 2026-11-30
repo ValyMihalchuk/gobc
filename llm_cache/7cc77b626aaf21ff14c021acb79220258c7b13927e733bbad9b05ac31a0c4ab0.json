@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7cc77b626aaf21ff14c021acb79220258c7b13927e733bbad9b05ac31a0c4ab0",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\"line\": 27, \"op\": \"send on v2.A2\"},\n    {\"line\": 56, \"op\": \"send on v7.a2\"}\n  ],\n  \"waits_for\": \"the send on v2.A2 waits for T5.m5 to receive from A2; after receiving, T5.m5 calls A1 which tries to send on v7.a2, which waits for T4.m2 to receive from a2\u2014but T4.m2 is blocked inside the earlier v2.A2 send, creating a circular wait.\",\n  \"reason\": \"circular dependency between the A2 and a2 channel sends causes a deadlock.\"\n}",
+ "prompt_tokens": 1135,
+ "completion_tokens": 2388,
+ "latency": 29.407,
+ "finish_reason": "stop"
+}

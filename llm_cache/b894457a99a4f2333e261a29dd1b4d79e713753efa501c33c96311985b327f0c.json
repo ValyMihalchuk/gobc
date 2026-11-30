@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b894457a99a4f2333e261a29dd1b4d79e713753efa501c33c96311985b327f0c",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 23,\n      \"op\": \"<-r.recv.get()\"\n    }\n  ],\n  \"waits_for\": \"a second send on the unbuffered channel (r.recv.c) that never happens after CloseStream\",\n  \"reason\": \"ReadFull loops calling Read again after the first read returns 0 bytes, causing a permanent block on the channel receive\"\n}",
+ "prompt_tokens": 943,
+ "completion_tokens": 723,
+ "latency": 12.429,
+ "finish_reason": "stop"
+}

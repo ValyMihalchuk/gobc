@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f15ae8584f71d0eabb33ec822e0de78870e43ec4d9e08be1a6a218039c9c8df6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 16, \"op\": \"v2 <- false\" },\n    { \"line\": 19, \"op\": \"v2 <- true\" }\n  ],\n  \"waits_for\": \"a receive from v2 in the select of m1, which never happens because m1 returns after handling a1\",\n  \"reason\": \"If the main goroutine sends on a1 before the inner goroutine sends on v2, m1 exits and the v2 send blocks forever\"\n}",
+ "prompt_tokens": 534,
+ "completion_tokens": 659,
+ "latency": 7.592,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "f5d9fb6d62464a27f5fe666fb4eb543542d54e1017414826f3fd972c05f9b8c6",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 67,\n      \"op\": \"send on pfxWch\"\n    }\n  ],\n  \"waits_for\": \"a receiver reading from the returned watch channel (pfxWch) or context cancellation / watcher close\",\n  \"scenario\": \"User calls Watch with a non\u2011cancelling context, receives the watch channel but never reads from it and never closes the watcher, causing the goroutine to block on sending the first WatchResponse.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 800,
+ "completion_tokens": 995,
+ "latency": 12.207,
+ "finish_reason": "stop"
+}

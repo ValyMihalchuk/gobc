@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8f01bd318db0cad2e93c5cfd55ac38f55ce6b525419b9f19014d027f99d4562e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 91,\n      \"op\": \"send on channel a6\"\n    }\n  ],\n  \"waits_for\": \"a receive from a6 in (*T5).M1, but M1 may return after context cancellation, leaving no receiver\",\n  \"reason\": \"After cancelling the context, M1 can exit before the pending sends from m1 complete, causing those sends to block forever\"\n}",
+ "prompt_tokens": 1688,
+ "completion_tokens": 2495,
+ "latency": 31.348,
+ "finish_reason": "stop"
+}

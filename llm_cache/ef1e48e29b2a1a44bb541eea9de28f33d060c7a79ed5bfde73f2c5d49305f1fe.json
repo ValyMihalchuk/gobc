@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ef1e48e29b2a1a44bb541eea9de28f33d060c7a79ed5bfde73f2c5d49305f1fe",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\"line\": 48, \"op\": \"send on rc.dataChan\"},\n    {\"line\": 101, \"op\": \"call to outbox.Push() which attempts to send on rc.dataChan\"},\n    {\"line\": 108, \"op\": \"call to outbox.RowChannel.Push() which attempts to send on rc.dataChan\"}\n  ],\n  \"waits_for\": \"a receive from rc.dataChan that never occurs (no goroutine reads from the channel)\",\n  \"reason\": \"the channel buffer fills and no receiver ever reads, causing subsequent sends to block forever\"\n}",
+ "prompt_tokens": 1176,
+ "completion_tokens": 1184,
+ "latency": 15.447,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "fcdcb020203f997cba6716532f131ca9623ddc9575c9cea246b150075edad180",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations are non-blocking or properly synchronized, and mutexes are released before waiting, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 704,
+ "completion_tokens": 668,
+ "latency": 10.966,
+ "finish_reason": "stop"
+}

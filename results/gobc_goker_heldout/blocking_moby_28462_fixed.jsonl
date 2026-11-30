@@ -1,0 +1,2 @@
+{"op":"main.go:82:3:recv","file":"main.go","line":82,"func":"gobench/goker/blocking/moby/28462_fixed.monitor","kind":"recv","prim":"chan","keys":["field:main.Health.stop"],"pattern":"chan","verdict":"safe","reason":"select with default"}
+{"op":"main.go:95:2:recv","file":"main.go","line":95,"func":"gobench/goker/blocking/moby/28462_fixed.handleProbeResult","kind":"recv","prim":"chan","keys":["field:main.Health.stop"],"pattern":"chan","verdict":"safe","reason":"select with default"}

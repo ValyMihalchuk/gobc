@@ -1,0 +1,12 @@
+.env
+gopath/
+third_party/
+kernels/
+bin/
+*.log
+__pycache__/
+gp_grpc/
+kernels_mod_oracle/
+kernels_ren/
+kernels_strip/
+subjects/

@@ -1,0 +1,127 @@
+{"kernel": "blocking/cockroach/10214", "parsed": true, "bug": true, "lines": [40, 72], "waits_for": "Each goroutine holds one mutex (store.coalescedMu or r.raftMu) and tries to acquire the other, creating a circular wait.", "truth": [], "tin": 1173, "tout": 1266}
+{"kernel": "blocking/cockroach/1055", "parsed": true, "bug": true, "lines": [85], "waits_for": "s.drain.Done() is never called, so the WaitGroup count never reaches zero", "truth": [45, 77, 88, 93], "tin": 1044, "tout": 972}
+{"kernel": "blocking/cockroach/10790", "parsed": true, "bug": true, "lines": [49], "waits_for": "a send on the channel that never occurs because multiple goroutines spawned by the ctxDone case each try to receive from the same unbuffered channels, exceeding the number of sends", "truth": [49], "tin": 963, "tout": 1378}
+{"kernel": "blocking/cockroach/10790_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 999, "tout": 1374}
+{"kernel": "blocking/cockroach/13197", "parsed": true, "bug": true, "lines": [25], "waits_for": "tx.cancel() is never called, so the context is never cancelled", "truth": [25], "tin": 580, "tout": 557}
+{"kernel": "blocking/cockroach/13197_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 586, "tout": 325}
+{"kernel": "blocking/cockroach/13755", "parsed": true, "bug": true, "lines": [17], "waits_for": "the context's CancelFunc (rs.cancel) to be called, which never happens", "truth": [17], "tin": 478, "tout": 480}
+{"kernel": "blocking/cockroach/13755_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 482, "tout": 403}
+{"kernel": "blocking/cockroach/1462", "parsed": true, "bug": true, "lines": [87], "waits_for": "WaitGroup Done from workers that never call SetStopped because they keep looping after stopper is closed", "truth": [], "tin": 1444, "tout": 1441}
+{"kernel": "blocking/cockroach/1462_fixed", "parsed": true, "bug": true, "lines": [125], "waits_for": "a receiver on lt.Events (processEventsUntil) that may never start because Stop can be called before the receiver goroutine is scheduled", "truth": [], "tin": 1476, "tout": 1469}
+{"kernel": "blocking/cockroach/16167", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 922, "tout": 889}
+{"kernel": "blocking/cockroach/18101", "parsed": true, "bug": true, "lines": [26], "waits_for": "a receiver to read from readyForImportCh, but restore exits after the first value", "truth": [13, 26], "tin": 562, "tout": 1497}
+{"kernel": "blocking/cockroach/2448", "parsed": true, "bug": true, "lines": [56, 42, 27], "waits_for": "a receive from s.callbackChan that never happens because the only receiver is blocked while executing the callback", "truth": [26, 44, 49, 53, 55, 78], "tin": 1117, "tout": 1539}
+{"kernel": "blocking/cockroach/2448_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1200, "tout": 1808}
+{"kernel": "blocking/cockroach/24808", "parsed": true, "bug": true, "lines": [48], "waits_for": "receive from c.ch in the worker goroutine that never starts because the send blocks before RunWorker is called", "truth": [48, 67], "tin": 806, "tout": 642}
+{"kernel": "blocking/cockroach/24808_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 826, "tout": 1110}
+{"kernel": "blocking/cockroach/25456", "parsed": true, "bug": true, "lines": [47], "waits_for": "a send on the Stopper's quiescer channel, which is never performed", "truth": [47, 73], "tin": 908, "tout": 266}
+{"kernel": "blocking/cockroach/25456_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 926, "tout": 220}
+{"kernel": "blocking/cockroach/35073", "parsed": true, "bug": true, "lines": [48, 101, 108], "waits_for": "a receive from rc.dataChan that never occurs (no goroutine reads from the channel)", "truth": [48, 101, 108], "tin": 1176, "tout": 1184}
+{"kernel": "blocking/cockroach/35931", "parsed": true, "bug": true, "lines": [68], "waits_for": "a receive from left.dataChan that never occurs; the channel buffer is already full from the earlier left.Push()", "truth": [21, 68, 111], "tin": 1225, "tout": 521}
+{"kernel": "blocking/cockroach/3710", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1063, "tout": 671}
+{"kernel": "blocking/cockroach/584", "parsed": true, "bug": true, "lines": [25], "waits_for": "mutex locked in bootstrap (line 14) and never unlocked due to early break", "truth": [25, 39], "tin": 537, "tout": 472}
+{"kernel": "blocking/cockroach/584_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 545, "tout": 192}
+{"kernel": "blocking/cockroach/6181", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [23, 25, 30, 40, 50, 54, 56], "tin": 801, "tout": 1039}
+{"kernel": "blocking/cockroach/7504", "parsed": true, "bug": true, "lines": [66, 49], "waits_for": "goroutine calling AcquireByName holds c.mu and waits for s.mu, while goroutine calling Release holds s.mu and waits for c.mu, causing a deadlock", "truth": [52, 56, 76, 83, 104, 117, 156, 161], "tin": 1651, "tout": 1022}
+{"kernel": "blocking/cockroach/9935", "parsed": true, "bug": true, "lines": [27], "waits_for": "the mutex l.mu is already locked at line 14 in outputLogEntry and never unlocked before the second lock attempt", "truth": [16, 27], "tin": 529, "tout": 355}
+{"kernel": "blocking/cockroach/9935_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 543, "tout": 422}
+{"kernel": "blocking/etcd/10492", "parsed": true, "bug": true, "lines": [18], "waits_for": "the exclusive lock held by the same goroutine in Renew, which is never released", "truth": [18, 35, 43, 48], "tin": 667, "tout": 405}
+{"kernel": "blocking/etcd/5509", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1089, "tout": 3049}
+{"kernel": "blocking/etcd/5509_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1095, "tout": 1105}
+{"kernel": "blocking/etcd/6708", "parsed": true, "bug": true, "lines": [47], "waits_for": "writer lock (c.Lock) held by Sync at line 53, which is not released until after Do returns", "truth": [36, 43, 48, 56, 64, 76], "tin": 863, "tout": 506}
+{"kernel": "blocking/etcd/6857", "parsed": true, "bug": true, "lines": [13], "waits_for": "run goroutine to receive from n.status, but run may have exited after processing n.stop, so the receive never occurs", "truth": [13], "tin": 646, "tout": 656}
+{"kernel": "blocking/etcd/6857_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 675, "tout": 1514}
+{"kernel": "blocking/etcd/6873", "parsed": true, "bug": true, "lines": [30, 38], "waits_for": "the mutex locked at line 35 in stop() prevents the worker goroutine from acquiring it in coalesce, so donec is never closed", "truth": [23, 30, 38, 51], "tin": 705, "tout": 924}
+{"kernel": "blocking/etcd/6873_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 704, "tout": 668}
+{"kernel": "blocking/etcd/7443", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1955, "tout": 1608}
+{"kernel": "blocking/etcd/7492", "parsed": true, "bug": true, "lines": [61, 87, 131], "waits_for": "The send at line 61 waits for the keeper goroutine to receive from addSimpleTokenCh, but that goroutine is blocked trying to lock simpleTokensMu at line 87, which is held by the sender; thus both block forever, causing wg.Wait to never return.", "truth": [26, 50, 61, 77, 82, 87, 128, 131], "tin": 1410, "tout": 967}
+{"kernel": "blocking/etcd/7902", "parsed": true, "bug": true, "lines": [32], "waits_for": "close(nextc) in client 0's release, which cannot occur because the mutex is held by the blocked goroutine", "truth": [], "tin": 792, "tout": 1769}
+{"kernel": "blocking/grpc/1275", "parsed": true, "bug": true, "lines": [23], "waits_for": "a send on the channel recvBuffer.c that never occurs", "truth": [23, 33, 58], "tin": 859, "tout": 616}
+{"kernel": "blocking/grpc/1275_fixed", "parsed": true, "bug": true, "lines": [23], "waits_for": "a second send on the unbuffered channel (r.recv.c) that never happens after CloseStream", "truth": [23, 43, 69], "tin": 943, "tout": 723}
+{"kernel": "blocking/grpc/1353", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [24, 31, 41, 51, 55, 68, 88, 115], "tin": 1212, "tout": 1356}
+{"kernel": "blocking/grpc/1424", "parsed": true, "bug": true, "lines": [74], "waits_for": "a send or close on doneChan that never happens", "truth": [74], "tin": 919, "tout": 433}
+{"kernel": "blocking/grpc/1424_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 932, "tout": 881}
+{"kernel": "blocking/grpc/1460", "parsed": true, "bug": true, "lines": [18], "waits_for": "send on awakenKeepalive at line 30, which cannot occur because NewStream is blocked trying to acquire the mutex held by keepalive", "truth": [18, 26], "tin": 619, "tout": 494}
+{"kernel": "blocking/grpc/3017", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [29, 43, 63, 90, 91, 95], "tin": 1159, "tout": 940}
+{"kernel": "blocking/grpc/660", "parsed": true, "bug": true, "lines": [16], "waits_for": "receive from done channel in the select (case <-done) which never occurs after bc.stop is received", "truth": [19], "tin": 527, "tout": 734}
+{"kernel": "blocking/grpc/660_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 574, "tout": 781}
+{"kernel": "blocking/grpc/795", "parsed": true, "bug": true, "lines": [13], "waits_for": "the mutex unlock that never occurs because GracefulStop never calls Unlock (and attempts a second Lock when already held)", "truth": [13, 22, 50, 55], "tin": 684, "tout": 426}
+{"kernel": "blocking/grpc/795_fixed", "parsed": true, "bug": true, "lines": [13], "waits_for": "the mutex locked in the previous GracefulStop call is never unlocked", "truth": [13, 24, 52, 57], "tin": 700, "tout": 376}
+{"kernel": "blocking/grpc/862", "parsed": true, "bug": true, "lines": [45], "waits_for": "ac.ctx is never cancelled because ClientConn.Close() is never invoked", "truth": [29, 45, 70], "tin": 919, "tout": 702}
+{"kernel": "blocking/grpc/862_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 922, "tout": 1212}
+{"kernel": "blocking/hugo/3251", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 816, "tout": 843}
+{"kernel": "blocking/hugo/5379", "parsed": true, "bug": true, "lines": [99, 92], "waits_for": "the same goroutine already holds p.contentInitMu (and also the sync.Once) and never releases it due to recursive calls, so the lock/once wait never completes", "truth": [21, 54, 59, 63, 66, 81, 102, 139, 144, 166, 171, 183, 191, 195, 247, 253, 258, 275, 280, 297], "tin": 2676, "tout": 2247}
+{"kernel": "blocking/istio/16224", "parsed": true, "bug": true, "lines": [27, 53], "waits_for": "a receive from m.eventCh that never occurs after stop is closed (line 27) or a send to m.eventCh with no concurrent receiver (line 53)", "truth": [], "tin": 1100, "tout": 1302}
+{"kernel": "blocking/istio/17860", "parsed": true, "bug": true, "lines": [70], "waits_for": "a Run goroutine receiving from a.statusCh (which may have already exited after handling the previous epoch)", "truth": [70], "tin": 1221, "tout": 1051}
+{"kernel": "blocking/istio/17860_fixed", "parsed": true, "bug": true, "lines": [91], "waits_for": "a.Run goroutine receiving from statusCh, which may exit on ctx.Done before the send occurs", "truth": [91], "tin": 1618, "tout": 1473}
+{"kernel": "blocking/istio/18454", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [22, 59], "tin": 1331, "tout": 1942}
+{"kernel": "blocking/kubernetes/10182", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [15, 22, 26, 33], "tin": 655, "tout": 1002}
+{"kernel": "blocking/kubernetes/11298", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [15, 32, 33, 56, 61, 88, 92, 98], "tin": 1021, "tout": 3759}
+{"kernel": "blocking/kubernetes/13135", "parsed": true, "bug": true, "lines": [60, 64, 92], "waits_for": "c.Lock() held by one goroutine while that goroutine waits for w.Lock() held by the other, creating a circular wait", "truth": [20, 21, 36, 47, 59, 66, 95, 100, 104, 125], "tin": 1346, "tout": 2420}
+{"kernel": "blocking/kubernetes/1321", "parsed": true, "bug": true, "lines": [50, 55], "waits_for": "the send on an unbuffered result channel waits for a receiver that never reads, holding the mutex and preventing stopWatching from acquiring the lock", "truth": [14, 42, 50, 55, 68], "tin": 859, "tout": 542}
+{"kernel": "blocking/kubernetes/25331", "parsed": true, "bug": true, "lines": [25], "waits_for": "a receive from wc.resultChan that never occurs", "truth": [25], "tin": 621, "tout": 516}
+{"kernel": "blocking/kubernetes/25331_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 643, "tout": 1034}
+{"kernel": "blocking/kubernetes/26980", "parsed": true, "bug": true, "lines": [59], "waits_for": "pop() holds pl.lock (acquired at line 23) forever due to an infinite loop that never unlocks", "truth": [], "tin": 755, "tout": 1441}
+{"kernel": "blocking/kubernetes/30872", "parsed": true, "bug": true, "lines": [85, 161], "waits_for": "Each goroutine holds one mutex (federatedInformerImpl or DeltaFIFO) and waits for the other, causing a deadlock due to lock order inversion", "truth": [12, 23, 24, 43, 47, 51, 69, 87, 91, 104, 113, 133, 137, 144, 147, 156, 163, 171, 182], "tin": 1788, "tout": 2262}
+{"kernel": "blocking/kubernetes/38669", "parsed": true, "bug": true, "lines": [32], "waits_for": "a receiver on c.result, which is never created", "truth": [19, 32], "tin": 787, "tout": 315}
+{"kernel": "blocking/kubernetes/38669_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 838, "tout": 983}
+{"kernel": "blocking/kubernetes/5316", "parsed": true, "bug": true, "lines": [14, 16], "waits_for": "time.After timeout case causing the select to exit before the goroutine can receive, leaving no receiver for the channel send", "truth": [14, 16], "tin": 545, "tout": 472}
+{"kernel": "blocking/kubernetes/5316_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 551, "tout": 346}
+{"kernel": "blocking/kubernetes/58107", "parsed": true, "bug": true, "lines": [20], "waits_for": "a signal on the condition variable that never arrives after HelperSignals finishes sending signals", "truth": [], "tin": 983, "tout": 1062}
+{"kernel": "blocking/kubernetes/62464", "parsed": true, "bug": true, "lines": [53], "waits_for": "the read lock (RLock) held by the same goroutine in GetDefaultCPUSet() is never released", "truth": [25, 40, 45, 53, 61], "tin": 865, "tout": 581}
+{"kernel": "blocking/kubernetes/6632", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [23, 38], "tin": 713, "tout": 1054}
+{"kernel": "blocking/kubernetes/70277", "parsed": true, "bug": true, "lines": [79], "waits_for": "stopCh is never closed because defer close(stopCh) executes only after main returns, but main blocks waiting for it", "truth": [], "tin": 922, "tout": 556}
+{"kernel": "blocking/kubernetes/70277_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 964, "tout": 1331}
+{"kernel": "blocking/moby/17176", "parsed": true, "bug": true, "lines": [31], "waits_for": "the mutex unlock that should occur in cleanupDeletedDevices but never happens when nrDeletedDevices == 0", "truth": [31], "tin": 588, "tout": 699}
+{"kernel": "blocking/moby/21233", "parsed": true, "bug": true, "lines": [37], "waits_for": "a receive from progressChan that may never occur because the consumer goroutine can return early without draining the channel", "truth": [37, 50, 70, 76, 119, 123, 127], "tin": 1317, "tout": 1472}
+{"kernel": "blocking/moby/25384", "parsed": true, "bug": true, "lines": [20], "waits_for": "WaitGroup counter reaching zero, but only one goroutine calls Done before the second goroutine is ever started", "truth": [20], "tin": 489, "tout": 358}
+{"kernel": "blocking/moby/27782", "parsed": true, "bug": true, "lines": [95, 65], "waits_for": "Condition variable never signaled and after Remove blocks there is no receiver for the Events channel, so the Cond.Wait and channel send block forever", "truth": [], "tin": 1871, "tout": 1648}
+{"kernel": "blocking/moby/28462", "parsed": true, "bug": true, "lines": [63], "waits_for": "receive from s.stop in monitor goroutine, which cannot happen because monitor is blocked trying to lock the same Container mutex held by StateChanged", "truth": [38, 50, 63, 73, 79], "tin": 1018, "tout": 885}
+{"kernel": "blocking/moby/28462_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1055, "tout": 1110}
+{"kernel": "blocking/moby/29733", "parsed": true, "bug": true, "lines": [20, 50], "waits_for": "p.activated being set to true and a Cond.Signal/Broadcast, which never occurs", "truth": [], "tin": 736, "tout": 505}
+{"kernel": "blocking/moby/30408", "parsed": true, "bug": true, "lines": [21], "waits_for": "p.Manifest is never set and no Cond.Signal/Broadcast is called, so the condition never becomes true and Wait never returns", "truth": [21, 34, 38, 44], "tin": 612, "tout": 312}
+{"kernel": "blocking/moby/33293", "parsed": true, "bug": true, "lines": [18], "waits_for": "a receive from errC that never occurs because the caller only checks the channel for nil and never reads from it", "truth": [18, 26], "tin": 493, "tout": 465}
+{"kernel": "blocking/moby/33293_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 496, "tout": 355}
+{"kernel": "blocking/moby/33781", "parsed": true, "bug": true, "lines": [19], "waits_for": "receive from results in monitor (case <-results) which may never occur if monitor returns on stop", "truth": [19], "tin": 601, "tout": 906}
+{"kernel": "blocking/moby/33781_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 608, "tout": 1071}
+{"kernel": "blocking/moby/36114", "parsed": true, "bug": true, "lines": [18], "waits_for": "the mutex already held by the same goroutine (locked at line 12)", "truth": [], "tin": 459, "tout": 435}
+{"kernel": "blocking/moby/4395", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [10], "tin": 392, "tout": 479}
+{"kernel": "blocking/moby/4395_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 395, "tout": 199}
+{"kernel": "blocking/moby/4951", "parsed": true, "bug": true, "lines": [20, 42], "waits_for": "goroutine 1 holds info.lock while waiting for devices.Lock; goroutine 2 holds devices.Lock while waiting for info.lock, creating a cycle", "truth": [20, 23, 35, 42], "tin": 884, "tout": 752}
+{"kernel": "blocking/moby/7559", "parsed": true, "bug": true, "lines": [15], "waits_for": "the mutex lock acquired in the previous iteration that was never released because the continue bypasses Unlock()", "truth": [], "tin": 492, "tout": 481}
+{"kernel": "blocking/serving/2137", "parsed": true, "bug": true, "lines": [28, 79], "waits_for": "the second goroutine blocks on sending to b.activeRequests because the first request holds the active token; it never reaches the thunk to send on req.accepted, so unlock waits forever for a value that never arrives", "truth": [], "tin": 1012, "tout": 1381}
+{"kernel": "blocking/syncthing/4829", "parsed": true, "bug": true, "lines": [29], "waits_for": "the write lock (Lock) held by clearAddresses at line 16, which is never released because notify tries to acquire a read lock while the write lock is still held", "truth": [23, 29, 54, 68], "tin": 832, "tout": 379}
+{"kernel": "blocking/syncthing/5795", "parsed": true, "bug": true, "lines": [82], "waits_for": "dispatcherLoop to close dispatcherLoopStopped, but Close is called from within dispatcherLoop itself, preventing the defer from running", "truth": [21, 46, 72, 80, 82, 87, 104, 110], "tin": 1088, "tout": 750}
+{"kernel": "blocking/syncthing/5795_fixed", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1089, "tout": 1424}
+{"kernel": "nonblocking/cockroach/35501", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 973, "tout": 500}
+{"kernel": "nonblocking/cockroach/4407", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 804, "tout": 1073}
+{"kernel": "nonblocking/etcd/3077", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 823, "tout": 1290}
+{"kernel": "nonblocking/etcd/4876", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 722, "tout": 396}
+{"kernel": "nonblocking/etcd/8194", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 853, "tout": 842}
+{"kernel": "nonblocking/etcd/9446", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 721, "tout": 581}
+{"kernel": "nonblocking/grpc/1687", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1101, "tout": 1859}
+{"kernel": "nonblocking/grpc/1748", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1455, "tout": 881}
+{"kernel": "nonblocking/grpc/2371", "parsed": true, "bug": true, "lines": [18], "waits_for": "a receive from ccb.resolverUpdateCh that never occurs because the only receiver is the non\u2011blocking select which may choose the default case, leaving the buffered channel full", "truth": [], "tin": 1015, "tout": 1180}
+{"kernel": "nonblocking/grpc/3090", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1032, "tout": 642}
+{"kernel": "nonblocking/istio/16742", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1189, "tout": 465}
+{"kernel": "nonblocking/istio/8144", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 720, "tout": 382}
+{"kernel": "nonblocking/istio/8214", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 891, "tout": 355}
+{"kernel": "nonblocking/istio/8967", "parsed": true, "bug": true, "lines": [21], "waits_for": "the channel is set to nil after Stop, so the receive never becomes ready", "truth": [21], "tin": 643, "tout": 772}
+{"kernel": "nonblocking/kubernetes/13058", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1079, "tout": 1148}
+{"kernel": "nonblocking/kubernetes/49404", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1359, "tout": 251}
+{"kernel": "nonblocking/kubernetes/70892", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 804, "tout": 671}
+{"kernel": "nonblocking/kubernetes/77796", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 661, "tout": 483}
+{"kernel": "nonblocking/kubernetes/79631", "parsed": true, "bug": true, "lines": [91], "waits_for": "the stop channel is never closed, so the receive never proceeds", "truth": [91, 98, 102], "tin": 1127, "tout": 746}
+{"kernel": "nonblocking/kubernetes/80284", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 555, "tout": 177}
+{"kernel": "nonblocking/kubernetes/81091", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1075, "tout": 485}
+{"kernel": "nonblocking/kubernetes/81148", "parsed": true, "bug": true, "lines": [90], "waits_for": "receive from the nil stop channel in BackoffUntil, which never becomes ready", "truth": [91, 98, 102], "tin": 1364, "tout": 1202}
+{"kernel": "nonblocking/kubernetes/82239", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1495, "tout": 542}
+{"kernel": "nonblocking/kubernetes/82550", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 540, "tout": 214}
+{"kernel": "nonblocking/kubernetes/88331", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [91, 98, 102], "tin": 1125, "tout": 555}
+{"kernel": "nonblocking/kubernetes/89164", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 675, "tout": 601}
+{"kernel": "nonblocking/moby/18412", "parsed": true, "bug": true, "lines": [36], "waits_for": "receive from done channel in RunCommandWithOutputForDuration after timeout never occurs", "truth": [36], "tin": 833, "tout": 597}
+{"kernel": "nonblocking/moby/22941", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 674, "tout": 313}
+{"kernel": "nonblocking/moby/27037", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 398, "tout": 211}
+{"kernel": "nonblocking/serving/3148", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1657, "tout": 1343}
+{"kernel": "nonblocking/serving/5865", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 704, "tout": 288}
+{"kernel": "nonblocking/serving/6472", "parsed": true, "bug": false, "lines": [], "waits_for": "", "truth": [], "tin": 1556, "tout": 682}

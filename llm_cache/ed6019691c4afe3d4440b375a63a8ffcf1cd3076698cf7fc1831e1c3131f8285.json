@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ed6019691c4afe3d4440b375a63a8ffcf1cd3076698cf7fc1831e1c3131f8285",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 18,\n      \"op\": \"receive from channel awakenKeepalive\"\n    }\n  ],\n  \"waits_for\": \"send on awakenKeepalive at line 30, which cannot occur because NewStream is blocked trying to acquire the mutex held by keepalive\",\n  \"reason\": \"keepalive holds the mutex while waiting to receive, preventing NewStream from locking the mutex to send, causing a deadlock\"\n}",
+ "prompt_tokens": 619,
+ "completion_tokens": 494,
+ "latency": 7.805,
+ "finish_reason": "stop"
+}

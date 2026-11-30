@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c6cb84bb2dc27e77862731bfb104a49054712256533a6fbadc48c3ced11fb2c3",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 111,\n      \"op\": \"mu.Lock\"\n    }\n  ],\n  \"waits_for\": \"Resolver.Build's mu.Unlock at line 80 (or Resolver.UpdateState's mu.Unlock at line 112) which never occurs because the lock is already held when the user-provided callback is invoked\",\n  \"scenario\": \"A user-supplied BuildCallback (or UpdateStateCallback) is called while the resolver's mutex is held; if that callback calls back into Resolver methods such as UpdateState or CC, it attempts to lock the same mutex and deadlocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 633,
+ "completion_tokens": 1050,
+ "latency": 13.244,
+ "finish_reason": "stop"
+}

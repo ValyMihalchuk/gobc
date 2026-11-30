@@ -1,0 +1,1 @@
+{"op":"main.go:46:13:condwait","file":"main.go","line":46,"func":"(*gobench/goker/blocking/kubernetes/58107.Type).Get","kind":"condwait","prim":"cond","keys":["field:main.Type.cond"],"pattern":"cond","verdict":"safe","reason":"partner on every path of Put","evidence":["main.go:50"]}

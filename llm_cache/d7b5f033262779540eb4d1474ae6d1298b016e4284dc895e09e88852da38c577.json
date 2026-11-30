@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d7b5f033262779540eb4d1474ae6d1298b016e4284dc895e09e88852da38c577",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 21,\n      \"op\": \"v1.a1.Wait()\"\n    },\n    {\n      \"line\": 38,\n      \"op\": \"<-v4\"\n    }\n  ],\n  \"waits_for\": \"v1.a1.Signal/Broadcast (or A2 becoming non-nil) is never performed, so the Cond.Wait never returns and the channel is never closed\",\n  \"reason\": \"The program never signals the condition variable, causing m1 to wait forever and the goroutine never closes the channel, leading to a deadlock\"\n}",
+ "prompt_tokens": 633,
+ "completion_tokens": 542,
+ "latency": 7.578,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "26ac567848d4fa6e6cf54eb4db4b6fb8680d73b9705bb0b7c22f717a7e096214",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 555, \"op\": \"receive from errc channel\" },\n    { \"line\": 562, \"op\": \"WaitGroup.Wait\" }\n  ],\n  \"waits_for\": \"a send on errc and a wg.Done from a goroutine that is stuck in c.Status\",\n  \"scenario\": \"If a user supplies an endpoint that never responds, c.Status may block indefinitely, preventing the goroutine from sending to errc and calling wg.Done, causing the main loop and Wait to block forever.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 1091,
+ "completion_tokens": 1282,
+ "latency": 16.541,
+ "finish_reason": "stop"
+}

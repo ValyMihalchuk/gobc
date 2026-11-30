@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "078d126ea2e555a7726686c9e59c3be134dfbf77e32a6e781e44bd4cf8a42ca8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 82,\n      \"op\": \"<-v7.a4\"\n    }\n  ],\n  \"waits_for\": \"the close of v7.a4, which is deferred in the same goroutine that is blocked waiting for it\",\n  \"reason\": \"Close() waits on a4 to be closed, but a4 is only closed when the calling goroutine (m2) returns, causing a deadlock\"\n}",
+ "prompt_tokens": 1119,
+ "completion_tokens": 1100,
+ "latency": 13.743,
+ "finish_reason": "stop"
+}

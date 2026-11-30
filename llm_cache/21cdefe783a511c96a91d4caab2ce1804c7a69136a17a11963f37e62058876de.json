@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "21cdefe783a511c96a91d4caab2ce1804c7a69136a17a11963f37e62058876de",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 20,\n      \"op\": \"group.Wait()\"\n    }\n  ],\n  \"waits_for\": \"WaitGroup counter reaching zero, but only one goroutine calls Done before the second goroutine is ever started\",\n  \"reason\": \"Calling Wait inside the loop blocks before all goroutines are launched, causing a deadlock\"\n}",
+ "prompt_tokens": 489,
+ "completion_tokens": 358,
+ "latency": 4.512,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "32356fc42f993c064100f4e187d78afee37e176f9d3038641dc47038fa04734e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 94,\n      \"op\": \"send on channel v22\"\n    },\n    {\n      \"line\": 102,\n      \"op\": \"mutex Lock on v23\"\n    }\n  ],\n  \"waits_for\": \"The callback (in goroutine) is blocked sending on v22 waiting for a receive, while the main goroutine is blocked locking v23 waiting for the callback to unlock it; thus each waits for the other forever.\",\n  \"reason\": \"A deadlock occurs because the callback holds the mutex while trying to send on v22, and main tries to acquire the same mutex before receiving from v22.\"\n}",
+ "prompt_tokens": 1168,
+ "completion_tokens": 1235,
+ "latency": 16.705,
+ "finish_reason": "stop"
+}

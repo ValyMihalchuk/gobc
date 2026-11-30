@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d343b7322a767f1dab18ec74746dfc68153a9a800192f31ffad0d6a548666674",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 214,\n      \"op\": \"send on unbuffered channel t.streamCh\"\n    }\n  ],\n  \"waits_for\": \"receive from t.streamCh in the send goroutine\",\n  \"scenario\": \"The context is cancelled after a new ADS stream is created but before the TransportHelper.run goroutine sends the stream on t.streamCh; the send goroutine exits due to the cancelled context, leaving no receiver, so the send blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2853,
+ "completion_tokens": 732,
+ "latency": 17.431,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0049387d9c5bfb495a8512b2fe66cda5f7d1a7d5e61a189a9dfbed258738e9af",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 25,\n      \"op\": \"g.mu.Lock()\"\n    }\n  ],\n  \"waits_for\": \"mutex locked in bootstrap (line 14) and never unlocked due to early break\",\n  \"reason\": \"break leaves the mutex locked, so the subsequent lock in manage deadlocks\"\n}",
+ "prompt_tokens": 537,
+ "completion_tokens": 472,
+ "latency": 6.668,
+ "finish_reason": "stop"
+}

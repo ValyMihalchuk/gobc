@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "bc24d6b3725651e0687f57a8d6d9d08fc2ca1b5cad5698f18081fdd1e69a94f9",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine waits are satisfied by the cancel call in main; no goroutine can block forever.\"\n}",
+ "prompt_tokens": 482,
+ "completion_tokens": 403,
+ "latency": 5.858,
+ "finish_reason": "stop"
+}

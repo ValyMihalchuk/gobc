@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "761bd8776fbe8d5660e366eab196e4c61b027811fafc881527a236c5bcc05c62",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"The goroutine awaiting ctx.Done() is always unblocked by the cancel call in Rollback, so no goroutine can block forever.\"\n}",
+ "prompt_tokens": 586,
+ "completion_tokens": 325,
+ "latency": 5.032,
+ "finish_reason": "stop"
+}

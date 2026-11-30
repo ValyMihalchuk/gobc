@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6f0e42f6651fba178bc69fbe3c8e46a5e176ea5ebf28295b055bbd1c7ab24ed8",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 392,\n      \"op\": \"WaitGroup.Wait\"\n    }\n  ],\n  \"waits_for\": \"WaitGroup counter reaching zero (Done calls) that never happen\",\n  \"scenario\": \"A user obtains a read transaction from the backend and never closes it, leaving the backend.readTx.txWg counter non\u2011zero; when unsafeCommit spawns a goroutine that calls wg.Wait, it blocks forever.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 1245,
+ "completion_tokens": 1175,
+ "latency": 15.971,
+ "finish_reason": "stop"
+}

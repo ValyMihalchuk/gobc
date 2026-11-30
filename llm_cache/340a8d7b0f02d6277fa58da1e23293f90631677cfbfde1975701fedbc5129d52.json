@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "340a8d7b0f02d6277fa58da1e23293f90631677cfbfde1975701fedbc5129d52",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 19,\n      \"op\": \"send on unbuffered channel results\"\n    }\n  ],\n  \"waits_for\": \"receive from results in monitor (case <-results) which may never occur if monitor returns on stop\",\n  \"reason\": \"monitor can exit on stop before receiving, leaving the goroutine blocked on the send\"\n}",
+ "prompt_tokens": 601,
+ "completion_tokens": 906,
+ "latency": 10.647,
+ "finish_reason": "stop"
+}

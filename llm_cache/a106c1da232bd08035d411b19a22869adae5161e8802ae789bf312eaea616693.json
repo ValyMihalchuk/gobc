@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a106c1da232bd08035d411b19a22869adae5161e8802ae789bf312eaea616693",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines finish and call Done, so WaitGroup.Wait always returns.\"\n}",
+ "prompt_tokens": 406,
+ "completion_tokens": 260,
+ "latency": 3.564,
+ "finish_reason": "stop"
+}

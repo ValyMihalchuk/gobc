@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "a525c54e4df54757f0905ed761e38b41f1352d38555daedcc7a6e688c669d3ff",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 451,\n      \"op\": \"receive from rkvc (range loop)\"\n    },\n    {\n      \"line\": 448,\n      \"op\": \"send on revc (deferred send)\"\n    }\n  ],\n  \"waits_for\": \"a close of rkvc for the range loop to terminate, and a receive from revc after the goroutine finishes\",\n  \"scenario\": \"A user calls restoreIntoIndex, obtains the send\u2011only rkvc and the receive\u2011only revc, sends some data but never closes rkvc and never reads from revc, causing the goroutine to block forever on the range receive and later on the deferred send.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3250,
+ "completion_tokens": 1169,
+ "latency": 15.047,
+ "finish_reason": "stop"
+}

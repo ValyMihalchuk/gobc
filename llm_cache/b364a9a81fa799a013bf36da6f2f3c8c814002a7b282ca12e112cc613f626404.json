@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "b364a9a81fa799a013bf36da6f2f3c8c814002a7b282ca12e112cc613f626404",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine operations have corresponding sends or channel closures; the worker receives the stop signal via the deferred Stop call, so no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 826,
+ "completion_tokens": 1110,
+ "latency": 13.683,
+ "finish_reason": "stop"
+}

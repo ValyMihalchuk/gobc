@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "42db46963d776102f58375517f2f9180a5a14052778a5be693b2cb70b1fbdea9",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 23, \"op\": \"(*sync.Mutex).Lock\" },\n    { \"line\": 28, \"op\": \"(*sync.RWMutex).RLock\" }\n  ],\n  \"waits_for\": \"A goroutine holds T1's write lock while trying to lock the per-key mutex; another goroutine must acquire T1's read lock to unlock that mutex, but the read lock is blocked by the write lock, creating a circular wait.\",\n  \"reason\": \"M1 locks the global write lock before locking the per-key mutex, causing deadlock with M2 which needs the read lock to unlock the same mutex.\"\n}",
+ "prompt_tokens": 854,
+ "completion_tokens": 1259,
+ "latency": 16.846,
+ "finish_reason": "stop"
+}

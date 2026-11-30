@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "aa2eb417be417efe2db3ac398fd79f70d2f57a51191812d1c2a9fe1659d98e83",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 40,\n      \"op\": \"r.raftMu.Lock()\"\n    },\n    {\n      \"line\": 72,\n      \"op\": \"r.store.coalescedMu.Lock()\"\n    }\n  ],\n  \"waits_for\": \"Each goroutine holds one mutex (store.coalescedMu or r.raftMu) and tries to acquire the other, creating a circular wait.\",\n  \"reason\": \"Lock order inversion between sendQueuedHeartbeats and Replica.tick can cause a deadlock.\"\n}",
+ "prompt_tokens": 1173,
+ "completion_tokens": 1266,
+ "latency": 16.408,
+ "finish_reason": "stop"
+}

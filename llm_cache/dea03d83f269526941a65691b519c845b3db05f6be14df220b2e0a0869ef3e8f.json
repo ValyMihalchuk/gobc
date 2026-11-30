@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "dea03d83f269526941a65691b519c845b3db05f6be14df220b2e0a0869ef3e8f",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 181,\n      \"op\": \"send on unbuffered channel responseChan\"\n    }\n  ],\n  \"waits_for\": \"the caller to receive from the Watch channel\",\n  \"scenario\": \"A user calls Cache.Watch, obtains the returned WatchChan but never reads from it and does not cancel the provided context; the internal goroutine blocks forever on sending a WatchResponse to the unbuffered channel.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2468,
+ "completion_tokens": 1070,
+ "latency": 12.74,
+ "finish_reason": "stop"
+}

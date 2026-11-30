@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "8f8ebaf99b20b281b7714e68a879c3b1e1d8e682eecb5085f02be27494c36b1b",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 345,\n      \"op\": \"channel send (lps.respc <- r)\"\n    },\n    {\n      \"line\": 73,\n      \"op\": \"channel receive (<-lp.ctx.Done())\"\n    }\n  ],\n  \"waits_for\": \"Line 345 waits for the sendLoop goroutine to receive from lps.respc and successfully call stream.Send, which may never happen if the client does not read from the LeaseKeepAlive stream. Line 73 waits for lp.ctx to be cancelled, which only occurs when lp.leader.disconnectNotify fires; if the leader stop notification occurs without a subsequent disconnect, ctx is never cancelled.\",\n  \"scenario\": \"A client opens a LeaseKeepAlive stream, sends a request, then stops reading responses. The sendLoop blocks on stream.Send, preventing it from receiving from lps.respc, so replyToClient blocks forever on line 345. Separately, if the leader election stops (triggering lp.leader.stopNotify) but the client connection remains open, lp.leader.disconnectNotify never fires, so the goroutine in NewLeaseProxy blocks forever at line 73 waiting for lp.ctx cancellation.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 2813,
+ "completion_tokens": 2356,
+ "latency": 28.519,
+ "finish_reason": "stop"
+}

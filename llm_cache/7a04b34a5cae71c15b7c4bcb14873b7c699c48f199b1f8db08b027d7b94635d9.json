@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "7a04b34a5cae71c15b7c4bcb14873b7c699c48f199b1f8db08b027d7b94635d9",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All synchronization primitives are correctly paired and no goroutine can block indefinitely.\"\n}",
+ "prompt_tokens": 801,
+ "completion_tokens": 1039,
+ "latency": 14.212,
+ "finish_reason": "stop"
+}

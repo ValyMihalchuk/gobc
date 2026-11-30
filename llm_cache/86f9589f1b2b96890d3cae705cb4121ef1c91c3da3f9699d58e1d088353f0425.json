@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "86f9589f1b2b96890d3cae705cb4121ef1c91c3da3f9699d58e1d088353f0425",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutine waits are on contexts that are always cancelled by the defer, so no operation can block forever.\"\n}",
+ "prompt_tokens": 922,
+ "completion_tokens": 1212,
+ "latency": 15.766,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "d74fdc5703ffceefece0c5c1d90fd0da08b3a8b5c31fefc50d55417e9e4f4c0c",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All goroutines either finish or are cancelled; no operation can block indefinitely.\"\n}",
+ "prompt_tokens": 973,
+ "completion_tokens": 1404,
+ "latency": 18.38,
+ "finish_reason": "stop"
+}

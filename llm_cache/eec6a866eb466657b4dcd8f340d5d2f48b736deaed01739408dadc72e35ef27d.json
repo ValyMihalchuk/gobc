@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "eec6a866eb466657b4dcd8f340d5d2f48b736deaed01739408dadc72e35ef27d",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 85, \"op\": \"f.Lock()\" },\n    { \"line\": 161, \"op\": \"f.lock.Lock()\" }\n  ],\n  \"waits_for\": \"Each goroutine holds one mutex (federatedInformerImpl or DeltaFIFO) and waits for the other, causing a deadlock due to lock order inversion\",\n  \"reason\": \"ClustersSynced locks federatedInformerImpl then DeltaFIFO, while the controller loop locks DeltaFIFO then federatedInformerImpl\"\n}",
+ "prompt_tokens": 1788,
+ "completion_tokens": 2262,
+ "latency": 31.823,
+ "finish_reason": "stop"
+}

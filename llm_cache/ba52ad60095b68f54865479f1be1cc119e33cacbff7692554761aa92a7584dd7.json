@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "ba52ad60095b68f54865479f1be1cc119e33cacbff7692554761aa92a7584dd7",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1036,\n      \"op\": \"<-toApply.notifyc\"\n    }\n  ],\n  \"waits_for\": \"a send on toApply.notifyc that is performed by the raft node after it persists the snapshot to disk\",\n  \"scenario\": \"If a user triggers a snapshot (e.g., via a client request) but the raft node is stopped, partitioned, or otherwise never completes the snapshot persistence, the notify channel is never signaled, causing applySnapshot to block forever while holding s.bemu, which can stall further server operations.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3541,
+ "completion_tokens": 785,
+ "latency": 9.462,
+ "finish_reason": "stop"
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "994bdf013020b1ab5f947f2132641fcec12cddd45f5bc67b9e8d78a28297c199",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 63,\n      \"op\": \"send on channel v11\"\n    }\n  ],\n  \"waits_for\": \"a receive from the same bool channel (v11) which may never occur because the goroutine spawned in m1 can return early after a5.M1() is closed\",\n  \"reason\": \"If the context is cancelled before m2 sends, the spawned goroutine may exit via the a5.M1() case, leaving the send in m2 blocked forever\"\n}",
+ "prompt_tokens": 1030,
+ "completion_tokens": 1449,
+ "latency": 16.302,
+ "finish_reason": "stop"
+}

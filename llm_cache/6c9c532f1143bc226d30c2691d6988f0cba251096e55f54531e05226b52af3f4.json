@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "6c9c532f1143bc226d30c2691d6988f0cba251096e55f54531e05226b52af3f4",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations either have a default case or a timeout, and no goroutine waits indefinitely on a nil channel or mutex.\"\n}",
+ "prompt_tokens": 842,
+ "completion_tokens": 847,
+ "latency": 10.134,
+ "finish_reason": "stop"
+}

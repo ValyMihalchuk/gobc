@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "0b8f58138ffce1a925c701d928673d1c9fbad1c4e1cfbec9ebfe9050a9c3fca3",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 284,\n      \"op\": \"receive from scChan in select\"\n    }\n  ],\n  \"waits_for\": \"a value (or close) on the user-provided scChan\",\n  \"scenario\": \"If the caller supplies a non-nil scChan that never sends a ServiceConfig and the context has no deadline or cancellation, DialContext blocks forever waiting for the initial service config.\",\n  \"confidence\": \"high\"\n}",
+ "prompt_tokens": 3163,
+ "completion_tokens": 560,
+ "latency": 8.98,
+ "finish_reason": "stop"
+}

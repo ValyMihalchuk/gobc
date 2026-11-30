@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "c847346c2bf4e417ca769b2bcb8889d4e13847270f04ceb70ca085d37be2f458",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel operations and mutex locks are properly ordered; the goroutine exits and closes a3, allowing m2 to proceed.\"\n}",
+ "prompt_tokens": 701,
+ "completion_tokens": 791,
+ "latency": 11.023,
+ "finish_reason": "stop"
+}

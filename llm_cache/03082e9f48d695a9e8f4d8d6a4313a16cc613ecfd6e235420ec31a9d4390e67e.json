@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "03082e9f48d695a9e8f4d8d6a4313a16cc613ecfd6e235420ec31a9d4390e67e",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 1104,\n      \"op\": \"send on nil channel\"\n    }\n  ],\n  \"waits_for\": \"a receiver on s.serverWorkerChannel, which is nil because initServerWorkers was never called\",\n  \"scenario\": \"A user constructs a Server value manually (zero value) with numServerWorkers > 0 and calls Serve without invoking the initialization that creates s.serverWorkerChannel, causing serveStreams to block forever on the send at line 1104.\",\n  \"confidence\": \"medium\"\n}",
+ "prompt_tokens": 3022,
+ "completion_tokens": 1307,
+ "latency": 14.522,
+ "finish_reason": "stop"
+}

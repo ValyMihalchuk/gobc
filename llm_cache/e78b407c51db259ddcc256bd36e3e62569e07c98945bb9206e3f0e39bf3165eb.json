@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "e78b407c51db259ddcc256bd36e3e62569e07c98945bb9206e3f0e39bf3165eb",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    {\n      \"line\": 27,\n      \"op\": \"<-m.eventCh\"\n    },\n    {\n      \"line\": 53,\n      \"op\": \"m.eventCh <- configEvent\"\n    }\n  ],\n  \"waits_for\": \"a receive from m.eventCh that never occurs after stop is closed (line 27) or a send to m.eventCh with no concurrent receiver (line 53)\",\n  \"reason\": \"The monitor shutdown reads from an unbuffered channel that may have no sender, and ScheduleProcessEvent may send on an unbuffered channel when the monitor is not running, causing a permanent block.\"\n}",
+ "prompt_tokens": 1100,
+ "completion_tokens": 1302,
+ "latency": 17.52,
+ "finish_reason": "stop"
+}

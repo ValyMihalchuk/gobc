@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "1ddaf28d6ca10ad6a34f17beea416ddccb0ea1f1eda646763927483d34d0c0c4",
+ "text": "{\n  \"bug\": false,\n  \"blocking\": [],\n  \"waits_for\": \"\",\n  \"reason\": \"All channel sends have matching receives and the program shuts down cleanly without any goroutine waiting forever.\"\n}",
+ "prompt_tokens": 823,
+ "completion_tokens": 1290,
+ "latency": 17.711,
+ "finish_reason": "stop"
+}

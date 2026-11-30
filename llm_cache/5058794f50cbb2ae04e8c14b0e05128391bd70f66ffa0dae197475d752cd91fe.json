@@ -1,0 +1,9 @@
+{
+ "model": "gpt-oss-120b",
+ "key": "5058794f50cbb2ae04e8c14b0e05128391bd70f66ffa0dae197475d752cd91fe",
+ "text": "{\n  \"bug\": true,\n  \"blocking\": [\n    { \"line\": 18, \"op\": \"<-v1.a2\" },\n    { \"line\": 26, \"op\": \"v2.a1.Lock()\" }\n  ],\n  \"waits_for\": \"m1 holds the mutex while waiting to receive from a2, so M1 cannot acquire the mutex to send on a2; the receive never gets a matching send.\",\n  \"reason\": \"m1 locks a1 then blocks on an unbuffered receive, preventing M1 from sending and releasing the lock, causing deadlock.\"\n}",
+ "prompt_tokens": 627,
+ "completion_tokens": 1072,
+ "latency": 11.987,
+ "finish_reason": "stop"
+}
